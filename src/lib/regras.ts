@@ -1,0 +1,109 @@
+// Regras de negócio puras (sem banco, sem rede): fáceis de testar.
+
+/** Prazo de entrega: até 48h depois da data do atestado, contado em dias corridos. */
+export const PRAZO_DIAS = 2;
+
+export const TAMANHO_MAX_ARQUIVO = 10 * 1024 * 1024; // 10 MB
+export const MAX_ARQUIVOS = 5;
+export const MIMES_ACEITOS = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"] as const;
+
+export function soDigitos(v: string): string {
+  return v.replace(/\D/g, "");
+}
+
+export function cpfValido(entrada: string): boolean {
+  const cpf = soDigitos(entrada);
+  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+  const dv = (base: string, pesoInicial: number) => {
+    let soma = 0;
+    for (let i = 0; i < base.length; i++) soma += Number(base[i]) * (pesoInicial - i);
+    const resto = (soma * 10) % 11;
+    return resto === 10 ? 0 : resto;
+  };
+  return dv(cpf.slice(0, 9), 10) === Number(cpf[9]) && dv(cpf.slice(0, 10), 11) === Number(cpf[10]);
+}
+
+export function formatarCpf(cpf: string): string {
+  const d = soDigitos(cpf).padStart(11, "0");
+  return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
+}
+
+// Datas no formato ISO "AAAA-MM-DD", tratadas sempre em UTC para não sofrer com fuso.
+const parse = (iso: string) => new Date(`${iso}T00:00:00Z`);
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+export function somarDias(dataIso: string, dias: number): string {
+  const d = parse(dataIso);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return iso(d);
+}
+
+export function diasEntre(inicioIso: string, fimIso: string): number {
+  return Math.round((parse(fimIso).getTime() - parse(inicioIso).getTime()) / 86_400_000) + 1;
+}
+
+/** Data de hoje no fuso de Porto Alegre. */
+export function hojeEmPortoAlegre(agora: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
+}
+
+export function calcularPrazo(dataInicioIso: string, enviadoEm: Date = new Date()) {
+  const prazoLimite = somarDias(dataInicioIso, PRAZO_DIAS);
+  const dataEnvio = hojeEmPortoAlegre(enviadoEm);
+  return { prazoLimite, noPrazo: dataEnvio <= prazoLimite };
+}
+
+/** Divide um período em dias por mês (atestado de 30/10 a 01/11 → out: 2, nov: 1). */
+export function diasPorMes(inicioIso: string, fimIso: string): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (let d = parse(inicioIso); d <= parse(fimIso); d.setUTCDate(d.getUTCDate() + 1)) {
+    const chave = iso(d).slice(0, 7);
+    out[chave] = (out[chave] ?? 0) + 1;
+  }
+  return out;
+}
+
+export function validarPeriodo(inicioIso: string, fimIso: string, hojeIso: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(inicioIso) || !/^\d{4}-\d{2}-\d{2}$/.test(fimIso)) return "Informe as datas de início e fim.";
+  if (fimIso < inicioIso) return "A data final não pode ser antes da data de início.";
+  if (inicioIso > somarDias(hojeIso, 30)) return "A data de início está muito no futuro. Confira o ano.";
+  if (inicioIso < somarDias(hojeIso, -365)) return "A data de início é de mais de um ano atrás. Confira o ano.";
+  if (diasEntre(inicioIso, fimIso) > 180) return "O período passa de 180 dias. Confira as datas.";
+  return null;
+}
+
+/** Confere a assinatura real do arquivo (não confia na extensão nem no tipo enviado pelo navegador). */
+export function detectarMime(bytes: Uint8Array): string | null {
+  const h = (n: number) => bytes[n];
+  if (h(0) === 0x25 && h(1) === 0x50 && h(2) === 0x44 && h(3) === 0x46) return "application/pdf";
+  if (h(0) === 0xff && h(1) === 0xd8 && h(2) === 0xff) return "image/jpeg";
+  if (h(0) === 0x89 && h(1) === 0x50 && h(2) === 0x4e && h(3) === 0x47) return "image/png";
+  const ascii = (a: number, b: number) => String.fromCharCode(...bytes.slice(a, b));
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
+  if (ascii(4, 8) === "ftyp" && /^(heic|heix|hevc|mif1|msf1|heif)$/.test(ascii(8, 12))) return "image/heic";
+  return null;
+}
+
+/** "Maria Eduarda da Silva" → "MARIA_EDUARDA_DA_SILVA" (para nomes de arquivo). */
+export function slugArquivo(texto: string): string {
+  return texto
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-zA-Z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .toUpperCase();
+}
+
+export function formatarData(isoData: string): string {
+  const [a, m, d] = isoData.split("-");
+  return `${d}/${m}/${a}`;
+}
+
+export const TURNOS: Record<string, string> = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
+
+export const STATUS: Record<string, { rotulo: string; tom: "neutro" | "ok" | "aviso" | "erro" }> = {
+  enviado: { rotulo: "Aguardando análise", tom: "neutro" },
+  correcao: { rotulo: "Correção pedida", tom: "aviso" },
+  recusado: { rotulo: "Recusado", tom: "erro" },
+  aceito: { rotulo: "Aceito", tom: "ok" },
+};

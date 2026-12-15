@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { calcularPrazo, cpfValido, detectarMime, diasEntre, diasPorMes, slugArquivo, validarPeriodo } from "./regras";
+
+describe("cpf", () => {
+  it("aceita CPF válido com ou sem máscara", () => {
+    expect(cpfValido("123.456.789-09")).toBe(true);
+    expect(cpfValido("12345678909")).toBe(true);
+  });
+  it("recusa dígito errado e sequência repetida", () => {
+    expect(cpfValido("123.456.789-00")).toBe(false);
+    expect(cpfValido("111.111.111-11")).toBe(false);
+    expect(cpfValido("123")).toBe(false);
+  });
+});
+
+describe("prazo de 48h", () => {
+  // 12:00 em Porto Alegre = 15:00 UTC
+  const em = (iso: string, hora = "15:00") => new Date(`${iso}T${hora}:00Z`);
+  it("no mesmo dia e até 2 dias depois está no prazo", () => {
+    expect(calcularPrazo("2026-11-10", em("2026-11-10"))).toEqual({ prazoLimite: "2026-11-12", noPrazo: true });
+    expect(calcularPrazo("2026-11-10", em("2026-11-12")).noPrazo).toBe(true);
+  });
+  it("no terceiro dia está fora do prazo", () => {
+    expect(calcularPrazo("2026-11-10", em("2026-11-13")).noPrazo).toBe(false);
+  });
+  it("usa o fuso de Porto Alegre: 23h do dia 12 (02h UTC do dia 13) ainda está no prazo", () => {
+    expect(calcularPrazo("2026-11-10", new Date("2026-11-13T02:00:00Z")).noPrazo).toBe(true);
+  });
+});
+
+describe("período", () => {
+  it("conta dias incluindo início e fim", () => {
+    expect(diasEntre("2026-11-04", "2026-11-04")).toBe(1);
+    expect(diasEntre("2026-10-30", "2026-11-01")).toBe(3);
+  });
+  it("divide atestado que cruza meses", () => {
+    expect(diasPorMes("2026-10-30", "2026-11-01")).toEqual({ "2026-10": 2, "2026-11": 1 });
+  });
+  it("valida datas", () => {
+    expect(validarPeriodo("2026-11-05", "2026-11-04", "2026-11-10")).toMatch(/antes/);
+    expect(validarPeriodo("2026-11-04", "2026-11-05", "2026-11-10")).toBeNull();
+    expect(validarPeriodo("2025-01-04", "2025-01-05", "2026-11-10")).toMatch(/ano/);
+  });
+});
+
+describe("arquivos", () => {
+  it("detecta tipo pelo conteúdo", () => {
+    expect(detectarMime(new TextEncoder().encode("%PDF-1.4"))).toBe("application/pdf");
+    expect(detectarMime(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe("image/jpeg");
+    expect(detectarMime(new TextEncoder().encode("<svg onload=alert(1)>"))).toBeNull();
+  });
+  it("gera nome de arquivo sem acento", () => {
+    expect(slugArquivo("Vivian Luane Xavier Rodrígues")).toBe("VIVIAN_LUANE_XAVIER_RODRIGUES");
+    expect(slugArquivo("Atestado médico")).toBe("ATESTADO_MEDICO");
+  });
+});

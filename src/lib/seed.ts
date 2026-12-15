@@ -1,0 +1,174 @@
+import "server-only";
+import { randomUUID, createHash } from "node:crypto";
+import { fakerPT_BR as faker } from "@faker-js/faker";
+import bcrypt from "bcryptjs";
+import type { Q } from "./db";
+import { pdfFicticio } from "./pdf-ficticio";
+import { DEMO } from "./demo";
+import { salvarArquivo } from "./storage";
+import { PRAZO_DIAS, hojeEmPortoAlegre, somarDias, formatarData } from "./regras";
+
+
+function gerarCpf(): string {
+  const n = Array.from({ length: 9 }, () => faker.number.int(9));
+  const dv = (base: number[], peso: number) => {
+    const r = (base.reduce((s, d, i) => s + d * (peso - i), 0) * 10) % 11;
+    return r === 10 ? 0 : r;
+  };
+  n.push(dv(n, 10));
+  n.push(dv(n, 11));
+  return n.join("");
+}
+
+export async function semear(q: Q) {
+  faker.seed(2026);
+  const hoje = hojeEmPortoAlegre();
+
+  const cursos = [
+    ["Administração", "ADM"],
+    ["Nutrição", "NUT"],
+    ["Manutenção", "MAN"],
+    ["Logística", "LOG"],
+  ];
+  const cursoId: Record<string, string> = {};
+  for (const [nome, sigla] of cursos) {
+    const [r] = await q<{ id: string }>("insert into cursos (nome, sigla) values ($1, $2) returning id", [nome, sigla]);
+    cursoId[sigla] = r.id;
+  }
+
+  const empresas = ["Hospital Modelo", "Supermercados Modelo", "Metalúrgica Modelo", "Transportes Modelo", "Clínica Modelo"];
+  const empresaId: Record<string, string> = {};
+  for (const nome of empresas) {
+    const [r] = await q<{ id: string }>("insert into empresas (nome) values ($1) returning id", [nome]);
+    empresaId[nome] = r.id;
+  }
+
+  // Mesmo padrão das turmas reais: curso + empresa + turno (algumas sem empresa dedicada).
+  const turmas: [string, string | null, "manha" | "tarde"][] = [
+    ["ADM", "Hospital Modelo", "manha"],
+    ["ADM", "Hospital Modelo", "tarde"],
+    ["ADM", "Supermercados Modelo", "manha"],
+    ["ADM", "Supermercados Modelo", "tarde"],
+    ["NUT", null, "tarde"],
+    ["MAN", null, "tarde"],
+    ["LOG", "Transportes Modelo", "manha"],
+    ["MAN", "Metalúrgica Modelo", "manha"],
+  ];
+  const turmaRows: { id: string; empresa: string | null }[] = [];
+  for (const [sigla, empresa, turno] of turmas) {
+    const nome = `${sigla}${empresa ? " " + empresa.replace(" Modelo", "") : ""} · ${turno === "manha" ? "manhã" : "tarde"}`;
+    const [r] = await q<{ id: string }>(
+      "insert into turmas (curso_id, empresa_id, turno, ciclo, nome) values ($1, $2, $3, '2026', $4) returning id",
+      [cursoId[sigla], empresa ? empresaId[empresa] : null, turno, nome],
+    );
+    turmaRows.push({ id: r.id, empresa });
+  }
+
+  const tipos: [string, boolean][] = [
+    ["Atestado médico", false],
+    ["Declaração de comparecimento", false],
+    ["Escolar", false],
+    ["Comprovante de vacinação", false],
+    ["Serviço militar", false],
+    ["Audiência / Justiça", false],
+    ["Outros", true],
+  ];
+  const tipoIds: { id: string; nome: string }[] = [];
+  for (const [i, [nome, exige]] of tipos.entries()) {
+    const [r] = await q<{ id: string }>("insert into tipos_documento (nome, exige_descricao, ordem) values ($1, $2, $3) returning id", [nome, exige, i]);
+    tipoIds.push({ id: r.id, nome });
+  }
+
+  const hash = await bcrypt.hash(DEMO.equipe.senha, 10);
+  const [secretaria] = await q<{ id: string }>(
+    "insert into usuarios_equipe (nome, email, senha_hash, papel) values ('Secretaria (demonstração)', $1, $2, 'secretaria') returning id",
+    [DEMO.equipe.email, hash],
+  );
+
+  // Aprendizes
+  const aprendizes: { id: string; nome: string; turma: (typeof turmaRows)[number] }[] = [];
+  for (let i = 0; i < 72; i++) {
+    const demo = i === 0;
+    const nome = demo ? DEMO.aprendiz.nome : `${faker.person.firstName()} ${faker.person.lastName()} ${faker.person.lastName()}`;
+    const cpf = demo ? "12345678909" : gerarCpf();
+    const nasc = demo ? DEMO.aprendiz.nascimento : faker.date.between({ from: "2004-01-01", to: "2010-12-31" }).toISOString().slice(0, 10);
+    const [r] = await q<{ id: string }>(
+      "insert into aprendizes (nome_completo, cpf, data_nascimento, email) values ($1, $2, $3, $4) on conflict (cpf) do nothing returning id",
+      [nome, cpf, nasc, faker.internet.email({ firstName: nome.split(" ")[0], provider: "exemplo.com" }).toLowerCase()],
+    );
+    if (!r) continue;
+    const turma = turmaRows[i % turmaRows.length];
+    await q("insert into matriculas (aprendiz_id, turma_id, data_inicio) values ($1, $2, '2026-03-02')", [r.id, turma.id]);
+    const empresa = turma.empresa ?? faker.helpers.arrayElement(empresas);
+    await q("insert into contratos (aprendiz_id, empresa_id, data_inicio) values ($1, $2, '2026-03-02')", [r.id, empresaId[empresa]]);
+    aprendizes.push({ id: r.id, nome, turma });
+  }
+
+  // Envios espalhados de outubro até hoje
+  const pesosTipo = [50, 15, 12, 8, 3, 4, 8];
+  const escolherTipo = () => {
+    let x = faker.number.int(99);
+    for (const [i, p] of pesosTipo.entries()) if ((x -= p) < 0) return tipoIds[i];
+    return tipoIds[0];
+  };
+  const descOutros = ["Atestado de acompanhamento familiar", "Doação de sangue", "Prova do Enem", "Consulta odontológica"];
+  const motivosCorrecao = ["A foto ficou cortada, falta a data do atestado.", "O documento está ilegível. Mande uma foto com mais luz."];
+
+  for (let i = 0; i < 96; i++) {
+    const a = i < 3 ? aprendizes[0] : faker.helpers.arrayElement(aprendizes);
+    const diasAtras = i < 22 ? faker.number.int({ min: 0, max: 6 }) : faker.number.int({ min: 7, max: 75 });
+    const inicio = somarDias(hoje, -diasAtras - faker.number.int(1));
+    const tipo = escolherTipo();
+    const duracao = tipo.nome === "Atestado médico" ? faker.helpers.weightedArrayElement([{ weight: 6, value: 0 }, { weight: 3, value: 1 }, { weight: 2, value: 2 }, { weight: 1, value: 4 }]) : 0;
+    const fim = somarDias(inicio, duracao);
+    const atraso = faker.helpers.weightedArrayElement([{ weight: 8, value: 0 }, { weight: 4, value: 1 }, { weight: 2, value: 2 }, { weight: 2, value: 4 }]);
+    const enviadoDia = somarDias(inicio, Math.min(atraso, diasAtras));
+    const enviadoEm = new Date(`${enviadoDia}T${String(faker.number.int({ min: 10, max: 23 })).padStart(2, "0")}:${String(faker.number.int(59)).padStart(2, "0")}:00Z`);
+    const prazo = somarDias(inicio, PRAZO_DIAS);
+
+    let status = "enviado";
+    let retirado = false;
+    if (i >= 22) {
+      status = faker.helpers.weightedArrayElement([{ weight: 80, value: "aceito" }, { weight: 6, value: "correcao" }, { weight: 4, value: "recusado" }]);
+      retirado = status === "aceito" && diasAtras > 25;
+    }
+    if (i === 1) status = "correcao";
+    if (i === 2) status = "aceito";
+    const motivo = status === "correcao" ? faker.helpers.arrayElement(motivosCorrecao) : status === "recusado" ? "Documento de outra pessoa." : null;
+    const triadoEm = status !== "enviado" ? new Date(enviadoEm.getTime() + 86_400_000) : null;
+    const retiradoEm = retirado && triadoEm ? new Date(triadoEm.getTime() + 3 * 86_400_000) : null;
+
+    const [{ seq }] = await q<{ seq: string }>("select nextval('envios_protocolo_seq') as seq");
+    const protocolo = `ATS-${inicio.slice(0, 4)}-${String(seq).padStart(6, "0")}`;
+    const [e] = await q<{ id: string }>(
+      `insert into envios (protocolo, aprendiz_id, turma_id, empresa_id, tipo_id, descricao_outros, data_inicio, data_fim, observacao,
+                           prazo_limite, no_prazo, status, motivo_status, triado_por, triado_em, retirado_por, retirado_em, criado_em, atualizado_em)
+       values ($1, $2, $3, (select empresa_id from contratos where aprendiz_id = $2 limit 1), $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $17)
+       returning id`,
+      [
+        protocolo, a.id, a.turma.id, tipo.id,
+        tipo.nome === "Outros" ? faker.helpers.arrayElement(descOutros) : null,
+        inicio, fim,
+        faker.datatype.boolean(0.15) ? "Estive no posto de saúde pela manhã." : null,
+        prazo, enviadoDia <= prazo, status, motivo,
+        triadoEm ? secretaria.id : null, triadoEm, retiradoEm ? secretaria.id : null, retiradoEm, enviadoEm,
+      ],
+    );
+
+    const bytes = pdfFicticio([
+      tipo.nome.toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, ""),
+      `Paciente: ${a.nome}`,
+      `Periodo: ${formatarData(inicio)} a ${formatarData(fim)}`,
+      "Unidade de Saude Exemplo - Porto Alegre/RS",
+    ]);
+    const storagePath = `${randomUUID()}.pdf`;
+    await salvarArquivo(storagePath, bytes);
+    await q(
+      "insert into arquivos (envio_id, nome_original, mime, tamanho, sha256, storage_path, criado_em) values ($1, $2, 'application/pdf', $3, $4, $5, $6)",
+      [e.id, `documento-${i + 1}.pdf`, bytes.length, createHash("sha256").update(bytes).digest("hex"), storagePath, enviadoEm],
+    );
+    await q("insert into eventos (envio_id, tipo, em) values ($1, 'enviado', $2)", [e.id, enviadoEm]);
+    if (triadoEm) await q("insert into eventos (envio_id, tipo, motivo, usuario_id, em) values ($1, $2, $3, $4, $5)", [e.id, status, motivo, secretaria.id, triadoEm]);
+    if (retiradoEm) await q("insert into eventos (envio_id, tipo, usuario_id, em) values ($1, 'retirado', $2, $3)", [e.id, secretaria.id, retiradoEm]);
+  }
+}

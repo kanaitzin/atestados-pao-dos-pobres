@@ -1,0 +1,35 @@
+import Link from "next/link";
+import { query } from "@/lib/db";
+import { exigirAprendiz } from "@/lib/sessao";
+import { hojeEmPortoAlegre } from "@/lib/regras";
+import { FormEnvio, type Correcao } from "./FormEnvio";
+
+export default async function Enviar({ searchParams }: { searchParams: Promise<{ corrigir?: string }> }) {
+  const a = await exigirAprendiz();
+  const { corrigir } = await searchParams;
+  const tipos = await query<{ id: string; nome: string; exige_descricao: boolean }>(
+    "select id, nome, exige_descricao from tipos_documento where ativo order by ordem",
+  );
+  let correcao: Correcao | null = null;
+  if (corrigir && /^[0-9a-f-]{36}$/.test(corrigir)) {
+    const [e] = await query<Correcao>(
+      `select id, protocolo, tipo_id, descricao_outros, data_inicio, data_fim, observacao, motivo_status
+         from envios where id = $1 and aprendiz_id = $2 and status = 'correcao'`,
+      [corrigir, a.id],
+    );
+    correcao = e ?? null;
+  }
+
+  return (
+    <main>
+      <Link href="/aprendiz" className="text-sm text-suave underline underline-offset-2">Voltar para meus envios</Link>
+      <h1 className="mt-3 text-3xl font-extrabold">{correcao ? `Corrigir ${correcao.protocolo}` : "Enviar documento"}</h1>
+      {correcao && (
+        <p className="mt-3 rounded-xl bg-aviso-fundo px-4 py-3 text-aviso">
+          <strong>O que a secretaria pediu:</strong> {correcao.motivo_status}
+        </p>
+      )}
+      <FormEnvio tipos={tipos} hoje={hojeEmPortoAlegre()} correcao={correcao} />
+    </main>
+  );
+}

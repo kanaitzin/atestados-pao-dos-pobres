@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --color-marinho: #003262;
+  --color-azul: #005993;
+  --color-azul-claro: #e3eef7;
+  --color-fundo: #f5f8fc;
+  --color-tinta: #1b2a3d;
+  --color-suave: #5b6b80;
+  --color-linha: #d6e0eb;
+  --color-ok: #1d6f45;
+  --color-ok-fundo: #e5f3eb;
+  --color-aviso: #7f4d00;
+  --color-aviso-fundo: #fff2d6;
+  --color-erro: #a8231b;
+  --color-erro-fundo: #fbe6e4;
+  --font-titulo: var(--font-bricolage), system-ui, sans-serif;
+  --font-texto: var(--font-atkinson), system-ui, sans-serif;
+}
+
+html { background: var(--color-fundo); color: var(--color-tinta); }
+body { font-family: var(--font-texto); font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--font-titulo); color: var(--color-marinho); line-height: 1.15; letter-spacing: -0.01em; }
+
+:focus-visible { outline: 3px solid var(--color-azul); outline-offset: 2px; border-radius: 4px; }
+
+@utility botao {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 min-h-12 font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+}
+@utility botao-primario { @apply botao bg-azul text-white hover:bg-marinho; }
+@utility botao-secundario { @apply botao bg-white text-marinho border border-linha hover:border-azul; }
+@utility botao-perigo { @apply botao bg-white text-erro border border-erro/40 hover:bg-erro-fundo; }
+@utility campo {
+  @apply w-full rounded-xl border border-linha bg-white px-4 min-h-12 text-tinta placeholder:text-suave/70 focus:border-azul focus:outline-none focus:ring-3 focus:ring-azul/20;
+}
+@utility rotulo { @apply block font-bold text-marinho mb-1.5; }
+@utility ajuda { @apply text-sm text-suave mt-1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@keyframes sair-do-envelope {
+  from { opacity: 0; transform: translateY(28px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}

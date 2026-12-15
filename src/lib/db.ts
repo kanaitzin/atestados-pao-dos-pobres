@@ -1,0 +1,64 @@
+import "server-only";
+import fs from "node:fs";
+import path from "node:path";
+
+/**
+ * Camada fina sobre SQL puro, igual para os dois bancos:
+ *  - sem DATABASE_URL → PGlite (Postgres embutido em .data/), com dados fictícios
+ *  - com DATABASE_URL → Postgres do Supabase
+ * Datas (tipo date) voltam sempre como texto "AAAA-MM-DD" para evitar erro de fuso.
+ */
+export type Q = <T = Record<string, unknown>>(sql: string, params?: unknown[]) => Promise<T[]>;
+type Db = { query: Q; tx: <T>(fn: (q: Q) => Promise<T>) => Promise<T> };
+
+const DATE_OID = 1082;
+const globalDb = globalThis as unknown as { __db?: Promise<Db> };
+
+async function criarPglite(): Promise<Db> {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const dir = path.join(process.cwd(), ".data", "pglite");
+  fs.mkdirSync(dir, { recursive: true });
+  const pg = new PGlite(dir, { parsers: { [DATE_OID]: (v: string) => v } });
+  const query: Q = async (sql, params) => (await pg.query(sql, params as unknown[])).rows as never;
+  return {
+    query,
+    tx: (fn) => pg.transaction((t) => fn(async (sql, params) => (await t.query(sql, params as unknown[])).rows as never)),
+  };
+}
+
+async function criarPostgres(url: string): Promise<Db> {
+  const { default: postgres } = await import("postgres");
+  const sql = postgres(url, {
+    ssl: "require",
+    max: 5,
+    types: { date: { to: DATE_OID, from: [DATE_OID], serialize: (x: string) => x, parse: (x: string) => x } },
+  });
+  const query: Q = async (text, params) => (await sql.unsafe(text, (params ?? []) as never[])) as never;
+  return {
+    query,
+    tx: (fn) => sql.begin((t) => fn(async (text, params) => (await t.unsafe(text, (params ?? []) as never[])) as never)) as never,
+  };
+}
+
+async function iniciar(): Promise<Db> {
+  const url = process.env.DATABASE_URL;
+  const db = url ? await criarPostgres(url) : await criarPglite();
+  if (!url) {
+    const migration = fs.readFileSync(path.join(process.cwd(), "supabase/migrations/0001_inicial.sql"), "utf8");
+    for (const stmt of migration.split(/;\s*$/m).map((s) => s.trim()).filter(Boolean)) await db.query(stmt);
+    const [{ n }] = await db.query<{ n: number }>("select count(*)::int as n from cursos");
+    if (n === 0) {
+      const { semear } = await import("./seed");
+      await semear(db.query);
+    }
+  }
+  return db;
+}
+
+function db(): Promise<Db> {
+  globalDb.__db ??= iniciar();
+  return globalDb.__db;
+}
+
+export const query: Q = async (sql, params) => (await db()).query(sql, params);
+export const transacao = async <T,>(fn: (q: Q) => Promise<T>) => (await db()).tx(fn);

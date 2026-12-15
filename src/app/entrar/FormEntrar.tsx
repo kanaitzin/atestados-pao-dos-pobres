@@ -1,0 +1,35 @@
+"use client";
+import { useActionState } from "react";
+import { entrar, type EstadoEntrar } from "./actions";
+
+function mascaraCpf(v: string) {
+  const d = v.replace(/\D/g, "").slice(0, 11);
+  return d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+}
+
+export function FormEntrar() {
+  const [estado, acao, enviando] = useActionState<EstadoEntrar, FormData>(entrar, {});
+  return (
+    <form action={acao} className="mt-8 space-y-5" noValidate>
+      <div>
+        <label htmlFor="cpf" className="rotulo">CPF</label>
+        <input
+          id="cpf" name="cpf" inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" required
+          defaultValue={estado.cpf} className="campo text-lg tracking-wide"
+          onChange={(e) => (e.currentTarget.value = mascaraCpf(e.currentTarget.value))}
+          aria-describedby={estado.erro ? "erro-entrar" : undefined}
+        />
+      </div>
+      <div>
+        <label htmlFor="nascimento" className="rotulo">Data de nascimento</label>
+        <input id="nascimento" name="nascimento" type="date" required defaultValue={estado.nascimento} className="campo text-lg" />
+      </div>
+      {estado.erro && (
+        <p id="erro-entrar" role="alert" className="rounded-xl bg-erro-fundo px-4 py-3 text-erro">{estado.erro}</p>
+      )}
+      <button type="submit" disabled={enviando} className="botao-primario w-full min-h-14 text-lg">
+        {enviando ? "Entrando…" : "Entrar"}
+      </button>
+    </form>
+  );
+}

@@ -1,0 +1,92 @@
+import "server-only";
+import { SignJWT, jwtVerify } from "jose";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { query } from "./db";
+
+const COOKIE_APRENDIZ = "sessao_aprendiz";
+const COOKIE_EQUIPE = "sessao_equipe";
+
+function segredo() {
+  const s = process.env.SESSION_SECRET;
+  if (!s && process.env.NODE_ENV === "production" && !process.env.DEMO_MODE) throw new Error("Defina SESSION_SECRET");
+  return new TextEncoder().encode(s || "segredo-somente-para-desenvolvimento-local-0000");
+}
+
+async function gravar(nome: string, sub: string, horas: number) {
+  const token = await new SignJWT({ sub }).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime(`${horas}h`).sign(segredo());
+  (await cookies()).set(nome, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: horas * 3600,
+  });
+}
+
+async function ler(nome: string): Promise<string | null> {
+  const token = (await cookies()).get(nome)?.value;
+  if (!token) return null;
+  try {
+    const { payload } = await jwtVerify(token, segredo());
+    return typeof payload.sub === "string" ? payload.sub : null;
+  } catch {
+    return null;
+  }
+}
+
+export type Aprendiz = { id: string; nome: string; turma: string | null; empresa: string | null };
+export type MembroEquipe = { id: string; nome: string; papel: string };
+
+export const entrarComoAprendiz = (id: string) => gravar(COOKIE_APRENDIZ, id, 2);
+export const entrarComoEquipe = (id: string) => gravar(COOKIE_EQUIPE, id, 10);
+export async function sairAprendiz() { (await cookies()).delete(COOKIE_APRENDIZ); }
+export async function sairEquipe() { (await cookies()).delete(COOKIE_EQUIPE); }
+
+export async function aprendizAtual(): Promise<Aprendiz | null> {
+  const id = await ler(COOKIE_APRENDIZ);
+  if (!id) return null;
+  const [a] = await query<Aprendiz>(
+    `select a.id, coalesce(a.nome_social, a.nome_completo) as nome, t.nome as turma, e.nome as empresa
+       from aprendizes a
+       left join lateral (select turma_id from matriculas m where m.aprendiz_id = a.id and (m.data_fim is null or m.data_fim >= current_date) order by m.data_inicio desc limit 1) mat on true
+       left join turmas t on t.id = mat.turma_id
+       left join lateral (select empresa_id from contratos c where c.aprendiz_id = a.id and (c.data_fim is null or c.data_fim >= current_date) order by c.data_inicio desc limit 1) con on true
+       left join empresas e on e.id = con.empresa_id
+      where a.id = $1 and a.ativo`,
+    [id],
+  );
+  return a ?? null;
+}
+
+export async function exigirAprendiz(): Promise<Aprendiz> {
+  const a = await aprendizAtual();
+  if (!a) redirect("/entrar");
+  return a;
+}
+
+export async function equipeAtual(): Promise<MembroEquipe | null> {
+  const id = await ler(COOKIE_EQUIPE);
+  if (!id) return null;
+  const [u] = await query<MembroEquipe>("select id, nome, papel from usuarios_equipe where id = $1 and ativo", [id]);
+  return u ?? null;
+}
+
+export async function exigirEquipe(): Promise<MembroEquipe> {
+  const u = await equipeAtual();
+  if (!u) redirect("/equipe/entrar");
+  return u;
+}
+
+/** Limite simples de tentativas (memória do processo). Em produção: Upstash/Redis ou tabela. */
+const tentativas = new Map<string, { n: number; ate: number }>();
+export function bloqueadoPorTentativas(chave: string): boolean {
+  const agora = Date.now();
+  const t = tentativas.get(chave);
+  if (!t || t.ate < agora) {
+    tentativas.set(chave, { n: 1, ate: agora + 15 * 60_000 });
+    return false;
+  }
+  t.n++;
+  return t.n > 8;
+}
