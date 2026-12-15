@@ -35,6 +35,13 @@ export function NavPainel({ contagens }: { contagens: Record<string, number> }) 
           <span className={`hidden text-xs lg:block ${caminho.startsWith("/equipe/cadastros") ? "text-white/75" : "text-suave"}`}>Aprendizes, turmas, empresas</span>
         </span>
       </Link>
+      <Link href="/equipe/divulgacao" aria-current={caminho.startsWith("/equipe/divulgacao") ? "page" : undefined}
+        className={`flex min-w-max items-center rounded-xl px-3 py-2.5 lg:min-w-0 ${caminho.startsWith("/equipe/divulgacao") ? "bg-marinho text-white" : "text-marinho hover:bg-azul-claro"}`}>
+        <span>
+          <span className="block font-bold">Divulgação</span>
+          <span className={`hidden text-xs lg:block ${caminho.startsWith("/equipe/divulgacao") ? "text-white/75" : "text-suave"}`}>Cartaz e mensagem</span>
+        </span>
+      </Link>
     </nav>
   );
 }

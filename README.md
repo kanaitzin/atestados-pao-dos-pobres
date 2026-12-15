@@ -1,7 +1,7 @@
 # Portal de Atestados · Jovem Aprendiz · Fundação Pão dos Pobres
 
 Canal direto **aprendiz → secretaria** para atestados e documentos de ausência.
-Arquitetura e decisões: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
+Arquitetura e decisões: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Uso no dia a dia: [`docs/GUIA-SECRETARIA.md`](docs/GUIA-SECRETARIA.md).
 
 ## Rodar localmente
 

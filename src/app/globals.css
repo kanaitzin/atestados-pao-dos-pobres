@@ -44,3 +44,10 @@ h1, h2, h3 { font-family: var(--font-titulo); color: var(--color-marinho); line-
   from { opacity: 0; transform: translateY(28px) scale(.98); }
   to { opacity: 1; transform: none; }
 }
+
+/* Impressão (cartaz da divulgação): A4, fundo branco, cores preservadas */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html { background: white; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

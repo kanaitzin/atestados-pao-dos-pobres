@@ -254,6 +254,7 @@ Atestado médico é **dado pessoal sensível** (art. 11) e muitos aprendizes sã
 - **Revisão de segurança:** a chave das sessões é obrigatória (32+ caracteres) fora do computador de desenvolvimento, mesmo com o modo demonstração ligado. O login conta só as tentativas erradas: 8 em 15 minutos e 20 por dia para cada CPF ou e-mail (a data de nascimento tem poucas combinações), e 60 em 15 minutos por rede, alto o bastante para uma turma no mesmo Wi-Fi. Planilhas CSV neutralizam fórmulas mesmo em campos com `;`. Cabeçalhos HSTS e CSP básica.
 - **Verificação automática:** `.github/workflows/verificar.yml` roda tipos, testes, `npm audit` e build a cada push, sem segredos nem dados reais.
 
+- **Divulgação:** tela da equipe com cartaz A4 para imprimir (QR code para o endereço do site) e mensagem pronta para o WhatsApp das turmas. Guia de uso em `docs/GUIA-SECRETARIA.md`.
 - **Testado no Postgres de verdade:** todos os roteiros rodaram também contra um PostgreSQL 16 com as migrations aplicadas por SQL, como no Supabase, e há um ensaio do primeiro dia com o banco só com `supabase/dados-iniciais.sql`. As credenciais de demonstração só aparecem quando os dados fictícios existem, nunca na produção da Vercel. A verificação do GitHub aplica as migrations num Postgres 17.
 
 **Testes:** 26 testes de unidade (Vitest) e cinco roteiros no navegador (aprendiz e secretaria; upload direto, cadastros e importação; equipe, Google com servidor falso, auditoria e retenção; acessibilidade; segurança), todos passando.

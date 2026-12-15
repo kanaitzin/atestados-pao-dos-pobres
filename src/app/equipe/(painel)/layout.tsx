@@ -8,7 +8,7 @@ export default async function LayoutPainel({ children }: { children: React.React
   const n = await contagens();
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[232px_1fr]">
-      <aside aria-label="Menu da secretaria" className="border-b border-linha bg-white lg:sticky lg:top-0 lg:h-dvh lg:border-b-0 lg:border-r">
+      <aside aria-label="Menu da secretaria" className="print:hidden border-b border-linha bg-white lg:sticky lg:top-0 lg:h-dvh lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between gap-3 px-5 py-4 lg:block">
           <Logo largura={96} />
           <p className="text-sm text-suave lg:mt-4">Atestados · Jovem Aprendiz</p>
@@ -21,7 +21,7 @@ export default async function LayoutPainel({ children }: { children: React.React
           </form>
         </div>
       </aside>
-      <div className="min-w-0 px-5 py-6 lg:px-8">{children}</div>
+      <div className="min-w-0 px-5 py-6 lg:px-8 print:p-0">{children}</div>
     </div>
   );
 }
