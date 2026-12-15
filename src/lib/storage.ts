@@ -37,7 +37,7 @@ function validar(storagePath: string) {
 }
 
 // ---------- local ----------
-const RAIZ = path.join(process.cwd(), ".data", "arquivos");
+const RAIZ = path.join(process.env.PASTA_DADOS || path.join(process.cwd(), ".data"), "arquivos");
 const local: Driver = {
   nome: "local",
   async urlDeEnvio(_storagePath, uploadId, mime) {

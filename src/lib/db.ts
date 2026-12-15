@@ -16,7 +16,8 @@ const globalDb = globalThis as unknown as { __db?: Promise<Db> };
 
 async function criarPglite(): Promise<Db> {
   const { PGlite } = await import("@electric-sql/pglite");
-  const dir = path.join(process.cwd(), ".data", "pglite");
+  // PASTA_DADOS: os testes usam uma pasta própria, sem mexer no banco local de quem desenvolve
+  const dir = path.join(process.env.PASTA_DADOS || path.join(process.cwd(), ".data"), "pglite");
   fs.mkdirSync(dir, { recursive: true });
   const pg = new PGlite(dir, { parsers: { [DATE_OID]: (v: string) => v } });
   const query: Q = async (sql, params) => (await pg.query(sql, params as unknown[])).rows as never;

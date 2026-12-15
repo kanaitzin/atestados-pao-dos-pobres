@@ -36,9 +36,29 @@ npm run db:reset
 
 ## Testes
 
+Testes de unidade:
+
 ```bash
 npm test
 ```
+
+Testes no navegador (Chromium), contra o build de produção:
+
+```bash
+npm run build
+```
+
+```bash
+npm run e2e
+```
+
+Eles usam uma pasta de dados própria (`testes/e2e/.saida/`) e não mexem no banco de desenvolvimento. O Google e o Storage são servidores falsos nesta máquina e nada sai para a internet. Para outros modos, veja o topo de `testes/e2e/rodar.mjs`:
+
+- `E2E_STORAGE=1`: Storage do Supabase simulado.
+- `E2E_POSTGRES=...`: Postgres de verdade.
+- `E2E_PRIMEIRO_DIA=...`: ensaio com o banco vazio, como no lançamento.
+
+O GitHub roda tudo isso a cada push.
 
 ## Publicar
 

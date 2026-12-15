@@ -50,3 +50,56 @@ jobs:
           psql -v ON_ERROR_STOP=1 -q -f supabase/dados-iniciais.sql
           test "$(psql -tAc 'select count(*) from turmas')" = "38"
           test "$(psql -tAc 'select count(*) from cursos')" = "16"
+
+  navegador:
+    # Testes de ponta a ponta no Chromium contra o build de produção, com Postgres de verdade.
+    # Google e Storage do Supabase são servidores falsos dentro da própria máquina do GitHub.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: teste
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: teste
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Bancos vazios com as migrations
+        run: |
+          psql -qc "create database e2e" -c "create database primeiro_dia"
+          for f in supabase/migrations/*.sql; do
+            psql -d e2e -v ON_ERROR_STOP=1 -q -f "$f"
+            psql -d primeiro_dia -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+          psql -d primeiro_dia -v ON_ERROR_STOP=1 -q -f supabase/dados-iniciais.sql
+          psql -d primeiro_dia -qc "insert into usuarios_equipe (nome, email, papel) values ('Coordenação', 'coordenacao@exemplo.org', 'admin')"
+      - name: Todos os roteiros (Postgres + Storage simulado)
+        run: npm run e2e
+        env:
+          E2E_POSTGRES: postgres://postgres:teste@localhost:5432/e2e
+          E2E_STORAGE: "1"
+      - name: Ensaio do primeiro dia
+        run: npm run e2e
+        env:
+          E2E_PRIMEIRO_DIA: postgres://postgres:teste@localhost:5432/primeiro_dia
+      - name: Logs e capturas (só dados fictícios)
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: e2e-saida
+          path: |
+            testes/e2e/.saida
+            !testes/e2e/.saida/dados
+          retention-days: 7

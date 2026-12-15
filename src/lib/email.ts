@@ -18,7 +18,7 @@ export async function enviarEmail(e: Email): Promise<boolean> {
   const chave = process.env.RESEND_API_KEY;
   try {
     if (!chave) {
-      const dir = path.join(process.cwd(), ".data");
+      const dir = process.env.PASTA_DADOS || path.join(process.cwd(), ".data");
       await fs.mkdir(dir, { recursive: true });
       await fs.appendFile(path.join(dir, "emails.log"), JSON.stringify({ em: new Date().toISOString(), para: e.para, assunto: e.assunto, texto: e.texto }) + "\n");
       return true;

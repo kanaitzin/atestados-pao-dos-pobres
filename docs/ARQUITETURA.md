@@ -257,9 +257,18 @@ Atestado médico é **dado pessoal sensível** (art. 11) e muitos aprendizes sã
 - **Divulgação:** tela da equipe com cartaz A4 para imprimir (QR code para o endereço do site) e mensagem pronta para o WhatsApp das turmas. Guia de uso em `docs/GUIA-SECRETARIA.md`.
 - **Testado no Postgres de verdade:** todos os roteiros rodaram também contra um PostgreSQL 16 com as migrations aplicadas por SQL, como no Supabase, e há um ensaio do primeiro dia com o banco só com `supabase/dados-iniciais.sql`. As credenciais de demonstração só aparecem quando os dados fictícios existem, nunca na produção da Vercel. A verificação do GitHub aplica as migrations num Postgres 17.
 
-**Testes:** 26 testes de unidade (Vitest) e cinco roteiros no navegador (aprendiz e secretaria; upload direto, cadastros e importação; equipe, Google com servidor falso, auditoria e retenção; acessibilidade; segurança), todos passando.
+**Testes:** 26 testes de unidade (Vitest). Os roteiros no navegador ficam em `testes/e2e/` e rodam com um comando só: `npm run e2e`.
+Os roteiros cobrem:
+- aprendiz e secretaria;
+- upload direto, cadastros e importação;
+- equipe, Google (com servidor falso), auditoria e retenção;
+- limite de 5MB;
+- acessibilidade com axe;
+- segurança.
 
-**Escrito, mas ainda não testado contra contas reais:** driver do Supabase Storage, envio pelo Resend e login com o Google de verdade (ver `docs/PUBLICAR.md`).
+O ensaio do primeiro dia usa o banco vazio, com `dados-iniciais.sql` e a admin cadastrada por SQL. Todos passam no PGlite, no Postgres de verdade e com o Storage do Supabase simulado. O GitHub roda os roteiros com Postgres 17 a cada push.
+
+**Escrito, mas ainda não testado contra contas reais:** driver do Supabase Storage (testado só contra o simulador), envio pelo Resend e login com o Google de verdade (ver `docs/PUBLICAR.md`).
 
 **Falta decidir (não é código):**
 1. Prazo de retenção com o encarregado de dados (DPO) e texto da política de privacidade para os aprendizes

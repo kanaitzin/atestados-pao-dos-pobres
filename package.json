@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
-    "db:reset": "rm -rf .data && echo 'Banco local apagado. Ele será recriado com dados fictícios na próxima execução.'"
+    "db:reset": "rm -rf .data && echo 'Banco local apagado. Ele será recriado com dados fictícios na próxima execução.'",
+    "e2e": "node testes/e2e/rodar.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
@@ -30,6 +31,8 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.1",
+    "playwright": "^1.63.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
