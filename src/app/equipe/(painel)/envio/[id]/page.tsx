@@ -40,7 +40,7 @@ export default async function DetalheEnvio({ params }: { params: Promise<{ id: s
           </div>
         )}
 
-        <aside className="space-y-6">
+        <aside aria-label="Dados do envio" className="space-y-6">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <Status status={e.status} retirado={!!e.retirado_em} />

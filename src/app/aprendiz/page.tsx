@@ -8,14 +8,15 @@ export default async function MeusEnvios() {
   const a = await exigirAprendiz();
   const envios = await query<{
     id: string; protocolo: string; tipo: string; descricao_outros: string | null; data_inicio: string; data_fim: string;
-    status: string; motivo_status: string | null; criado_em: Date;
+    status: string; motivo_status: string | null; criado_em: Date; expurgado: boolean;
   }>(
-    `select e.id, e.protocolo, td.nome as tipo, e.descricao_outros, e.data_inicio, e.data_fim, e.status, e.motivo_status, e.criado_em
+    `select e.id, e.protocolo, td.nome as tipo, e.descricao_outros, e.data_inicio, e.data_fim, e.status, e.motivo_status, e.criado_em, e.expurgado_em is not null as expurgado
        from envios e join tipos_documento td on td.id = e.tipo_id
       where e.aprendiz_id = $1 order by e.criado_em desc limit 50`,
     [a.id],
   );
-  const pendentes = envios.filter((e) => e.status === "correcao");
+  // Correção de envio já expurgado pela retenção não tem mais o que corrigir.
+  const pendentes = envios.filter((e) => e.status === "correcao" && !e.expurgado);
 
   return (
     <main>
@@ -25,7 +26,7 @@ export default async function MeusEnvios() {
       {pendentes.map((e) => (
         <div key={e.id} role="alert" className="mt-6 rounded-2xl border border-aviso/30 bg-aviso-fundo p-5">
           <p className="font-bold text-aviso">A secretaria pediu uma correção no {e.protocolo}</p>
-          <p className="mt-1 text-tinta">“{e.motivo_status}”</p>
+          {e.motivo_status && <p className="mt-1 text-tinta">“{e.motivo_status}”</p>}
           <Link href={`/aprendiz/enviar?corrigir=${e.id}`} className="botao-primario mt-4 w-full">Mandar o documento de novo</Link>
         </div>
       ))}
@@ -53,6 +54,10 @@ export default async function MeusEnvios() {
           ))}
         </ul>
       )}
+      <p className="mt-10 rounded-2xl border border-linha bg-white p-4 text-sm text-suave">
+        <strong className="text-marinho">Dica:</strong> deixe o atalho na tela do celular. No Android, toque em ⋮ e depois em
+        “Adicionar à tela inicial”. No iPhone, toque em Compartilhar e depois em “Adicionar à Tela de Início”.
+      </p>
     </main>
   );
 }

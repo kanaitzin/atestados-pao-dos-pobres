@@ -23,6 +23,7 @@ export default async function Comprovante({ params, searchParams }: { params: Pr
 
   return (
     <main>
+      {!novo && <h1 className="sr-only">Comprovante {e.protocolo}</h1>}
       {novo && (
         <div className="mb-6 text-center">
           <h1 className="text-3xl font-extrabold">Recebido!</h1>
@@ -67,24 +68,27 @@ export default async function Comprovante({ params, searchParams }: { params: Pr
             <dt className="text-sm text-suave">Arquivos</dt>
             <dd className="font-bold text-marinho">{arquivos.length || "apagados (prazo de guarda)"}</dd>
           </div>
-          <div className="col-span-2 flex flex-wrap items-center gap-2 border-t border-linha pt-4">
-            <Status status={e.status} />
-            {!e.no_prazo && <span className="rounded-full bg-aviso-fundo px-2.5 py-0.5 text-sm font-bold text-aviso">Enviado fora do prazo de 48h</span>}
+          <div className="col-span-2 border-t border-linha pt-4">
+            <dt className="sr-only">Situação</dt>
+            <dd className="flex flex-wrap items-center gap-2">
+              <Status status={e.status} />
+              {!e.no_prazo && <span className="rounded-full bg-aviso-fundo px-2.5 py-0.5 text-sm font-bold text-aviso">Enviado fora do prazo de 48h</span>}
+            </dd>
           </div>
         </dl>
       </article>
 
-      {e.status === "correcao" && (
+      {e.status === "correcao" && !e.expurgado_em && (
         <div className="mt-6 rounded-2xl border border-aviso/30 bg-aviso-fundo p-5">
           <p className="font-bold text-aviso">A secretaria pediu uma correção</p>
-          <p className="mt-1">“{e.motivo_status}”</p>
+          {e.motivo_status && <p className="mt-1">“{e.motivo_status}”</p>}
           <Link href={`/aprendiz/enviar?corrigir=${e.id}`} className="botao-primario mt-4 w-full">Mandar o documento de novo</Link>
         </div>
       )}
       {e.status === "recusado" && (
         <div className="mt-6 rounded-2xl bg-erro-fundo p-5 text-erro">
           <p className="font-bold">Documento recusado</p>
-          <p className="mt-1 text-tinta">“{e.motivo_status}” Se tiver dúvida, fale com a secretaria.</p>
+          <p className="mt-1 text-tinta">{e.motivo_status && `“${e.motivo_status}” `}Se tiver dúvida, fale com a secretaria.</p>
         </div>
       )}
 

@@ -177,8 +177,8 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
           <button type="button" onClick={() => camera.current?.click()} className="botao-secundario">Tirar foto</button>
           <button type="button" onClick={() => galeria.current?.click()} className="botao-secundario">Escolher arquivo</button>
         </div>
-        <input ref={camera} name="arquivo-camera" type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} onChange={(e) => { adicionar(e.target.files); e.target.value = ""; }} />
-        <input ref={galeria} name="arquivo-galeria" type="file" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf" multiple className="sr-only" tabIndex={-1} onChange={(e) => { adicionar(e.target.files); e.target.value = ""; }} />
+        <input ref={camera} name="arquivo-camera" type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-label="Tirar foto" onChange={(e) => { adicionar(e.target.files); e.target.value = ""; }} />
+        <input ref={galeria} name="arquivo-galeria" type="file" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf" multiple className="sr-only" tabIndex={-1} aria-label="Escolher arquivo" onChange={(e) => { adicionar(e.target.files); e.target.value = ""; }} />
         {grandes.length > 0 && <DicaArquivoGrande arquivos={grandes} />}
         {anexos.length > 0 && (
           <ul className="mt-4 space-y-2">

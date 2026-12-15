@@ -32,7 +32,7 @@ export default async function Equipe({ searchParams }: { searchParams: Promise<{
                 <td className="px-3 py-2.5">
                   <Link href={`/equipe/cadastros/equipe/${m.id}`} className="font-bold text-marinho hover:underline">{m.nome}</Link>
                   {m.id === eu.id && <span className="ml-2 text-xs text-suave">(você)</span>}
-                  {!m.ativo && <span className="ml-2 rounded-full bg-linha px-2 text-xs font-bold">sem acesso</span>}
+                  {!m.ativo && <span className="ml-2 rounded-full bg-linha px-2 text-xs font-bold text-tinta">sem acesso</span>}
                 </td>
                 <td className="px-3 py-2.5">{m.email}</td>
                 <td className="px-3 py-2.5">{m.papel === "admin" ? "Administradora" : "Secretaria"}</td>

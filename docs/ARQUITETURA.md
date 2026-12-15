@@ -249,6 +249,10 @@ Atestado médico é **dado pessoal sensível** (art. 11) e muitos aprendizes sã
 - **Retenção (LGPD):** `RETENCAO_MESES` define o prazo contado do fim do afastamento. O expurgo apaga os arquivos, as observações e os motivos de correção, e mantém protocolo, aprendiz, turma, tipo, datas e situação. Prévia com contagem, confirmação obrigatória, registro na auditoria e opção de rodar no cron. Envios aguardando triagem nunca são apagados. Desligado por padrão.
 - **Cursos e turmas reais:** os 16 cursos do guia de captação. Todos têm turma de manhã e de tarde; Suporte em TI tem 8 turmas (TI 1, 2, 3 e Canoas, nos dois turnos). O turno da noite saiu das telas.
 
+- **Celular do aprendiz:** o site pode ser instalado na tela inicial (manifesto, ícone com o coração da logo), com uma dica em "Meus envios".
+- **Acessibilidade:** revisão automática (axe-core, WCAG 2.1 AA) em 25 telas do aprendiz e da secretaria, com zero problemas.
+- **Verificação automática:** `.github/workflows/verificar.yml` roda tipos, testes, `npm audit` e build a cada push, sem segredos nem dados reais.
+
 **Testes:** 24 testes de unidade (Vitest) e três roteiros de ponta a ponta no navegador (aprendiz e secretaria; upload direto, cadastros e importação; equipe, Google com servidor falso, auditoria, retenção e tentativas), todos passando.
 
 **Escrito, mas ainda não testado contra contas reais:** driver do Supabase Storage, envio pelo Resend e login com o Google de verdade (ver `docs/PUBLICAR.md`).

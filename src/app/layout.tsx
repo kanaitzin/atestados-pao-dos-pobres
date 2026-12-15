@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Atestados · Jovem Aprendiz · Pão dos Pobres",
   description: "Envio de atestados e documentos dos aprendizes direto para a secretaria.",
   robots: { index: false, follow: false },
+  appleWebApp: { capable: true, title: "Atestados", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { themeColor: "#003262", width: "device-width", initialScale: 1 };
