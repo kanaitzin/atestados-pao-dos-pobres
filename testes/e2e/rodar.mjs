@@ -4,6 +4,9 @@
 //   E2E_STORAGE=1 npm run e2e        idem, com o Storage do Supabase simulado
 //   E2E_POSTGRES=postgres://... npm run e2e
 //                                    Postgres de verdade, VAZIO e com as migrations aplicadas
+//   E2E_DEMONSTRACAO=postgres://... npm run e2e
+//                                    site de demonstração (DEMONSTRACAO=true, como na Vercel): Postgres VAZIO,
+//                                    sem migrations; Storage simulado. Rode antes "DEMONSTRACAO=true npm run build"
 //   E2E_PRIMEIRO_DIA=postgres://... npm run e2e
 //                                    ensaio do primeiro dia: Postgres com migrations, dados-iniciais.sql
 //                                    e a admin coordenacao@exemplo.org (só Google)
@@ -23,8 +26,9 @@ const PORTA = 3100;
 const B = `http://localhost:${PORTA}`;
 
 const primeiroDia = process.env.E2E_PRIMEIRO_DIA;
-const postgres = primeiroDia || process.env.E2E_POSTGRES;
-const storage = process.env.E2E_STORAGE === "1";
+const demonstracao = process.env.E2E_DEMONSTRACAO;
+const postgres = primeiroDia || demonstracao || process.env.E2E_POSTGRES;
+const storage = process.env.E2E_STORAGE === "1" || Boolean(demonstracao);
 
 fs.rmSync(DADOS, { recursive: true, force: true });
 fs.mkdirSync(DADOS, { recursive: true });
@@ -68,6 +72,7 @@ const env = {
   GOOGLE_ISSUER: "http://localhost:3200",
   GOOGLE_DOMINIO: "exemplo.org",
   ...(postgres ? { DATABASE_URL: postgres, SESSION_SECRET: randomBytes(32).toString("hex"), SEMEAR_DEMO: primeiroDia ? "" : "true" } : {}),
+  ...(demonstracao ? { DEMONSTRACAO: "true", VERCEL_ENV: "production", SEMEAR_DEMO: "" } : {}),
   ...(storage ? { SUPABASE_URL: "http://localhost:3300", SUPABASE_SERVICE_ROLE_KEY: "chave-servico-teste" } : {}),
 };
 
@@ -94,7 +99,7 @@ await esperar(B + "/api/cron/limpeza", { headers: { authorization: "Bearer cron-
 
 const roteiros = primeiroDia
   ? ["primeiro-dia.js"]
-  : ["fluxo.js", "novos.js", "equipe.js", "limite.js", "acessibilidade.js", "seguranca.js"];
+  : [...(demonstracao ? ["demonstracao.js"] : []), "fluxo.js", "novos.js", "equipe.js", "limite.js", "acessibilidade.js", "seguranca.js"];
 const resultado = [];
 for (const r of roteiros) {
   console.log(`\n===== ${r}`);

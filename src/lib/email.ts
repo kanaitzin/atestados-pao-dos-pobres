@@ -17,6 +17,11 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 export async function enviarEmail(e: Email): Promise<boolean> {
   const chave = process.env.RESEND_API_KEY;
   try {
+    if (!chave && process.env.VERCEL) {
+      // Site de demonstração sem Resend: o disco da Vercel é só leitura, então vai para o log da função.
+      console.info("[email] (não enviado, sem RESEND_API_KEY)", e.para, e.assunto);
+      return true;
+    }
     if (!chave) {
       const dir = process.env.PASTA_DADOS || path.join(process.cwd(), ".data");
       await fs.mkdir(dir, { recursive: true });

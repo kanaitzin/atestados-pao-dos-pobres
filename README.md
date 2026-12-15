@@ -62,6 +62,8 @@ O GitHub roda tudo isso a cada push.
 
 ## Publicar
 
+Para apresentar com dados fictícios: [`docs/DEMONSTRACAO.md`](docs/DEMONSTRACAO.md) (Supabase e Vercel gratuitos, sem rodar SQL).
+
 Passo a passo em [`docs/PUBLICAR.md`](docs/PUBLICAR.md) (Supabase, Resend, Vercel). Variáveis em `.env.example`.
 Em dev, os e-mails ficam em `.data/emails.log`.
 

@@ -1,6 +1,7 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
+import { emDemonstracao } from "./demo";
 
 /**
  * Camada fina sobre SQL puro, igual para os dois bancos:
@@ -43,11 +44,34 @@ async function criarPostgres(url: string): Promise<Db> {
   };
 }
 
+/** Aplica todas as migrations (são idempotentes), comando por comando. */
+async function aplicarMigrations(q: Q) {
+  const pasta = path.join(process.cwd(), "supabase/migrations");
+  for (const arquivo of fs.readdirSync(pasta).filter((f) => f.endsWith(".sql")).sort()) {
+    const sql = fs.readFileSync(path.join(pasta, arquivo), "utf8").replace(/^--.*$/gm, "");
+    for (const stmt of sql.split(/;\s*$/m).map((s) => s.trim()).filter(Boolean)) await q(stmt);
+  }
+}
+
 async function iniciar(): Promise<Db> {
   const url = process.env.DATABASE_URL;
   const db = url ? await criarPostgres(url) : await criarPglite();
-  // Postgres de teste/demonstração com dados fictícios: só com SEMEAR_DEMO=true e nunca na produção da Vercel.
-  if (url && process.env.SEMEAR_DEMO === "true" && process.env.VERCEL_ENV !== "production") {
+  if (url && emDemonstracao()) {
+    // Site de demonstração: monta o banco vazio sozinho. O bloqueio evita que duas instâncias
+    // da Vercel, acordando juntas, criem os dados fictícios duas vezes.
+    await db.tx(async (q) => {
+      await q("select pg_advisory_xact_lock(2026121501)");
+      await aplicarMigrations(q);
+      const [{ n }] = await q<{ n: number }>("select count(*)::int as n from cursos");
+      if (n === 0) {
+        const { prepararBucket } = await import("./storage");
+        await prepararBucket();
+        const { semear } = await import("./seed");
+        await semear(q);
+      }
+    });
+  } else if (url && process.env.SEMEAR_DEMO === "true" && process.env.VERCEL_ENV !== "production") {
+    // Postgres de teste com dados fictícios: só com SEMEAR_DEMO=true e nunca na produção da Vercel.
     const [{ n }] = await db.query<{ n: number }>("select count(*)::int as n from cursos");
     if (n === 0) {
       const { semear } = await import("./seed");
@@ -55,12 +79,8 @@ async function iniciar(): Promise<Db> {
     }
   }
   if (!url) {
-    // Banco local: aplica todas as migrations (são idempotentes). No Supabase, use `supabase db push`.
-    const pasta = path.join(process.cwd(), "supabase/migrations");
-    for (const arquivo of fs.readdirSync(pasta).filter((f) => f.endsWith(".sql")).sort()) {
-      const sql = fs.readFileSync(path.join(pasta, arquivo), "utf8").replace(/^--.*$/gm, "");
-      for (const stmt of sql.split(/;\s*$/m).map((s) => s.trim()).filter(Boolean)) await db.query(stmt);
-    }
+    // Banco local: aplica as migrations. No Supabase, rode-as no SQL Editor (docs/PUBLICAR.md).
+    await aplicarMigrations(db.query);
     const [{ n }] = await db.query<{ n: number }>("select count(*)::int as n from cursos");
     if (n === 0) {
       const { semear } = await import("./seed");
@@ -71,9 +91,10 @@ async function iniciar(): Promise<Db> {
 }
 
 function db(): Promise<Db> {
-  // Durante o "next build" vários processos rodam juntos: abrir o PGlite em paralelo corrompe a pasta .data.
-  if (process.env.NEXT_PHASE === "phase-production-build" && !process.env.DATABASE_URL) {
-    throw new Error("Banco não disponível durante o build (PGlite).");
+  // O build nunca toca no banco: abrir o PGlite em vários processos juntos corrompe a pasta .data,
+  // e no Postgres o site de demonstração seria montado antes da hora (com o Storage errado).
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    throw new Error("Banco não disponível durante o build.");
   }
   globalDb.__db ??= iniciar();
   return globalDb.__db;

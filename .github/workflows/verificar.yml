@@ -94,6 +94,13 @@ jobs:
         run: npm run e2e
         env:
           E2E_PRIMEIRO_DIA: postgres://postgres:teste@localhost:5432/primeiro_dia
+      - name: Site de demonstração (banco vazio, monta sozinho)
+        run: |
+          psql -qc "create database demonstracao"
+          DEMONSTRACAO=true npm run build
+          npm run e2e
+        env:
+          E2E_DEMONSTRACAO: postgres://postgres:teste@localhost:5432/demonstracao
       - name: Logs e capturas (só dados fictícios)
         if: failure()
         uses: actions/upload-artifact@v5

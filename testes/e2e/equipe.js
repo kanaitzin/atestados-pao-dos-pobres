@@ -64,7 +64,7 @@ async function entrarSenha(ctx, email, senha = 'atestados2026') {
   await g.goto(B + '/equipe/entrar');
   await g.getByRole('link', { name: 'Entrar com Google' }).click();
   await g.waitForURL('**/equipe/triagem');
-  ok((await g.locator('aside').innerText()).includes('Lidiane Teste'), 'entrou com Google como Lidiane');
+  ok((await g.locator('aside[aria-label="Menu da secretaria"]').innerText()).includes('Lidiane Teste'), 'entrou com Google como Lidiane');
   // só-Google tentando senha: mensagem genérica (não revela que o e-mail é da equipe)
   const gs = await entrarSenha(await b.newContext(), 'lidiane.teste@exemplo.org', 'qualquercoisa');
   const msg = await gs.locator('p[role=alert]').innerText();

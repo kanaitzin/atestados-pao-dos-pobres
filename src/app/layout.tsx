@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
+import { emDemonstracao } from "@/lib/demo";
 
 const atkinson = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-atkinson" });
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--font-bricolage" });
@@ -17,7 +18,14 @@ export const viewport: Viewport = { themeColor: "#003262", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${atkinson.variable} ${bricolage.variable}`}>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        {emDemonstracao() && (
+          <aside aria-label="Aviso de demonstração" className="bg-amber-300 px-4 py-2 text-center text-sm font-bold text-tinta print:hidden">
+            Versão de demonstração com dados fictícios. Não envie atestados nem dados reais.
+          </aside>
+        )}
+        {children}
+      </body>
     </html>
   );
 }

@@ -88,6 +88,19 @@ const supabase: Driver = {
   },
 };
 
+/** Site de demonstração: cria o bucket privado se ainda não existir (o mesmo de supabase/setup-storage.sql). */
+export async function prepararBucket() {
+  if (armazenamento.nome !== "supabase") return;
+  const s = (await supa()).storage;
+  if (!(await s.getBucket(BUCKET)).error) return;
+  const { error } = await s.createBucket(BUCKET, {
+    public: false,
+    fileSizeLimit: 5 * 1024 * 1024,
+    allowedMimeTypes: ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/octet-stream"],
+  });
+  if (error) throw new Error(`Storage: ${error.message}`);
+}
+
 export const armazenamento: Driver = process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY ? supabase : local;
 
 // Atalhos usados no resto do código

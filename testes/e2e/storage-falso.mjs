@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 const objetos = new Map(); // "bucket/caminho" -> { bytes, tipo }
 const tokens = new Map();  // token -> "bucket/caminho"
 const log = [];
+const buckets = new Map(); // id -> opções de criação
 const ler = (req) => new Promise((r) => { const c = []; req.on("data", (d) => c.push(d)); req.on("end", () => r(Buffer.concat(c))); });
 const json = (res, status, corpo) => { res.writeHead(status, { "content-type": "application/json", "access-control-allow-origin": "*" }); res.end(JSON.stringify(corpo)); };
 
@@ -21,9 +22,20 @@ http.createServer(async (req, res) => {
     });
     return res.end();
   }
-  if (p === "/_log") return json(res, 200, { log, objetos: [...objetos.keys()] });
+  if (p === "/_log") return json(res, 200, { log, objetos: [...objetos.keys()], buckets: Object.fromEntries(buckets) });
   const servico = req.headers.authorization === "Bearer chave-servico-teste";
   let m;
+  // Buckets: começa sem nenhum, para testar a criação automática do site de demonstração
+  if (p.startsWith("/storage/v1/bucket") && !servico) return json(res, 403, { message: "sem chave de serviço" });
+  if (req.method === "GET" && (m = p.match(/^\/storage\/v1\/bucket\/([^/]+)$/))) {
+    if (!buckets.has(m[1])) return json(res, 404, { statusCode: "404", error: "Bucket not found", message: "Bucket not found" });
+    return json(res, 200, buckets.get(m[1]));
+  }
+  if (req.method === "POST" && p === "/storage/v1/bucket") {
+    const b = JSON.parse((await ler(req)).toString() || "{}");
+    buckets.set(b.name ?? b.id, b);
+    return json(res, 200, { name: b.name ?? b.id });
+  }
   // criar URL assinada de envio (servidor, com a chave de serviço)
   if (req.method === "POST" && (m = p.match(/^\/storage\/v1\/object\/upload\/sign\/([^/]+)\/(.+)$/))) {
     if (!servico) return json(res, 401, { message: "sem autorização" });
