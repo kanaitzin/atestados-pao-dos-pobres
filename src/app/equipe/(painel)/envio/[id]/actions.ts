@@ -1,5 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { avisarDecisao } from "@/lib/email";
 import { revalidatePath } from "next/cache";
 import { transacao } from "@/lib/db";
 import { exigirEquipe } from "@/lib/sessao";
@@ -24,7 +26,7 @@ export async function triar(_: { erro?: string }, form: FormData): Promise<{ err
     return true;
   });
   if (!ok) return { erro: "Este documento já foi analisado por outra pessoa. Atualize a página." };
-  // TODO produção: e-mail ao aprendiz quando for correção ou recusa.
+  if (decisao !== "aceito") after(() => avisarDecisao(id, decisao as "correcao" | "recusado", motivo!));
   revalidatePath("/equipe", "layout");
   const proximo = await proximoDaTriagem(id);
   redirect(proximo && form.get("seguir") === "1" ? `/equipe/envio/${proximo}` : "/equipe/triagem");

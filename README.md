@@ -39,11 +39,20 @@ npm run db:reset
 npm test
 ```
 
+## Publicar
+
+Passo a passo em [`docs/PUBLICAR.md`](docs/PUBLICAR.md) (Supabase, Resend, Vercel). Variáveis em `.env.example`.
+Em dev, os e-mails ficam em `.data/emails.log`.
+
 ## Estrutura
 
 ```
 src/lib/regras.ts         regras puras: CPF, prazo de 48h, dias por mês, tipo real do arquivo
 src/lib/consultas.ts      listas e filtros da secretaria
+src/lib/planilha.ts       leitura de CSV/XLSX e validação das linhas de aprendizes
+src/lib/cadastros.ts      salvar aprendiz (com histórico) e importação em lote
+src/lib/storage.ts        arquivos: pasta local (dev) ou Supabase Storage
+src/lib/email.ts          e-mails: log local (dev) ou Resend
 src/lib/db.ts             PGlite (dev) ou Postgres/Supabase (DATABASE_URL)
 supabase/migrations/      schema SQL (o mesmo nos dois bancos)
 src/app/                  telas (aprendiz em /aprendiz, secretaria em /equipe)

@@ -28,6 +28,13 @@ export function NavPainel({ contagens }: { contagens: Record<string, number> }) 
           </Link>
         );
       })}
+      <Link href="/equipe/cadastros/aprendizes" aria-current={caminho.startsWith("/equipe/cadastros") ? "page" : undefined}
+        className={`flex min-w-max items-center rounded-xl px-3 py-2.5 lg:mt-4 lg:min-w-0 lg:border-t lg:border-linha lg:pt-4 ${caminho.startsWith("/equipe/cadastros") ? "bg-marinho text-white" : "text-marinho hover:bg-azul-claro"}`}>
+        <span>
+          <span className="block font-bold">Cadastros</span>
+          <span className={`hidden text-xs lg:block ${caminho.startsWith("/equipe/cadastros") ? "text-white/75" : "text-suave"}`}>Aprendizes, turmas, empresas</span>
+        </span>
+      </Link>
     </nav>
   );
 }

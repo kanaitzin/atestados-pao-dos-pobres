@@ -1,0 +1,44 @@
+import Link from "next/link";
+import { query } from "@/lib/db";
+import { TURNOS } from "@/lib/regras";
+import { Aviso } from "../Aviso";
+
+export default async function Turmas({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
+  const f = await searchParams;
+  const turmas = await query<{ id: string; nome: string; curso: string; empresa: string | null; turno: string; ciclo: string; ativa: boolean; aprendizes: number }>(
+    `select t.id, t.nome, c.nome as curso, e.nome as empresa, t.turno, t.ciclo, t.ativa,
+            (select count(*)::int from matriculas m join aprendizes a on a.id = m.aprendiz_id
+              where m.turma_id = t.id and a.ativo and (m.data_fim is null or m.data_fim >= current_date)) as aprendizes
+       from turmas t join cursos c on c.id = t.curso_id left join empresas e on e.id = t.empresa_id
+      order by t.ativa desc, t.nome`);
+  return (
+    <section>
+      <Aviso ok={f.ok} erro={f.erro} />
+      <div className="flex justify-end"><Link href="/equipe/cadastros/turmas/nova" className="botao-primario min-h-10 text-sm">Nova turma</Link></div>
+      <div className="mt-3 overflow-x-auto rounded-2xl border border-linha bg-white">
+        <table className="w-full min-w-[720px] text-left text-sm">
+          <thead className="border-b border-linha text-marinho">
+            <tr><th className="px-3 py-3">Turma</th><th className="px-3 py-3">Curso</th><th className="px-3 py-3">Empresa</th><th className="px-3 py-3">Turno</th><th className="px-3 py-3">Ciclo</th><th className="px-3 py-3 text-right">Aprendizes</th></tr>
+          </thead>
+          <tbody className="divide-y divide-linha/70">
+            {turmas.map((t) => (
+              <tr key={t.id} className={t.ativa ? "" : "text-suave"}>
+                <td className="px-3 py-2.5">
+                  <Link href={`/equipe/cadastros/turmas/${t.id}`} className="font-bold text-marinho hover:underline">{t.nome}</Link>
+                  {!t.ativa && <span className="ml-2 rounded-full bg-linha px-2 text-xs font-bold">encerrada</span>}
+                </td>
+                <td className="px-3 py-2.5">{t.curso}</td>
+                <td className="px-3 py-2.5">{t.empresa ?? "Várias"}</td>
+                <td className="px-3 py-2.5">{TURNOS[t.turno]}</td>
+                <td className="px-3 py-2.5">{t.ciclo}</td>
+                <td className="px-3 py-2.5 text-right tabular-nums">
+                  <Link href={`/equipe/cadastros/aprendizes?turma=${t.id}`} className="hover:underline">{t.aprendizes}</Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

@@ -29,6 +29,19 @@ async function comprimir(arquivo: File): Promise<File> {
   }
 }
 
+/** PUT do arquivo para a URL de envio, com progresso (XHR, porque fetch não informa progresso de upload). */
+function subir(destino: { url: string; metodo: string; headers: Record<string, string> }, arquivo: File, onPct: (n: number) => void) {
+  return new Promise<void>((ok, falha) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(destino.metodo, destino.url);
+    Object.entries(destino.headers).forEach(([k, v]) => xhr.setRequestHeader(k, v));
+    xhr.upload.onprogress = (ev) => ev.lengthComputable && onPct(Math.round((ev.loaded / ev.total) * 100));
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? ok() : falha(new Error(`O arquivo “${arquivo.name}” não subiu. Confira a internet e tente de novo.`)));
+    xhr.onerror = () => falha(new Error("Sem conexão. Confira a internet e tente de novo."));
+    xhr.send(arquivo);
+  });
+}
+
 function somarDias(iso: string, dias: number) {
   const d = new Date(`${iso}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + dias);
@@ -44,6 +57,7 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
   const [erro, setErro] = useState<string | null>(null);
   const [grandes, setGrandes] = useState<string[]>([]);
   const [enviando, setEnviando] = useState(false);
+  const [progresso, setProgresso] = useState<{ atual: number; total: number; pct: number } | null>(null);
   const camera = useRef<HTMLInputElement>(null);
   const galeria = useRef<HTMLInputElement>(null);
 
@@ -71,20 +85,47 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
     setErro(null);
     if (!tipoId) return setErro("Escolha o tipo de documento.");
     if (!anexos.length) return setErro("Anexe uma foto ou o PDF do documento.");
-    const dados = new FormData(e.currentTarget);
-    dados.delete("arquivo-camera");
-    dados.delete("arquivo-galeria");
-    anexos.forEach((a) => dados.append("arquivos", a.arquivo));
-    if (correcao) dados.set("corrigir", correcao.id);
+    const form = new FormData(e.currentTarget);
+    if (!form.get("ciencia")) return setErro("Marque a confirmação no fim do formulário.");
     setEnviando(true);
     try {
-      const r = await fetch("/api/envios", { method: "POST", body: dados });
+      // 1) Cada arquivo sobe direto para o armazenamento, com uma URL de uso único.
+      const uploads: string[] = [];
+      for (const [i, a] of anexos.entries()) {
+        setProgresso({ atual: i + 1, total: anexos.length, pct: 0 });
+        const r = await fetch("/api/uploads", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nome: a.arquivo.name, mime: a.arquivo.type, tamanho: a.arquivo.size }),
+        });
+        const destino = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(destino.erro ?? "Não foi possível preparar o envio.");
+        await subir(destino, a.arquivo, (pct) => setProgresso({ atual: i + 1, total: anexos.length, pct }));
+        uploads.push(destino.id);
+      }
+      // 2) Os dados do envio vão num JSON pequeno.
+      setProgresso(null);
+      const r = await fetch("/api/envios", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tipo_id: tipoId,
+          descricao_outros: form.get("descricao_outros") ?? "",
+          data_inicio: inicio,
+          data_fim: fim,
+          observacao: form.get("observacao") ?? "",
+          ciencia: true,
+          corrigir: correcao?.id ?? "",
+          uploads,
+        }),
+      });
       const corpo = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(corpo.erro ?? "Não foi possível enviar agora. Tente de novo em alguns minutos.");
       router.push(`/aprendiz/comprovante/${corpo.id}?novo=1`);
     } catch (err) {
       setErro((err as Error).message);
       setEnviando(false);
+      setProgresso(null);
     }
   }
 
@@ -170,6 +211,17 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
       </label>
 
       {erro && <p role="alert" className="rounded-xl bg-erro-fundo px-4 py-3 text-erro">{erro}</p>}
+
+      {progresso && (
+        <div aria-live="polite">
+          <p className="mb-1.5 text-sm font-bold text-marinho">
+            Enviando arquivo {progresso.atual} de {progresso.total}… {progresso.pct}%
+          </p>
+          <div className="h-2 overflow-hidden rounded-full bg-linha" role="progressbar" aria-valuenow={progresso.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso do envio">
+            <div className="h-full rounded-full bg-azul transition-[width]" style={{ width: `${progresso.pct}%` }} />
+          </div>
+        </div>
+      )}
 
       <button type="submit" disabled={enviando} className="botao-primario w-full min-h-14 text-lg">
         {enviando ? "Enviando…" : correcao ? "Reenviar para a secretaria" : "Enviar para a secretaria"}

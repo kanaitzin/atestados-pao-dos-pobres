@@ -1,5 +1,6 @@
 "use client";
-import { useActionState } from "react";
+import { useAcao } from "@/components/useAcao";
+
 import { entrar, type EstadoEntrar } from "./actions";
 
 function mascaraCpf(v: string) {
@@ -8,9 +9,9 @@ function mascaraCpf(v: string) {
 }
 
 export function FormEntrar() {
-  const [estado, acao, enviando] = useActionState<EstadoEntrar, FormData>(entrar, {});
+  const [estado, aoEnviar, enviando] = useAcao(entrar, {} as EstadoEntrar);
   return (
-    <form action={acao} className="mt-8 space-y-5" noValidate>
+    <form onSubmit={aoEnviar} className="mt-8 space-y-5" noValidate>
       <div>
         <label htmlFor="cpf" className="rotulo">CPF</label>
         <input

@@ -1,11 +1,12 @@
 "use client";
-import { useActionState } from "react";
+import { useAcao } from "@/components/useAcao";
+
 import { entrarEquipe } from "./actions";
 
 export function FormEquipe() {
-  const [estado, acao, enviando] = useActionState(entrarEquipe, {});
+  const [estado, aoEnviar, enviando] = useAcao(entrarEquipe, {});
   return (
-    <form action={acao} className="mt-8 space-y-5">
+    <form onSubmit={aoEnviar} className="mt-8 space-y-5">
       <div>
         <label htmlFor="email" className="rotulo">E-mail</label>
         <input id="email" name="email" type="email" autoComplete="username" required className="campo" />

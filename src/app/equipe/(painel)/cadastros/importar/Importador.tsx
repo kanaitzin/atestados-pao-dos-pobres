@@ -1,0 +1,98 @@
+"use client";
+import Link from "next/link";
+import { startTransition, useActionState, useState } from "react";
+import { importar, type ResultadoImportacao } from "../actions";
+
+const ACAO = {
+  novo: { rotulo: "Novo", cor: "bg-ok-fundo text-ok" },
+  atualizar: { rotulo: "Atualizar", cor: "bg-azul-claro text-marinho" },
+  igual: { rotulo: "Sem mudança", cor: "bg-linha/60 text-suave" },
+  erro: { rotulo: "Erro", cor: "bg-erro-fundo text-erro" },
+};
+
+export function Importador() {
+  const [estado, acao, processando] = useActionState<ResultadoImportacao, FormData>(importar, {});
+  const [filtro, setFiltro] = useState<"todos" | "erro">("todos");
+  // O arquivo fica guardado aqui: o React limpa o formulário depois de cada ação.
+  const [arquivo, setArquivo] = useState<File | null>(null);
+  const [previaDe, setPreviaDe] = useState<File | null>(null);
+  const rodar = (confirmar: boolean) => {
+    if (!arquivo) return;
+    const fd = new FormData();
+    fd.set("planilha", arquivo);
+    fd.set("confirmar", confirmar ? "1" : "0");
+    if (!confirmar) setPreviaDe(arquivo);
+    startTransition(() => acao(fd));
+  };
+  const previaAtual = previaDe === arquivo;
+  const previa = previaAtual ? estado.previa ?? [] : [];
+  const conta = (a: string) => previa.filter((p) => p.acao === a).length;
+  const aplicaveis = conta("novo") + conta("atualizar");
+
+  if (estado.aplicado) {
+    return (
+      <div className="mt-6 rounded-2xl bg-ok-fundo p-5 text-ok">
+        <p className="text-lg font-bold">Importação concluída</p>
+        <p>{estado.aplicado.novos} novo(s) e {estado.aplicado.atualizados} atualizado(s).</p>
+        <div className="mt-4 flex gap-2">
+          <Link href="/equipe/cadastros/aprendizes" className="botao-primario min-h-10 text-sm">Ver aprendizes</Link>
+          <a href="/equipe/cadastros/importar" className="botao-secundario min-h-10 text-sm">Importar outra planilha</a>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); rodar(false); }} className="mt-5">
+      <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-dashed border-azul/50 bg-white p-4">
+        <div className="flex-1">
+          <label htmlFor="planilha" className="rotulo">Planilha</label>
+          <input id="planilha" name="planilha" type="file" required onChange={(e) => setArquivo(e.target.files?.[0] ?? null)} accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-azul-claro file:px-4 file:py-2 file:font-bold file:text-marinho" />
+        </div>
+        <button type="submit" disabled={processando || !arquivo} className="botao-secundario min-h-10 text-sm">{processando ? "Lendo…" : "Ver prévia"}</button>
+      </div>
+
+      {estado.erroGeral && previaAtual && <p role="alert" className="mt-4 rounded-xl bg-erro-fundo px-4 py-3 text-erro">{estado.erroGeral}</p>}
+
+      {previa.length > 0 && (
+        <div className="mt-6">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            {(["novo", "atualizar", "igual", "erro"] as const).map((a) => (
+              <span key={a} className={`rounded-full px-3 py-1 font-bold ${ACAO[a].cor}`}>{conta(a)} {ACAO[a].rotulo.toLowerCase()}</span>
+            ))}
+            {conta("erro") > 0 && (
+              <label className="ml-auto flex items-center gap-2">
+                <input type="checkbox" checked={filtro === "erro"} onChange={(e) => setFiltro(e.target.checked ? "erro" : "todos")} className="size-4 accent-azul" /> Mostrar só erros
+              </label>
+            )}
+          </div>
+          <div className="mt-3 max-h-[60vh] overflow-auto rounded-2xl border border-linha bg-white">
+            <table className="w-full min-w-[760px] text-left text-sm">
+              <thead className="sticky top-0 border-b border-linha bg-white text-marinho">
+                <tr><th className="px-3 py-2">Linha</th><th className="px-3 py-2">Situação</th><th className="px-3 py-2">Nome</th><th className="px-3 py-2">Turma</th><th className="px-3 py-2">Detalhe</th></tr>
+              </thead>
+              <tbody className="divide-y divide-linha/70">
+                {previa.filter((p) => filtro === "todos" || p.acao === "erro").map((p) => (
+                  <tr key={p.linha}>
+                    <td className="px-3 py-2 tabular-nums text-suave">{p.linha}</td>
+                    <td className="px-3 py-2"><span className={`rounded-full px-2 py-0.5 text-xs font-bold ${ACAO[p.acao].cor}`}>{ACAO[p.acao].rotulo}</span></td>
+                    <td className="px-3 py-2">{p.nome || <span className="text-suave">(vazio)</span>}</td>
+                    <td className="px-3 py-2">{p.turma}</td>
+                    <td className="px-3 py-2 text-suave">{p.acao === "erro" ? <span className="text-erro">{p.erros.join(" · ")}</span> : p.mudancas.length ? `Muda: ${p.mudancas.join(", ")}` : ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button type="button" onClick={() => rodar(true)} disabled={processando || aplicaveis === 0} className="botao-primario">
+              {processando ? "Importando…" : `Importar ${aplicaveis} aprendiz(es)`}
+            </button>
+            {conta("erro") > 0 && <p className="text-sm text-suave">As {conta("erro")} linha(s) com erro ficam de fora. Corrija na planilha e importe de novo.</p>}
+          </div>
+        </div>
+      )}
+    </form>
+  );
+}

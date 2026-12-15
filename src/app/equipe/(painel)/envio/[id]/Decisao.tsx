@@ -1,5 +1,6 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useAcao } from "@/components/useAcao";
+import { useState } from "react";
 import { triar } from "./actions";
 
 const SUGESTOES = [
@@ -10,12 +11,12 @@ const SUGESTOES = [
 ];
 
 export function Decisao({ id }: { id: string }) {
-  const [estado, acao, enviando] = useActionState(triar, {});
+  const [estado, aoEnviar, enviando] = useAcao(triar, {});
   const [modo, setModo] = useState<"correcao" | "recusado" | null>(null);
   const [motivo, setMotivo] = useState("");
 
   return (
-    <form action={acao} className="space-y-3">
+    <form onSubmit={aoEnviar} className="space-y-3">
       <input type="hidden" name="id" value={id} />
       <label className="flex items-center gap-2 text-sm text-suave">
         <input type="checkbox" name="seguir" value="1" defaultChecked className="size-4 accent-azul" />

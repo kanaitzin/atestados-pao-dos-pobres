@@ -44,8 +44,12 @@ async function iniciar(): Promise<Db> {
   const url = process.env.DATABASE_URL;
   const db = url ? await criarPostgres(url) : await criarPglite();
   if (!url) {
-    const migration = fs.readFileSync(path.join(process.cwd(), "supabase/migrations/0001_inicial.sql"), "utf8");
-    for (const stmt of migration.split(/;\s*$/m).map((s) => s.trim()).filter(Boolean)) await db.query(stmt);
+    // Banco local: aplica todas as migrations (são idempotentes). No Supabase, use `supabase db push`.
+    const pasta = path.join(process.cwd(), "supabase/migrations");
+    for (const arquivo of fs.readdirSync(pasta).filter((f) => f.endsWith(".sql")).sort()) {
+      const sql = fs.readFileSync(path.join(pasta, arquivo), "utf8").replace(/^--.*$/gm, "");
+      for (const stmt of sql.split(/;\s*$/m).map((s) => s.trim()).filter(Boolean)) await db.query(stmt);
+    }
     const [{ n }] = await db.query<{ n: number }>("select count(*)::int as n from cursos");
     if (n === 0) {
       const { semear } = await import("./seed");

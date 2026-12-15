@@ -139,7 +139,7 @@ Cada transição gera um `evento_triagem`, que dá uma trilha de auditoria compl
 | Login da equipe | **Google (conta institucional)** + tabela de papéis | Senha própria |
 | Login do aprendiz | **Código por e-mail (OTP)**, ver decisão em aberto D1 | Só nome: qualquer um envia em nome de outro |
 | E-mail | **Resend** (comprovante, pedido de correção) | — |
-| Upload | Compressão no navegador, PDF/JPG/PNG/HEIC, **até 5 MB por arquivo**, hash para detectar duplicado. Se passar, o aprendiz vê uma dica de como diminuir (IA, print da foto, foto em vez de PDF) | — |
+| Upload | **Direto do celular para o Storage** com URL de uso único; compressão no navegador, PDF/JPG/PNG/HEIC, **até 5 MB por arquivo**, hash para detectar duplicado. Se passar, o aprendiz vê uma dica de como diminuir (IA, print da foto, foto em vez de PDF) | — |
 
 ### Rotas
 
@@ -236,15 +236,18 @@ Atestado médico é **dado pessoal sensível** (art. 11) e muitos aprendizes sã
 
 ## 12. Estado da implementação (15/12/2026)
 
-**Pronto e testado de ponta a ponta (Playwright):**
-- Aprendiz: entrar com CPF + nascimento, enviar (foto comprimida no navegador ou PDF), aviso de fora do prazo, comprovante com protocolo, "Meus envios", reenvio após correção, bloqueio de arquivo duplicado
-- Secretaria: Triagem (visualizador com girar e zoom, aceitar / pedir correção com sugestões / recusar, seguir para o próximo), Para retirar (agrupado por turma, selecionar turma inteira, ZIP que move para o Arquivo), Arquivo (baixar de novo, devolver), planilha CSV com dias por mês
-- Segurança: arquivo só com sessão (log de cada acesso), tipo real conferido pelos bytes, nomes por UUID, limite de tentativas no login
+**Pronto e testado de ponta a ponta (Playwright, banco local com dados fictícios):**
+- **Aprendiz:** entrar com CPF + nascimento, enviar (foto comprimida no navegador ou PDF, até 5 MB, com dica quando passa do limite), barra de progresso, aviso de fora do prazo, comprovante com protocolo, "Meus envios", reenvio após correção, bloqueio de arquivo duplicado.
+- **Upload direto:** o celular pede uma URL de uso único (`/api/uploads`), sobe cada arquivo direto e manda só um JSON pequeno (~260 bytes) para `/api/envios`. O servidor relê cada arquivo e confere tamanho e tipo real. Isso resolve o limite de 4,5 MB da Vercel. Arquivos abandonados são apagados por um cron diário.
+- **Secretaria:** Triagem (visualizador, aceitar / pedir correção / recusar, próximo da fila), Para retirar (por turma, ZIP que move para o Arquivo), Arquivo (baixar de novo, devolver), planilha CSV com dias por mês.
+- **Cadastros:** aprendizes (com histórico de turma e empresa), turmas (nome sugerido no padrão), empresas, cursos, tipos de documento e **importação de planilha** (.xlsx ou .csv) com prévia linha a linha. A importação recupera zeros à esquerda do CPF, aceita datas em vários formatos e casa a turma mesmo com escrita diferente (sem acento ou caixa).
+- **E-mails:** comprovante, correção e recusa, **sem o tipo do documento nem datas** (só protocolo, situação e link).
+- **Segurança:** arquivo só com sessão (log de cada acesso), tipo real pelos bytes, nomes por UUID, limite de tentativas no login e de uploads por hora, RLS ligado em todas as tabelas.
 
-**Falta para produção:**
-1. Adaptador de arquivos para **Supabase Storage** (bucket privado) e upload direto do navegador por URL assinada, porque a Vercel limita o corpo da requisição a 4,5 MB
-2. **E-mail** (Resend): comprovante e aviso de correção
-3. **Cadastros**: telas de turmas, empresas, tipos e aprendizes, e importação por planilha
-4. Login da equipe com **Google**
-5. Limite de tentativas persistente (hoje fica em memória)
-6. Rotina de **retenção/expurgo** e política LGPD aprovada
+**Escrito, mas ainda não testado contra contas reais:** driver do Supabase Storage e envio pelo Resend (ver `docs/PUBLICAR.md`).
+
+**Falta:**
+1. Login da equipe com **Google** (hoje é e-mail e senha)
+2. Limite de tentativas persistente (hoje fica em memória do servidor)
+3. Rotina de **retenção/expurgo** dos atestados e política LGPD aprovada
+4. Trilha de auditoria das alterações de cadastro (quem mudou o quê)
