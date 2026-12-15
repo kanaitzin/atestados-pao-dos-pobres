@@ -75,7 +75,7 @@ Envio (Atestado/Documento)
 | `programas` | id, nome, ativo |
 | `cursos` | id, programa_id, nome, sigla |
 | `empresas` | id, nome, cnpj, ativo |
-| `turnos` | manhã / tarde / noite (enum) |
+| `turnos` | manhã / tarde (todos os cursos têm os dois turnos) |
 | `turmas` | id, curso_id, turno, empresa_id (nullable), ciclo, nome_exibicao, data_inicio, data_fim, ativa |
 | `aprendizes` | id, nome_completo, nome_social, cpf (único), data_nascimento, email, telefone, ativo |
 | `matriculas` | id, aprendiz_id, turma_id, data_inicio, data_fim |
@@ -244,10 +244,17 @@ Atestado médico é **dado pessoal sensível** (art. 11) e muitos aprendizes sã
 - **E-mails:** comprovante, correção e recusa, **sem o tipo do documento nem datas** (só protocolo, situação e link).
 - **Segurança:** arquivo só com sessão (log de cada acesso), tipo real pelos bytes, nomes por UUID, limite de tentativas no login e de uploads por hora, RLS ligado em todas as tabelas.
 
-**Escrito, mas ainda não testado contra contas reais:** driver do Supabase Storage e envio pelo Resend (ver `docs/PUBLICAR.md`).
+- **Equipe e acesso (rodada 3):** login com **Google** (OpenID Connect com PKCE, `state` e `nonce`, assinatura do token conferida, e-mail verificado e domínio institucional obrigatórios). Papéis **secretaria** e **administradora**. A administradora gerencia a equipe (com ou sem senha), e desativar alguém derruba a sessão aberta. O login por senha responde igual para e-mail inexistente, senha errada e conta só-Google, para não revelar quem é da equipe. As tentativas de login ficam no banco (valem entre servidores).
+- **Auditoria:** toda criação e alteração de cadastro (aprendiz, turma, empresa, curso, tipo, equipe, importação) guarda quem, quando, o antes e o depois. A tela **Cadastros > Auditoria** (admin) filtra por tipo, e cada aprendiz mostra "Alterações no cadastro". O hash de senha nunca é gravado: só aparece "senha trocada/removida".
+- **Retenção (LGPD):** `RETENCAO_MESES` define o prazo contado do fim do afastamento. O expurgo apaga os arquivos, as observações e os motivos de correção, e mantém protocolo, aprendiz, turma, tipo, datas e situação. Prévia com contagem, confirmação obrigatória, registro na auditoria e opção de rodar no cron. Envios aguardando triagem nunca são apagados. Desligado por padrão.
+- **Cursos e turmas reais:** os 16 cursos do guia de captação. Todos têm turma de manhã e de tarde; Suporte em TI tem 8 turmas (TI 1, 2, 3 e Canoas, nos dois turnos). O turno da noite saiu das telas.
 
-**Falta:**
-1. Login da equipe com **Google** (hoje é e-mail e senha)
-2. Limite de tentativas persistente (hoje fica em memória do servidor)
-3. Rotina de **retenção/expurgo** dos atestados e política LGPD aprovada
-4. Trilha de auditoria das alterações de cadastro (quem mudou o quê)
+**Testes:** 24 testes de unidade (Vitest) e três roteiros de ponta a ponta no navegador (aprendiz e secretaria; upload direto, cadastros e importação; equipe, Google com servidor falso, auditoria, retenção e tentativas), todos passando.
+
+**Escrito, mas ainda não testado contra contas reais:** driver do Supabase Storage, envio pelo Resend e login com o Google de verdade (ver `docs/PUBLICAR.md`).
+
+**Falta decidir (não é código):**
+1. Prazo de retenção com o encarregado de dados (DPO) e texto da política de privacidade para os aprendizes
+2. A dica de "usar uma IA para diminuir a imagem": atestado é dado de saúde, e mandar para uma IA externa expõe o dado. Sugestão: trocar por "use o compressor do próprio celular" ou manter só a compressão automática do sistema
+3. Contas da Fundação na Vercel, no Supabase, no Resend e no Google Cloud
+4. Lista real de empresas e planilha de aprendizes para a importação

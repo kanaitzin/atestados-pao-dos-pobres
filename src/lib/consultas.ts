@@ -65,7 +65,7 @@ function montarWhere(visao: Visao | null, f: Filtros, params: unknown[]) {
   if (data(f.ate)) cond.push(`e.data_inicio <= ${p(f.ate)}`);
   if (uuid(f.curso)) cond.push(`t.curso_id = ${p(f.curso)}`);
   if (uuid(f.turma)) cond.push(`e.turma_id = ${p(f.turma)}`);
-  if (f.turno && ["manha", "tarde", "noite"].includes(f.turno)) cond.push(`t.turno = ${p(f.turno)}`);
+  if (f.turno && ["manha", "tarde"].includes(f.turno)) cond.push(`t.turno = ${p(f.turno)}`);
   if (uuid(f.empresa)) cond.push(`e.empresa_id = ${p(f.empresa)}`);
   if (uuid(f.tipo)) cond.push(`e.tipo_id = ${p(f.tipo)}`);
   if (f.prazo === "no") cond.push("e.no_prazo");
@@ -111,8 +111,8 @@ export async function opcoesFiltro() {
 
 export async function detalheEnvio(id: string) {
   if (!/^[0-9a-f-]{36}$/.test(id)) return null;
-  const [envio] = await query<LinhaEnvio & { observacao: string | null; prazo_limite: string; cpf: string; aprendiz_id: string }>(
-    SELECT.replace("e.retirado_em, ur.nome as retirado_por", "e.retirado_em, ur.nome as retirado_por, e.observacao, e.prazo_limite, a.cpf, a.id as aprendiz_id") + " where e.id = $1",
+  const [envio] = await query<LinhaEnvio & { observacao: string | null; prazo_limite: string; expurgado_em: Date | null; cpf: string; aprendiz_id: string }>(
+    SELECT.replace("e.retirado_em, ur.nome as retirado_por", "e.retirado_em, ur.nome as retirado_por, e.observacao, e.prazo_limite, e.expurgado_em, a.cpf, a.id as aprendiz_id") + " where e.id = $1",
     [id],
   );
   if (!envio) return null;

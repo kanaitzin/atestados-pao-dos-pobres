@@ -24,11 +24,24 @@ export async function semear(q: Q) {
   faker.seed(2026);
   const hoje = hojeEmPortoAlegre();
 
-  const cursos = [
-    ["Administração", "ADM"],
-    ["Nutrição", "NUT"],
-    ["Manutenção", "MAN"],
-    ["Logística", "LOG"],
+  // Cursos do "Guia Captação Novas Empresas Aprendizagem" (15 profissionalizantes + 1 de qualificação).
+  const cursos: [string, string][] = [
+    ["Assistente Administrativo", "ADM"],
+    ["Suporte em TI", "TI"],
+    ["Desenvolvimento Web", "WEB"],
+    ["Vendas e Atendimento", "VEN"],
+    ["Telemarketing", "TEL"],
+    ["Gastronomia", "GAS"],
+    ["Auxiliar de Cozinha", "COZ"],
+    ["Mecânica Automotiva", "MEC"],
+    ["Climatização e Refrigeração", "CLI"],
+    ["Eletromecânica de Elevadores", "ELE"],
+    ["Projetista de Móveis", "MOV"],
+    ["Corte, Costura e Modelagem Sustentável", "COS"],
+    ["Assistente de Cabeleireiro", "CAB"],
+    ["Gestão Ambiental", "AMB"],
+    ["Desporto Esportivo", "DES"],
+    ["Orquestra Jovem RS", "ORQ"],
   ];
   const cursoId: Record<string, string> = {};
   for (const [nome, sigla] of cursos) {
@@ -43,25 +56,21 @@ export async function semear(q: Q) {
     empresaId[nome] = r.id;
   }
 
-  // Mesmo padrão das turmas reais: curso + empresa + turno (algumas sem empresa dedicada).
-  const turmas: [string, string | null, "manha" | "tarde"][] = [
-    ["ADM", "Hospital Modelo", "manha"],
-    ["ADM", "Hospital Modelo", "tarde"],
-    ["ADM", "Supermercados Modelo", "manha"],
-    ["ADM", "Supermercados Modelo", "tarde"],
-    ["NUT", null, "tarde"],
-    ["MAN", null, "tarde"],
-    ["LOG", "Transportes Modelo", "manha"],
-    ["MAN", "Metalúrgica Modelo", "manha"],
-  ];
+  // Todo curso tem turma de manhã e de tarde. Suporte em TI tem 4 turmas por turno
+  // (TI 1, TI 2, TI 3 e Canoas): 8 ao todo.
+  const turmas: [sigla: string, nome: string, turno: "manha" | "tarde"][] = [];
+  for (const [nome, sigla] of cursos) {
+    const grupos = sigla === "TI" ? ["Suporte TI 1", "Suporte TI 2", "Suporte TI 3", "Suporte TI Canoas"] : [nome];
+    for (const g of grupos) for (const turno of ["manha", "tarde"] as const) turmas.push([sigla, g, turno]);
+  }
   const turmaRows: { id: string; empresa: string | null }[] = [];
-  for (const [sigla, empresa, turno] of turmas) {
-    const nome = `${sigla}${empresa ? " " + empresa.replace(" Modelo", "") : ""} · ${turno === "manha" ? "manhã" : "tarde"}`;
+  for (const [sigla, grupo, turno] of turmas) {
+    const nome = `${grupo} · ${turno === "manha" ? "manhã" : "tarde"}`;
     const [r] = await q<{ id: string }>(
-      "insert into turmas (curso_id, empresa_id, turno, ciclo, nome) values ($1, $2, $3, '2026', $4) returning id",
-      [cursoId[sigla], empresa ? empresaId[empresa] : null, turno, nome],
+      "insert into turmas (curso_id, empresa_id, turno, ciclo, nome) values ($1, null, $2, '2026', $3) returning id",
+      [cursoId[sigla], turno, nome],
     );
-    turmaRows.push({ id: r.id, empresa });
+    turmaRows.push({ id: r.id, empresa: null });
   }
 
   const tipos: [string, boolean][] = [
@@ -84,10 +93,14 @@ export async function semear(q: Q) {
     "insert into usuarios_equipe (nome, email, senha_hash, papel) values ('Secretaria (demonstração)', $1, $2, 'secretaria') returning id",
     [DEMO.equipe.email, hash],
   );
+  await q(
+    "insert into usuarios_equipe (nome, email, senha_hash, papel) values ('Administradora (demonstração)', $1, $2, 'admin')",
+    [DEMO.admin.email, hash],
+  );
 
   // Aprendizes
   const aprendizes: { id: string; nome: string; turma: (typeof turmaRows)[number] }[] = [];
-  for (let i = 0; i < 72; i++) {
+  for (let i = 0; i < 140; i++) {
     const demo = i === 0;
     const nome = demo ? DEMO.aprendiz.nome : `${faker.person.firstName()} ${faker.person.lastName()} ${faker.person.lastName()}`;
     const cpf = demo ? "12345678909" : gerarCpf();
@@ -114,7 +127,7 @@ export async function semear(q: Q) {
   const descOutros = ["Atestado de acompanhamento familiar", "Doação de sangue", "Prova do Enem", "Consulta odontológica"];
   const motivosCorrecao = ["A foto ficou cortada, falta a data do atestado.", "O documento está ilegível. Mande uma foto com mais luz."];
 
-  for (let i = 0; i < 96; i++) {
+  for (let i = 0; i < 130; i++) {
     const a = i < 3 ? aprendizes[0] : faker.helpers.arrayElement(aprendizes);
     const diasAtras = i < 22 ? faker.number.int({ min: 0, max: 6 }) : faker.number.int({ min: 7, max: 75 });
     const inicio = somarDias(hoje, -diasAtras - faker.number.int(1));

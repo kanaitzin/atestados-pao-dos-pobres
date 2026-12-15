@@ -1,19 +1,39 @@
 "use server";
+import bcrypt from "bcryptjs";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { query } from "@/lib/db";
-import { exigirEquipe } from "@/lib/sessao";
+import { transacao } from "@/lib/db";
+import { exigirAdmin, exigirEquipe } from "@/lib/sessao";
 import { aplicarImportacao, preverImportacao, salvarAprendiz, type PreviaLinha } from "@/lib/cadastros";
 import { interpretarAprendizes, lerPlanilha } from "@/lib/planilha";
+import { diferencas, foto, registrar, type Registro } from "@/lib/auditoria";
+import { googleConfigurado } from "@/lib/google";
 
 const txt = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const uuidOuNulo = (v: string) => (/^[0-9a-f-]{36}$/.test(v) ? v : null);
 const voltar = (caminho: string, msg: { ok?: string; erro?: string }) =>
   redirect(`${caminho}?${new URLSearchParams(msg as Record<string, string>).toString()}`);
 
+type Tabela = Parameters<typeof foto>[1];
+
+/** Grava (insert ou update) e registra na auditoria o antes e o depois, na mesma transação. */
+async function gravar(usuarioId: string, tabela: Tabela, entidade: Registro["entidade"], id: string | null, sqlUpdate: string, sqlInsert: string, params: unknown[]) {
+  return transacao(async (q) => {
+    const antes = await foto(q, tabela, id);
+    let alvo = id;
+    if (id) await q(sqlUpdate, [id, ...params]);
+    else [{ id: alvo }] = await q<{ id: string }>(`${sqlInsert} returning id`, params);
+    const depois = await foto(q, tabela, alvo);
+    if (!antes || diferencas(antes, depois).length) {
+      await registrar({ usuarioId, entidade, entidadeId: alvo, acao: antes ? "alterar" : "criar", antes, depois }, q);
+    }
+    return alvo!;
+  });
+}
+
 // ---------- Aprendiz ----------
 export async function salvarAprendizAction(_: { erro?: string }, f: FormData): Promise<{ erro?: string }> {
-  await exigirEquipe();
+  const u = await exigirEquipe();
   const id = uuidOuNulo(txt(f, "id")) ?? undefined;
   const r = await salvarAprendiz({
     id,
@@ -26,7 +46,7 @@ export async function salvarAprendizAction(_: { erro?: string }, f: FormData): P
     turma_id: uuidOuNulo(txt(f, "turma_id")),
     empresa_id: uuidOuNulo(txt(f, "empresa_id")),
     ativo: f.get("ativo") === "on",
-  });
+  }, undefined, { usuarioId: u.id });
   if ("erro" in r) return { erro: r.erro };
   revalidatePath("/equipe", "layout");
   voltar("/equipe/cadastros/aprendizes", { ok: id ? "Aprendiz atualizado." : "Aprendiz cadastrado." });
@@ -35,20 +55,21 @@ export async function salvarAprendizAction(_: { erro?: string }, f: FormData): P
 
 // ---------- Turma ----------
 export async function salvarTurma(_: { erro?: string }, f: FormData): Promise<{ erro?: string }> {
-  await exigirEquipe();
+  const u = await exigirEquipe();
   const id = uuidOuNulo(txt(f, "id"));
   const curso = uuidOuNulo(txt(f, "curso_id"));
   const empresa = uuidOuNulo(txt(f, "empresa_id"));
   const turno = txt(f, "turno");
   const ciclo = txt(f, "ciclo");
   const nome = txt(f, "nome").replace(/\s+/g, " ");
-  if (!curso || !["manha", "tarde", "noite"].includes(turno) || !/^\d{4}(\/\d)?$/.test(ciclo) || nome.length < 3) {
+  if (!curso || !["manha", "tarde"].includes(turno) || !/^\d{4}(\/\d)?$/.test(ciclo) || nome.length < 3) {
     return { erro: "Preencha curso, turno, ciclo (ex.: 2026) e nome." };
   }
   try {
-    const params = [curso, empresa, turno, ciclo, nome, f.get("ativa") === "on"];
-    if (id) await query("update turmas set curso_id = $2, empresa_id = $3, turno = $4, ciclo = $5, nome = $6, ativa = $7 where id = $1", [id, ...params]);
-    else await query("insert into turmas (curso_id, empresa_id, turno, ciclo, nome, ativa) values ($1, $2, $3, $4, $5, $6)", params);
+    await gravar(u.id, "turmas", "turma", id,
+      "update turmas set curso_id = $2, empresa_id = $3, turno = $4, ciclo = $5, nome = $6, ativa = $7 where id = $1",
+      "insert into turmas (curso_id, empresa_id, turno, ciclo, nome, ativa) values ($1, $2, $3, $4, $5, $6)",
+      [curso, empresa, turno, ciclo, nome, f.get("ativa") === "on"]);
   } catch {
     return { erro: `Já existe uma turma com o nome “${nome}”.` };
   }
@@ -58,48 +79,95 @@ export async function salvarTurma(_: { erro?: string }, f: FormData): Promise<{ 
 }
 
 // ---------- Listas simples: empresas, cursos, tipos ----------
-async function salvarSimples(tabela: "empresas" | "cursos", caminho: string, f: FormData) {
-  await exigirEquipe();
+export async function salvarEmpresa(f: FormData) {
+  const u = await exigirEquipe();
+  const caminho = "/equipe/cadastros/empresas";
   const id = uuidOuNulo(txt(f, "id"));
   const nome = txt(f, "nome").replace(/\s+/g, " ");
-  const ativo = f.get("ativo") === "on" || !id;
   if (nome.length < 2) voltar(caminho, { erro: "Nome muito curto." });
   try {
-    if (tabela === "cursos") {
-      const sigla = txt(f, "sigla").toUpperCase();
-      if (!/^[A-Z0-9]{2,6}$/.test(sigla)) voltar(caminho, { erro: "Sigla com 2 a 6 letras, ex.: ADM." });
-      if (id) await query("update cursos set nome = $2, sigla = $3, ativo = $4 where id = $1", [id, nome, sigla, ativo]);
-      else await query("insert into cursos (nome, sigla) values ($1, $2)", [nome, sigla]);
-    } else {
-      if (id) await query("update empresas set nome = $2, ativo = $3 where id = $1", [id, nome, ativo]);
-      else await query("insert into empresas (nome) values ($1)", [nome]);
-    }
+    await gravar(u.id, "empresas", "empresa", id, "update empresas set nome = $2, ativo = $3 where id = $1",
+      "insert into empresas (nome, ativo) values ($1, $2)", [nome, f.get("ativo") === "on" || !id]);
   } catch (e) {
     unstable_rethrow(e);
-    voltar(caminho, { erro: `Já existe um cadastro com esse nome ou sigla.` });
+    voltar(caminho, { erro: "Já existe uma empresa com esse nome." });
   }
   revalidatePath("/equipe", "layout");
   voltar(caminho, { ok: id ? `“${nome}” atualizado.` : `“${nome}” cadastrado.` });
 }
-export async function salvarEmpresa(f: FormData) { await salvarSimples("empresas", "/equipe/cadastros/empresas", f); }
-export async function salvarCurso(f: FormData) { await salvarSimples("cursos", "/equipe/cadastros/cursos", f); }
+
+export async function salvarCurso(f: FormData) {
+  const u = await exigirEquipe();
+  const caminho = "/equipe/cadastros/cursos";
+  const id = uuidOuNulo(txt(f, "id"));
+  const nome = txt(f, "nome").replace(/\s+/g, " ");
+  const sigla = txt(f, "sigla").toUpperCase();
+  if (nome.length < 2) voltar(caminho, { erro: "Nome muito curto." });
+  if (!/^[A-Z0-9]{2,6}$/.test(sigla)) voltar(caminho, { erro: "Sigla com 2 a 6 letras, ex.: ADM." });
+  try {
+    await gravar(u.id, "cursos", "curso", id, "update cursos set nome = $2, sigla = $3, ativo = $4 where id = $1",
+      "insert into cursos (nome, sigla, ativo) values ($1, $2, $3)", [nome, sigla, f.get("ativo") === "on" || !id]);
+  } catch (e) {
+    unstable_rethrow(e);
+    voltar(caminho, { erro: "Já existe um curso com esse nome ou sigla." });
+  }
+  revalidatePath("/equipe", "layout");
+  voltar(caminho, { ok: id ? `“${nome}” atualizado.` : `“${nome}” cadastrado.` });
+}
 
 export async function salvarTipo(f: FormData) {
-  await exigirEquipe();
+  const u = await exigirEquipe();
   const caminho = "/equipe/cadastros/tipos";
   const id = uuidOuNulo(txt(f, "id"));
   const nome = txt(f, "nome").replace(/\s+/g, " ");
   const ordem = Number(txt(f, "ordem") || 99);
   if (nome.length < 2) voltar(caminho, { erro: "Nome muito curto." });
   try {
-    const params = [nome, f.get("exige_descricao") === "on", Number.isFinite(ordem) ? ordem : 99, f.get("ativo") === "on" || !id];
-    if (id) await query("update tipos_documento set nome = $2, exige_descricao = $3, ordem = $4, ativo = $5 where id = $1", [id, ...params]);
-    else await query("insert into tipos_documento (nome, exige_descricao, ordem, ativo) values ($1, $2, $3, $4)", params);
-  } catch {
+    await gravar(u.id, "tipos_documento", "tipo", id,
+      "update tipos_documento set nome = $2, exige_descricao = $3, ordem = $4, ativo = $5 where id = $1",
+      "insert into tipos_documento (nome, exige_descricao, ordem, ativo) values ($1, $2, $3, $4)",
+      [nome, f.get("exige_descricao") === "on", Number.isFinite(ordem) ? ordem : 99, f.get("ativo") === "on" || !id]);
+  } catch (e) {
+    unstable_rethrow(e);
     voltar(caminho, { erro: "Já existe um tipo com esse nome." });
   }
   revalidatePath("/", "layout");
   voltar(caminho, { ok: `“${nome}” salvo.` });
+}
+
+// ---------- Equipe (só admin) ----------
+export async function salvarMembro(_: { erro?: string }, f: FormData): Promise<{ erro?: string }> {
+  const eu = await exigirAdmin();
+  const id = uuidOuNulo(txt(f, "id"));
+  const nome = txt(f, "nome").replace(/\s+/g, " ");
+  const email = txt(f, "email").toLowerCase();
+  const papel = txt(f, "papel");
+  const ativo = f.get("ativo") === "on" || !id;
+  const senha = String(f.get("senha") ?? "");
+  const semSenha = f.get("sem_senha") === "on";
+  if (nome.length < 3) return { erro: "Informe o nome." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erro: "E-mail inválido." };
+  if (!["secretaria", "admin"].includes(papel)) return { erro: "Papel inválido." };
+  if (id === eu.id && (papel !== "admin" || !ativo)) return { erro: "Você não pode tirar seu próprio acesso de administradora. Peça a outra admin." };
+  if (senha && senha.length < 10) return { erro: "A senha precisa ter pelo menos 10 caracteres." };
+  if (!id && !senha && !googleConfigurado()) return { erro: "Defina uma senha: o login com Google ainda não está configurado." };
+  if (semSenha && !googleConfigurado()) return { erro: "Sem senha, a pessoa só entraria pelo Google, que ainda não está configurado." };
+
+  // Senha: nova senha troca; "sem senha" remove; vazio mantém a atual.
+  const hash = senha ? await bcrypt.hash(senha, 10) : null;
+  try {
+    await gravar(eu.id, "usuarios_equipe", "equipe", id,
+      `update usuarios_equipe set nome = $2, email = $3, papel = $4, ativo = $6,
+              senha_hash = case when $7::boolean then null else coalesce($5::text, senha_hash) end
+        where id = $1`,
+      "insert into usuarios_equipe (nome, email, papel, senha_hash, ativo) values ($1, $2, $3, case when $6::boolean then null else $4::text end, $5)",
+      [nome, email, papel, hash, ativo, semSenha && !senha]);
+  } catch {
+    return { erro: `Já existe alguém da equipe com o e-mail ${email}.` };
+  }
+  revalidatePath("/equipe", "layout");
+  voltar("/equipe/cadastros/equipe", { ok: id ? `${nome} atualizado(a).` : `${nome} adicionado(a) à equipe.` });
+  return {};
 }
 
 // ---------- Importação ----------
@@ -114,18 +182,18 @@ async function lerArquivo(f: FormData) {
     const { linhas, erroGeral } = interpretarAprendizes(tabela);
     if (erroGeral) return { erroGeral };
     if (linhas.length > 3000) return { erroGeral: "Mais de 3000 linhas. Divida a planilha." };
-    return { previa: await preverImportacao(linhas) };
+    return { previa: await preverImportacao(linhas), nome: arq.name };
   } catch (e) {
     return { erroGeral: (e as Error).message || "Não consegui ler a planilha." };
   }
 }
 
 export async function importar(_: ResultadoImportacao, f: FormData): Promise<ResultadoImportacao> {
-  await exigirEquipe();
+  const u = await exigirEquipe();
   const r = await lerArquivo(f);
-  if (r.erroGeral || !r.previa || f.get("confirmar") !== "1") return r;
+  if (r.erroGeral || !r.previa || f.get("confirmar") !== "1") return { erroGeral: r.erroGeral, previa: r.previa };
   try {
-    const aplicado = await aplicarImportacao(r.previa);
+    const aplicado = await aplicarImportacao(r.previa, u.id, r.nome!);
     revalidatePath("/equipe", "layout");
     return { aplicado };
   } catch (e) {

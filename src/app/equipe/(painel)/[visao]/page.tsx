@@ -63,7 +63,7 @@ export default async function ListaVisao({ params, searchParams }: { params: Pro
           <div>
             <label htmlFor="turno" className="mb-1 block text-sm font-bold text-marinho">Turno</label>
             <select id="turno" name="turno" defaultValue={f.turno ?? ""} className="campo min-h-10 px-3 text-sm">
-              <option value="">Todos</option><option value="manha">Manhã</option><option value="tarde">Tarde</option><option value="noite">Noite</option>
+              <option value="">Todos</option><option value="manha">Manhã</option><option value="tarde">Tarde</option>
             </select>
           </div>
           {sel("empresa", "Empresa", opcoes.empresas)}

@@ -1,0 +1,34 @@
+import { exigirAdmin } from "@/lib/sessao";
+import { historico } from "@/lib/auditoria";
+import { ListaAuditoria } from "@/components/ListaAuditoria";
+
+const FILTROS = [
+  ["", "Tudo"], ["aprendiz", "Aprendizes"], ["importacao", "Importações"], ["turma", "Turmas"], ["empresa", "Empresas"],
+  ["curso", "Cursos"], ["tipo", "Tipos de documento"], ["equipe", "Equipe"], ["expurgo", "Expurgos"],
+] as const;
+
+export default async function Auditoria({ searchParams }: { searchParams: Promise<{ entidade?: string }> }) {
+  await exigirAdmin();
+  const { entidade = "" } = await searchParams;
+  const valida = FILTROS.some(([v]) => v === entidade) ? entidade : "";
+  const linhas = await historico({ entidade: valida || undefined, limite: 300 });
+  return (
+    <section>
+      <p className="max-w-2xl text-sm text-suave">
+        Quem mudou o quê nos cadastros, com o valor de antes e o de depois. Serve para conferir correções e responder
+        a pedidos de titulares (LGPD). As decisões sobre atestados ficam no histórico de cada envio.
+      </p>
+      <form className="mt-4 flex flex-wrap items-end gap-2">
+        <div>
+          <label htmlFor="entidade" className="rotulo">Mostrar</label>
+          <select id="entidade" name="entidade" defaultValue={valida} className="campo min-w-56">
+            {FILTROS.map(([v, r]) => <option key={v} value={v}>{r}</option>)}
+          </select>
+        </div>
+        <button className="botao-secundario">Filtrar</button>
+      </form>
+      <div className="mt-4"><ListaAuditoria linhas={linhas} /></div>
+      {linhas.length === 300 && <p className="mt-3 text-sm text-suave">Mostrando as 300 alterações mais recentes.</p>}
+    </section>
+  );
+}

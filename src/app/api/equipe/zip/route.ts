@@ -41,7 +41,7 @@ export async function POST(req: Request) {
     csv.push(linhaCsv([
       e.protocolo, e.nome, e.turma ?? "", TURNOS[e.turno ?? ""] ?? "", e.empresa ?? "", e.descricao_outros ? `Outros: ${e.descricao_outros}` : e.tipo,
       formatarData(e.data_inicio), formatarData(e.data_fim), String(diasEntre(e.data_inicio, e.data_fim)),
-      e.criado_em.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }), e.no_prazo ? "Sim" : "Não", nomes.join(" | "),
+      e.criado_em.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }), e.no_prazo ? "Sim" : "Não", nomes.length ? nomes.join(" | ") : "(arquivo apagado pela retenção)",
     ]));
   }
   zip.file("resumo.csv", "﻿" + csv.join("\r\n"));

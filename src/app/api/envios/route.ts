@@ -78,7 +78,7 @@ export async function POST(req: Request) {
       const [e] = await q<{ id: string; protocolo: string; versao: number }>(
         `update envios set tipo_id = $3, descricao_outros = $4, data_inicio = $5, data_fim = $6, observacao = $7,
                 prazo_limite = $8, no_prazo = $9, status = 'enviado', motivo_status = null, atualizado_em = now()
-          where id = $1 and aprendiz_id = $2 and status = 'correcao'
+          where id = $1 and aprendiz_id = $2 and status = 'correcao' and expurgado_em is null
         returning id, protocolo, (select coalesce(max(versao), 0) + 1 from arquivos where envio_id = $1) as versao`,
         [c.corrigir, aprendiz.id, c.tipo_id, descricao, c.data_inicio, c.data_fim, c.observacao ?? null, prazoLimite, noPrazo],
       );

@@ -60,6 +60,10 @@ async function iniciar(): Promise<Db> {
 }
 
 function db(): Promise<Db> {
+  // Durante o "next build" vários processos rodam juntos: abrir o PGlite em paralelo corrompe a pasta .data.
+  if (process.env.NEXT_PHASE === "phase-production-build" && !process.env.DATABASE_URL) {
+    throw new Error("Banco não disponível durante o build (PGlite).");
+  }
   globalDb.__db ??= iniciar();
   return globalDb.__db;
 }

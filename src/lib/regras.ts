@@ -39,6 +39,16 @@ export function somarDias(dataIso: string, dias: number): string {
   return iso(d);
 }
 
+/** Volta N meses; se o dia não existe no mês de destino, usa o último dia (31/03 − 1 mês = 28 ou 29/02). */
+export function subtrairMeses(dataIso: string, meses: number): string {
+  const [a, m, d] = dataIso.split("-").map(Number);
+  const total = a * 12 + (m - 1) - meses;
+  const ano = Math.floor(total / 12);
+  const mes = total - ano * 12;
+  const ultimo = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate();
+  return iso(new Date(Date.UTC(ano, mes, Math.min(d, ultimo))));
+}
+
 export function diasEntre(inicioIso: string, fimIso: string): number {
   return Math.round((parse(fimIso).getTime() - parse(inicioIso).getTime()) / 86_400_000) + 1;
 }
@@ -100,7 +110,7 @@ export function formatarData(isoData: string): string {
   return `${d}/${m}/${a}`;
 }
 
-export const TURNOS: Record<string, string> = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
+export const TURNOS: Record<string, string> = { manha: "Manhã", tarde: "Tarde" };
 
 export const STATUS: Record<string, { rotulo: string; tom: "neutro" | "ok" | "aviso" | "erro" }> = {
   enviado: { rotulo: "Aguardando análise", tom: "neutro" },

@@ -20,12 +20,13 @@ npm run dev
 ```
 
 Abra http://localhost:3000. Na primeira execução o sistema cria um banco local em `.data/` com **dados fictícios**:
-72 aprendizes, 8 turmas, 5 empresas e cerca de 96 envios.
+os 16 cursos reais (manhã e tarde; Suporte em TI com 8 turmas), 140 aprendizes fictícios, 5 empresas fictícias e 130 envios.
 
 | Quem | Onde | Login de teste |
 |---|---|---|
 | Aprendiz | `/` → Enviar meu atestado | CPF `123.456.789-09` · nascimento `10/05/2008` |
 | Secretaria | `/equipe/entrar` | `secretaria@exemplo.org` · `atestados2026` |
+| Administradora (equipe, auditoria, retenção) | `/equipe/entrar` | `admin@exemplo.org` · `atestados2026` |
 
 Para recomeçar do zero:
 

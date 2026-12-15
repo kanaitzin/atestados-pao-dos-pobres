@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
 import { formatarCpf } from "@/lib/regras";
+import { historico as historicoAuditoria } from "@/lib/auditoria";
+import { ListaAuditoria } from "@/components/ListaAuditoria";
 import { FormAprendiz, type ValoresAprendiz } from "./FormAprendiz";
 
 export default async function EditarAprendiz({ params }: { params: Promise<{ id: string }> }) {
@@ -20,6 +22,7 @@ export default async function EditarAprendiz({ params }: { params: Promise<{ id:
   if (!novo && !atual) notFound();
   const historico = novo ? [] : await query<{ turma: string; data_inicio: string; data_fim: string | null }>(
     "select t.nome as turma, m.data_inicio, m.data_fim from matriculas m join turmas t on t.id = m.turma_id where m.aprendiz_id = $1 order by m.data_inicio desc", [id]);
+  const alteracoes = novo ? [] : await historicoAuditoria({ entidade: "aprendiz", entidadeId: id, limite: 50 });
 
   return (
     <section className="max-w-2xl">
@@ -34,6 +37,12 @@ export default async function EditarAprendiz({ params }: { params: Promise<{ id:
             {historico.map((h, i) => <li key={i}>{h.turma}: desde {h.data_inicio.split("-").reverse().join("/")}{h.data_fim ? ` até ${h.data_fim.split("-").reverse().join("/")}` : " (atual)"}</li>)}
           </ul>
         </div>
+      )}
+      {!novo && (
+        <details className="mt-8" open={alteracoes.length > 0 && alteracoes.length <= 3}>
+          <summary className="cursor-pointer text-lg font-bold text-marinho">Alterações no cadastro ({alteracoes.length})</summary>
+          <div className="mt-3"><ListaAuditoria linhas={alteracoes} mostrarEntidade={false} /></div>
+        </details>
       )}
     </section>
   );

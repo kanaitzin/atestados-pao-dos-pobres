@@ -12,11 +12,12 @@ export function FormTurma({ valores: v, cursos, empresas, ano }: {
   const [sel, setSel] = useState({ curso: v?.curso_id ?? "", empresa: v?.empresa_id ?? "", turno: v?.turno ?? "manha" });
   const [nome, setNome] = useState(v?.nome ?? "");
   const [nomeEditado, setNomeEditado] = useState(!!v);
-  // Sugere o nome no padrão das turmas: "ADM Hospital · manhã"
+  // Sugere o nome no padrão das turmas: "Assistente Administrativo · manhã".
+  // Quando o curso tem mais de uma turma no turno (ex.: "Suporte TI 2 · tarde"), é só ajustar o nome.
   const sugestao = (s: typeof sel) => {
-    const c = cursos.find((x) => x.id === s.curso)?.sigla ?? "";
+    const c = cursos.find((x) => x.id === s.curso)?.nome ?? "";
     const e = empresas.find((x) => x.id === s.empresa)?.nome ?? "";
-    return [c, e].filter(Boolean).join(" ") + ` · ${s.turno === "manha" ? "manhã" : s.turno}`;
+    return [c, e].filter(Boolean).join(" ") + ` · ${s.turno === "manha" ? "manhã" : "tarde"}`;
   };
   const mudar = (k: keyof typeof sel, val: string) => {
     const s = { ...sel, [k]: val };
@@ -43,7 +44,7 @@ export function FormTurma({ valores: v, cursos, empresas, ano }: {
       <div>
         <label htmlFor="turno" className="rotulo">Turno</label>
         <select id="turno" name="turno" value={sel.turno} onChange={(e) => mudar("turno", e.target.value)} className="campo">
-          <option value="manha">Manhã</option><option value="tarde">Tarde</option><option value="noite">Noite</option>
+          <option value="manha">Manhã</option><option value="tarde">Tarde</option>
         </select>
       </div>
       <div>

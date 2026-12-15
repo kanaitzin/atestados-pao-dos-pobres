@@ -6,12 +6,13 @@ const ABAS = [
   ["aprendizes", "Aprendizes"], ["turmas", "Turmas"], ["empresas", "Empresas"],
   ["cursos", "Cursos"], ["tipos", "Tipos de documento"], ["importar", "Importar planilha"],
 ] as const;
+const ABAS_ADMIN = [["equipe", "Equipe"], ["auditoria", "Auditoria"], ["retencao", "Retenção"]] as const;
 
-export function AbasCadastro() {
+export function AbasCadastro({ admin }: { admin: boolean }) {
   const caminho = usePathname();
   return (
     <nav aria-label="Cadastros" className="mt-5 flex gap-1 overflow-x-auto border-b border-linha">
-      {ABAS.map(([seg, rotulo]) => {
+      {[...ABAS, ...(admin ? ABAS_ADMIN : [])].map(([seg, rotulo]) => {
         const ativo = caminho.startsWith(`/equipe/cadastros/${seg}`);
         return (
           <Link key={seg} href={`/equipe/cadastros/${seg}`} aria-current={ativo ? "page" : undefined}

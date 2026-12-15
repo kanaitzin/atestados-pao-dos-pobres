@@ -14,7 +14,7 @@ export default async function Enviar({ searchParams }: { searchParams: Promise<{
   if (corrigir && /^[0-9a-f-]{36}$/.test(corrigir)) {
     const [e] = await query<Correcao>(
       `select id, protocolo, tipo_id, descricao_outros, data_inicio, data_fim, observacao, motivo_status
-         from envios where id = $1 and aprendiz_id = $2 and status = 'correcao'`,
+         from envios where id = $1 and aprendiz_id = $2 and status = 'correcao' and expurgado_em is null`,
       [corrigir, a.id],
     );
     correcao = e ?? null;

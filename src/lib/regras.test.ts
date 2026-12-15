@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularPrazo, cpfValido, detectarMime, diasEntre, diasPorMes, slugArquivo, validarPeriodo } from "./regras";
+import { calcularPrazo, cpfValido, detectarMime, diasEntre, diasPorMes, slugArquivo, subtrairMeses, validarPeriodo } from "./regras";
 
 describe("cpf", () => {
   it("aceita CPF válido com ou sem máscara", () => {
@@ -52,5 +52,17 @@ describe("arquivos", () => {
   it("gera nome de arquivo sem acento", () => {
     expect(slugArquivo("Vivian Luane Xavier Rodrígues")).toBe("VIVIAN_LUANE_XAVIER_RODRIGUES");
     expect(slugArquivo("Atestado médico")).toBe("ATESTADO_MEDICO");
+  });
+});
+
+describe("subtrairMeses (retenção)", () => {
+  it("volta meses e anos", () => {
+    expect(subtrairMeses("2026-12-15", 12)).toBe("2025-12-15");
+    expect(subtrairMeses("2026-02-10", 3)).toBe("2025-11-10");
+    expect(subtrairMeses("2026-01-31", 60)).toBe("2021-01-31");
+  });
+  it("ajusta para o último dia do mês quando preciso", () => {
+    expect(subtrairMeses("2026-03-31", 1)).toBe("2026-02-28");
+    expect(subtrairMeses("2028-03-31", 1)).toBe("2028-02-29");
   });
 });

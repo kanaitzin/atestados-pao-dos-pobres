@@ -2,6 +2,7 @@ import "server-only";
 import { query, transacao, type Q } from "./db";
 import { cpfValido, soDigitos } from "./regras";
 import { normalizar, type LinhaAprendiz } from "./planilha";
+import { diferencas, registrar } from "./auditoria";
 
 export type DadosAprendiz = {
   id?: string;
@@ -35,10 +36,27 @@ async function trocarVinculo(q: Q, tabela: "matriculas" | "contratos", coluna: "
   return true;
 }
 
-export async function salvarAprendiz(d: DadosAprendiz, q?: Q): Promise<{ id: string } | { erro: string }> {
+/** Aprendiz + vínculos atuais, no formato guardado na auditoria. */
+async function fotoAprendiz(q: Q, id: string | undefined) {
+  if (!id) return null;
+  const [r] = await q<{ j: Record<string, unknown> }>(
+    `select to_jsonb(a) - 'criado_em'
+            || jsonb_build_object(
+                 'turma', (select t.nome from matriculas m join turmas t on t.id = m.turma_id where m.aprendiz_id = a.id and (m.data_fim is null or m.data_fim >= current_date) order by m.data_inicio desc limit 1),
+                 'empresa', (select e.nome from contratos c join empresas e on e.id = c.empresa_id where c.aprendiz_id = a.id and (c.data_fim is null or c.data_fim >= current_date) order by c.data_inicio desc limit 1)) as j
+       from aprendizes a where a.id = $1`, [id]);
+  return r?.j ?? null;
+}
+
+export async function salvarAprendiz(
+  d: DadosAprendiz,
+  q?: Q,
+  quem: { usuarioId: string | null; origem?: "importar" } = { usuarioId: null },
+): Promise<{ id: string } | { erro: string }> {
   const erro = validarAprendiz(d);
   if (erro) return { erro };
   const exec = async (qq: Q) => {
+    const antes = await fotoAprendiz(qq, d.id);
     const cpf = soDigitos(d.cpf);
     const [outro] = await qq<{ id: string; nome_completo: string }>("select id, nome_completo from aprendizes where cpf = $1", [cpf]);
     if (outro && outro.id !== d.id) return { erro: `Esse CPF já é de ${outro.nome_completo}.` };
@@ -51,6 +69,10 @@ export async function salvarAprendiz(d: DadosAprendiz, q?: Q): Promise<{ id: str
     }
     await trocarVinculo(qq, "matriculas", "turma_id", id!, d.turma_id);
     await trocarVinculo(qq, "contratos", "empresa_id", id!, d.empresa_id);
+    const depois = await fotoAprendiz(qq, id);
+    if (!antes || diferencas(antes, depois).length) {
+      await registrar({ usuarioId: quem.usuarioId, entidade: "aprendiz", entidadeId: id, acao: quem.origem === "importar" ? "importar" : antes ? "alterar" : "criar", antes, depois }, qq);
+    }
     return { id: id! };
   };
   return q ? exec(q) : transacao(exec);
@@ -100,9 +122,11 @@ export async function preverImportacao(linhas: LinhaAprendiz[]): Promise<PreviaL
   });
 }
 
-export async function aplicarImportacao(previa: PreviaLinha[]) {
+export async function aplicarImportacao(previa: PreviaLinha[], usuarioId: string, arquivo: string) {
   const validas = previa.filter((p) => p.acao === "novo" || p.acao === "atualizar");
+  const resumo = { novos: validas.filter((v) => v.acao === "novo").length, atualizados: validas.filter((v) => v.acao === "atualizar").length };
   await transacao(async (q) => {
+    await registrar({ usuarioId, entidade: "importacao", acao: "importar", depois: { arquivo, ...resumo, ignoradas_por_erro: previa.filter((p) => p.acao === "erro").length } }, q);
     for (const p of validas) {
       const [atual] = await q<{ id: string; email: string | null; telefone: string | null; nome_social: string | null; empresa_id: string | null }>(
         `select a.id, a.email, a.telefone, a.nome_social,
@@ -120,9 +144,9 @@ export async function aplicarImportacao(previa: PreviaLinha[]) {
         turma_id: p.turma_id,
         empresa_id: p.empresa_id ?? atual?.empresa_id ?? null,
         ativo: true,
-      }, q);
+      }, q, { usuarioId, origem: "importar" });
       if ("erro" in r) throw new Error(`Linha ${p.linha}: ${r.erro}`);
     }
   });
-  return { novos: validas.filter((v) => v.acao === "novo").length, atualizados: validas.filter((v) => v.acao === "atualizar").length };
+  return resumo;
 }

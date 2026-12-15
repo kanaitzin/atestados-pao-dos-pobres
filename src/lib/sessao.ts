@@ -35,7 +35,20 @@ async function ler(nome: string): Promise<string | null> {
   }
 }
 
-export type Aprendiz = { id: string; nome: string; turma: string | null; empresa: string | null };
+/** Token curto e assinado (ex.: estado do login com Google), guardado em cookie. */
+export async function assinarTemporario(dados: Record<string, string>, minutos: number) {
+  return new SignJWT(dados).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime(`${minutos}m`).sign(segredo());
+}
+export async function lerTemporario(token: string | undefined): Promise<Record<string, unknown> | null> {
+  if (!token) return null;
+  try {
+    return (await jwtVerify(token, segredo())).payload;
+  } catch {
+    return null;
+  }
+}
+
+export type Aprendiz ={ id: string; nome: string; turma: string | null; empresa: string | null };
 export type MembroEquipe = { id: string; nome: string; papel: string };
 
 export const entrarComoAprendiz = (id: string) => gravar(COOKIE_APRENDIZ, id, 2);
@@ -78,15 +91,28 @@ export async function exigirEquipe(): Promise<MembroEquipe> {
   return u;
 }
 
-/** Limite simples de tentativas (memória do processo). Em produção: Upstash/Redis ou tabela. */
-const tentativas = new Map<string, { n: number; ate: number }>();
-export function bloqueadoPorTentativas(chave: string): boolean {
-  const agora = Date.now();
-  const t = tentativas.get(chave);
-  if (!t || t.ate < agora) {
-    tentativas.set(chave, { n: 1, ate: agora + 15 * 60_000 });
-    return false;
-  }
-  t.n++;
-  return t.n > 8;
+/** Só administradoras: equipe, auditoria e retenção. */
+export async function exigirAdmin(): Promise<MembroEquipe> {
+  const u = await exigirEquipe();
+  if (u.papel !== "admin") redirect("/equipe/cadastros/aprendizes?erro=" + encodeURIComponent("Só administradoras podem abrir essa área."));
+  return u;
+}
+
+/**
+ * Limite de tentativas de login: no máximo 8 a cada 15 minutos por chave (CPF ou e-mail).
+ * Fica no banco, então vale para todas as instâncias do servidor na Vercel.
+ */
+export async function bloqueadoPorTentativas(chave: string, maximo = 8): Promise<boolean> {
+  const [{ n }] = await query<{ n: number }>(
+    "select count(*)::int as n from tentativas_login where chave = $1 and em > now() - interval '15 minutes'", [chave]);
+  if (n >= maximo) return true;
+  await query("insert into tentativas_login (chave) values ($1)", [chave]);
+  // Faxina ocasional para a tabela não crescer sem limite
+  if (Math.random() < 0.02) await query("delete from tentativas_login where em < now() - interval '1 day'");
+  return false;
+}
+
+/** Login certo zera as tentativas daquela chave. */
+export async function limparTentativas(chave: string) {
+  await query("delete from tentativas_login where chave = $1", [chave]);
 }

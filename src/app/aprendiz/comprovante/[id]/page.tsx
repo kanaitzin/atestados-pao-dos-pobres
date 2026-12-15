@@ -65,7 +65,7 @@ export default async function Comprovante({ params, searchParams }: { params: Pr
           </div>
           <div>
             <dt className="text-sm text-suave">Arquivos</dt>
-            <dd className="font-bold text-marinho">{arquivos.length}</dd>
+            <dd className="font-bold text-marinho">{arquivos.length || "apagados (prazo de guarda)"}</dd>
           </div>
           <div className="col-span-2 flex flex-wrap items-center gap-2 border-t border-linha pt-4">
             <Status status={e.status} />

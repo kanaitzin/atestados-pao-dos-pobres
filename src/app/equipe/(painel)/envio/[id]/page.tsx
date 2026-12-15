@@ -21,13 +21,24 @@ export default async function DetalheEnvio({ params }: { params: Promise<{ id: s
   const fmt = (dt: Date) => new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(dt);
   const porMes = Object.entries(diasPorMes(e.data_inicio, e.data_fim));
   const voltar = e.retirado_em ? "arquivo" : e.status === "aceito" ? "retirada" : e.status === "enviado" ? "triagem" : "aprendiz";
-  const ultimaVersao = Math.max(...arquivos.map((a) => a.versao));
+  const ultimaVersao = arquivos.length ? Math.max(...arquivos.map((a) => a.versao)) : 0;
 
   return (
     <main>
       <Link href={`/equipe/${voltar}`} className="text-sm text-suave underline underline-offset-2">Voltar para a lista</Link>
       <div className="mt-3 grid gap-6 xl:grid-cols-[1fr_380px]">
-        <Visualizador arquivos={arquivos.filter((a) => a.versao === ultimaVersao).concat(arquivos.filter((a) => a.versao !== ultimaVersao))} />
+        {arquivos.length ? (
+          <Visualizador arquivos={arquivos.filter((a) => a.versao === ultimaVersao).concat(arquivos.filter((a) => a.versao !== ultimaVersao))} />
+        ) : (
+          <div className="grid min-h-64 place-items-center rounded-2xl border border-dashed border-linha bg-white p-8 text-center">
+            <div>
+              <p className="text-lg font-bold text-marinho">Arquivo apagado pela política de retenção</p>
+              <p className="mt-1 text-sm text-suave">
+                {e.expurgado_em ? `Expurgado em ${fmt(e.expurgado_em)}. ` : ""}O registro do envio continua valendo como comprovação.
+              </p>
+            </div>
+          </div>
+        )}
 
         <aside className="space-y-6">
           <div>
