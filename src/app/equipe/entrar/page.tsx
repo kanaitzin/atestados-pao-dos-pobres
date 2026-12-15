@@ -1,5 +1,5 @@
 import { Logo } from "@/components/Logo";
-import { DEMO } from "@/lib/demo";
+import { DEMO, mostrarDemo } from "@/lib/demo";
 import { googleConfigurado, soGoogle } from "@/lib/google";
 import { FormEquipe } from "./FormEquipe";
 
@@ -44,7 +44,7 @@ export default async function EntrarEquipe({ searchParams }: { searchParams: Pro
         </>
       )}
 
-      {process.env.DEMO_MODE === "true" && (
+      {mostrarDemo() && (
         <aside className="mt-6 rounded-xl border border-dashed border-azul/50 bg-azul-claro/60 px-4 py-3 text-sm">
           <p className="font-bold text-marinho">Ambiente de teste com dados fictícios</p>
           <p>Secretaria: {DEMO.equipe.email} · senha {DEMO.equipe.senha}</p>

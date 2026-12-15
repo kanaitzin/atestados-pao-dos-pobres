@@ -1,11 +1,11 @@
 # Como colocar no ar (Vercel + Supabase)
 
-Use contas **da Fundação**, não pessoais. Nada aqui foi testado contra contas reais ainda:
-o driver do Supabase e o envio pelo Resend seguem a documentação oficial, mas precisam de um teste no primeiro deploy.
+Use contas **da Fundação**, não pessoais. O banco já foi testado num Postgres de verdade: as migrations, os dados iniciais, todos os roteiros de teste e um ensaio do primeiro dia (admin entra pelo Google, importa a planilha, aprendiz envia, secretaria aceita).
+Ainda não foram testados com contas reais: o Supabase Storage, o envio pelo Resend e o Google de verdade.
 
 ## 1. Supabase (banco + arquivos)
 1. Crie um projeto na região **São Paulo (sa-east-1)**.
-2. No SQL Editor, rode em ordem os arquivos de `supabase/migrations/` (`0001` a `0004`) e depois `supabase/setup-storage.sql`.
+2. No SQL Editor, rode em ordem os arquivos de `supabase/migrations/` (`0001` a `0004`), depois `supabase/setup-storage.sql` e por fim `supabase/dados-iniciais.sql` (os 16 cursos, as 38 turmas de 2026 e os tipos de documento; pode rodar de novo sem duplicar).
 3. Cadastre a primeira administradora. Com o login do Google (passo 3), basta o e-mail:
    ```sql
    insert into usuarios_equipe (nome, email, papel) values ('Nome', 'email@paodospobres...', 'admin');

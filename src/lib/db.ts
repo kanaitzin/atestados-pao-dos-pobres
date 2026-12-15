@@ -28,8 +28,10 @@ async function criarPglite(): Promise<Db> {
 
 async function criarPostgres(url: string): Promise<Db> {
   const { default: postgres } = await import("postgres");
+  // SSL obrigatório, exceto num Postgres na própria máquina (testes).
+  const local = /@(localhost|127\.0\.0\.1)(:\d+)?\//.test(url);
   const sql = postgres(url, {
-    ssl: "require",
+    ssl: local ? false : "require",
     max: 5,
     types: { date: { to: DATE_OID, from: [DATE_OID], serialize: (x: string) => x, parse: (x: string) => x } },
   });
@@ -43,6 +45,14 @@ async function criarPostgres(url: string): Promise<Db> {
 async function iniciar(): Promise<Db> {
   const url = process.env.DATABASE_URL;
   const db = url ? await criarPostgres(url) : await criarPglite();
+  // Postgres de teste/demonstração com dados fictícios: só com SEMEAR_DEMO=true e nunca na produção da Vercel.
+  if (url && process.env.SEMEAR_DEMO === "true" && process.env.VERCEL_ENV !== "production") {
+    const [{ n }] = await db.query<{ n: number }>("select count(*)::int as n from cursos");
+    if (n === 0) {
+      const { semear } = await import("./seed");
+      await semear(db.query);
+    }
+  }
   if (!url) {
     // Banco local: aplica todas as migrations (são idempotentes). No Supabase, use `supabase db push`.
     const pasta = path.join(process.cwd(), "supabase/migrations");
