@@ -139,7 +139,7 @@ Cada transição gera um `evento_triagem`, que dá uma trilha de auditoria compl
 | Login da equipe | **Google (conta institucional)** + tabela de papéis | Senha própria |
 | Login do aprendiz | **Código por e-mail (OTP)**, ver decisão em aberto D1 | Só nome: qualquer um envia em nome de outro |
 | E-mail | **Resend** (comprovante, pedido de correção) | — |
-| Upload | Compressão no navegador, PDF/JPG/PNG/HEIC, até 10 MB, hash para detectar duplicado | — |
+| Upload | Compressão no navegador, PDF/JPG/PNG/HEIC, **até 5 MB por arquivo**, hash para detectar duplicado. Se passar, o aprendiz vê uma dica de como diminuir (IA, print da foto, foto em vez de PDF) | — |
 
 ### Rotas
 

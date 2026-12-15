@@ -4,7 +4,7 @@ import { z } from "zod";
 import { query, transacao } from "@/lib/db";
 import { aprendizAtual } from "@/lib/sessao";
 import { EXTENSAO, salvarArquivo } from "@/lib/storage";
-import { MAX_ARQUIVOS, TAMANHO_MAX_ARQUIVO, calcularPrazo, detectarMime, hojeEmPortoAlegre, validarPeriodo } from "@/lib/regras";
+import { LIMITE_MB, MAX_ARQUIVOS, TAMANHO_MAX_ARQUIVO, calcularPrazo, detectarMime, hojeEmPortoAlegre, validarPeriodo } from "@/lib/regras";
 
 const Campos = z.object({
   tipo_id: z.uuid({ message: "Escolha o tipo de documento." }),
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
   if (arquivos.length > MAX_ARQUIVOS) return erro(`Envie no máximo ${MAX_ARQUIVOS} arquivos.`);
   const prontos: { nome: string; mime: string; bytes: Uint8Array; sha: string; path: string }[] = [];
   for (const f of arquivos) {
-    if (f.size > TAMANHO_MAX_ARQUIVO) return erro(`O arquivo “${f.name}” passa de 10 MB.`);
+    if (f.size > TAMANHO_MAX_ARQUIVO) return erro(`O arquivo “${f.name}” passa de ${LIMITE_MB} MB. Diminua o tamanho e envie de novo.`, 413);
     const bytes = new Uint8Array(await f.arrayBuffer());
     const mime = detectarMime(bytes);
     if (!mime) return erro(`O arquivo “${f.name}” não é PDF nem foto. Envie PDF, JPG, PNG ou HEIC.`);

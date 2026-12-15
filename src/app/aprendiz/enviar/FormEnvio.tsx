@@ -9,7 +9,7 @@ export type Correcao = {
 type Tipo = { id: string; nome: string; exige_descricao: boolean };
 type Anexo = { id: string; arquivo: File; previa?: string };
 
-const MAX_MB = 10;
+const MAX_MB = 5;
 
 /** Reduz fotos grandes do celular (4 MB → ~400 KB) antes de enviar. PDF e HEIC vão como estão. */
 async function comprimir(arquivo: File): Promise<File> {
@@ -42,6 +42,7 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
   const [fim, setFim] = useState(correcao?.data_fim ?? hoje);
   const [anexos, setAnexos] = useState<Anexo[]>([]);
   const [erro, setErro] = useState<string | null>(null);
+  const [grandes, setGrandes] = useState<string[]>([]);
   const [enviando, setEnviando] = useState(false);
   const camera = useRef<HTMLInputElement>(null);
   const galeria = useRef<HTMLInputElement>(null);
@@ -52,11 +53,12 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
   async function adicionar(lista: FileList | null) {
     if (!lista) return;
     setErro(null);
+    setGrandes([]);
     const novos: Anexo[] = [];
     for (const original of Array.from(lista)) {
       const arquivo = await comprimir(original);
       if (arquivo.size > MAX_MB * 1024 * 1024) {
-        setErro(`O arquivo “${original.name}” passa de ${MAX_MB} MB. Tire uma foto em vez de escanear em alta resolução.`);
+        setGrandes((g) => [...g, `${original.name} (${(arquivo.size / 1024 / 1024).toFixed(1).replace(".", ",")} MB)`]);
         continue;
       }
       novos.push({ id: crypto.randomUUID(), arquivo, previa: arquivo.type.startsWith("image/") && arquivo.type !== "image/heic" ? URL.createObjectURL(arquivo) : undefined });
@@ -129,13 +131,14 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
 
       <fieldset>
         <legend className="rotulo text-lg">Foto ou arquivo do documento</legend>
-        <p className="ajuda mb-3">Foto nítida, com o documento inteiro aparecendo. Até 5 arquivos (frente, verso…).</p>
+        <p className="ajuda mb-3">Foto nítida, com o documento inteiro aparecendo. Até 5 arquivos (frente, verso…), com no máximo {MAX_MB} MB cada.</p>
         <div className="grid grid-cols-2 gap-3">
           <button type="button" onClick={() => camera.current?.click()} className="botao-secundario">Tirar foto</button>
           <button type="button" onClick={() => galeria.current?.click()} className="botao-secundario">Escolher arquivo</button>
         </div>
         <input ref={camera} name="arquivo-camera" type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} onChange={(e) => { adicionar(e.target.files); e.target.value = ""; }} />
         <input ref={galeria} name="arquivo-galeria" type="file" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf" multiple className="sr-only" tabIndex={-1} onChange={(e) => { adicionar(e.target.files); e.target.value = ""; }} />
+        {grandes.length > 0 && <DicaArquivoGrande arquivos={grandes} />}
         {anexos.length > 0 && (
           <ul className="mt-4 space-y-2">
             {anexos.map((a) => (
@@ -172,5 +175,29 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
         {enviando ? "Enviando…" : correcao ? "Reenviar para a secretaria" : "Enviar para a secretaria"}
       </button>
     </form>
+  );
+}
+
+/** Aparece quando um arquivo passa do limite, mesmo depois da compressão automática. */
+function DicaArquivoGrande({ arquivos }: { arquivos: string[] }) {
+  return (
+    <div role="alert" className="mt-4 rounded-2xl border border-aviso/30 bg-aviso-fundo p-5 text-tinta">
+      <p className="font-bold text-aviso">
+        {arquivos.length === 1 ? "Esse arquivo é grande demais" : "Esses arquivos são grandes demais"}: o máximo é {MAX_MB} MB.
+      </p>
+      <p className="mt-1 text-sm text-suave">{arquivos.join(" · ")}</p>
+      <p className="mt-4 font-bold text-marinho">Como diminuir o tamanho</p>
+      <ul className="mt-2 space-y-3 text-sm">
+        <li>
+          <strong>Peça para uma IA.</strong> Abra o ChatGPT, o Gemini ou outra IA que você já usa, anexe a imagem e escreva:
+          <span className="mt-1.5 block rounded-lg border border-aviso/20 bg-white px-3 py-2 font-bold text-marinho">
+            Diminua o tamanho desta imagem para menos de {MAX_MB} MB, sem deixar o texto ilegível.
+          </span>
+          <span className="mt-1.5 block">Baixe a imagem nova e envie aqui.</span>
+        </li>
+        <li><strong>Ou tire um print da foto.</strong> Abra a foto na galeria e faça uma captura de tela. Ela fica bem menor.</li>
+        <li><strong>É um PDF?</strong> Tire uma foto do papel com o botão “Tirar foto”, em vez de enviar o PDF.</li>
+      </ul>
+    </div>
   );
 }

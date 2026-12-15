@@ -3,7 +3,8 @@
 /** Prazo de entrega: até 48h depois da data do atestado, contado em dias corridos. */
 export const PRAZO_DIAS = 2;
 
-export const TAMANHO_MAX_ARQUIVO = 10 * 1024 * 1024; // 10 MB
+export const LIMITE_MB = 5;
+export const TAMANHO_MAX_ARQUIVO = LIMITE_MB * 1024 * 1024; // 5 MB por arquivo
 export const MAX_ARQUIVOS = 5;
 export const MIMES_ACEITOS = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"] as const;
 
