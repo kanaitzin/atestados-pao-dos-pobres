@@ -12,6 +12,15 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "same-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Permissions-Policy", value: "camera=(self), geolocation=()" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000" },
+        ],
+      },
+      {
+        // Política básica de conteúdo. Fica de fora a rota que entrega o PDF/foto,
+        // porque o visualizador de PDF do navegador não funciona com object-src 'none'.
+        source: "/:caminho((?!api/arquivos/).*)",
+        headers: [
+          { key: "Content-Security-Policy", value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'" },
         ],
       },
     ];

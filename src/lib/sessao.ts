@@ -1,15 +1,21 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { query } from "./db";
 
 const COOKIE_APRENDIZ = "sessao_aprendiz";
 const COOKIE_EQUIPE = "sessao_equipe";
 
+/**
+ * Chave das sessões. A chave padrão só vale no computador de quem desenvolve (banco local, fora da Vercel).
+ * Em qualquer outro lugar, sem SESSION_SECRET forte o sistema não sobe: com a chave padrão,
+ * qualquer pessoa poderia forjar uma sessão da secretaria.
+ */
 function segredo() {
   const s = process.env.SESSION_SECRET;
-  if (!s && process.env.NODE_ENV === "production" && !process.env.DEMO_MODE) throw new Error("Defina SESSION_SECRET");
+  const local = !process.env.DATABASE_URL && !process.env.VERCEL;
+  if (!local && (!s || s.length < 32)) throw new Error("Defina SESSION_SECRET com pelo menos 32 caracteres (openssl rand -hex 32).");
   return new TextEncoder().encode(s || "segredo-somente-para-desenvolvimento-local-0000");
 }
 
@@ -99,17 +105,33 @@ export async function exigirAdmin(): Promise<MembroEquipe> {
 }
 
 /**
- * Limite de tentativas de login: no máximo 8 a cada 15 minutos por chave (CPF ou e-mail).
- * Fica no banco, então vale para todas as instâncias do servidor na Vercel.
+ * Limite de tentativas ERRADAS de login, guardado no banco (vale para todas as instâncias na Vercel).
+ * Por pessoa (CPF ou e-mail): 8 em 15 minutos e 20 em 24 horas. A data de nascimento tem poucas
+ * combinações, então o limite diário é o que impede alguém de adivinhá-la ao longo de alguns dias.
+ * Por rede (IP): 60 erros em 15 minutos. É alto de propósito: uma turma inteira entra pelo mesmo Wi-Fi.
  */
-export async function bloqueadoPorTentativas(chave: string, maximo = 8): Promise<boolean> {
-  const [{ n }] = await query<{ n: number }>(
-    "select count(*)::int as n from tentativas_login where chave = $1 and em > now() - interval '15 minutes'", [chave]);
-  if (n >= maximo) return true;
-  await query("insert into tentativas_login (chave) values ($1)", [chave]);
-  // Faxina ocasional para a tabela não crescer sem limite
-  if (Math.random() < 0.02) await query("delete from tentativas_login where em < now() - interval '1 day'");
+export type Janela = { minutos: number; maximo: number };
+export const LIMITE_PESSOA: Janela[] = [{ minutos: 15, maximo: 8 }, { minutos: 24 * 60, maximo: 20 }];
+export const LIMITE_REDE: Janela[] = [{ minutos: 15, maximo: 60 }];
+
+export async function bloqueadoPorTentativas(chave: string, janelas: Janela[] = LIMITE_PESSOA): Promise<boolean> {
+  for (const j of janelas) {
+    const [{ n }] = await query<{ n: number }>(
+      "select count(*)::int as n from tentativas_login where chave = $1 and em > now() - make_interval(mins => $2::int)", [chave, j.minutos]);
+    if (n >= j.maximo) return true;
+  }
   return false;
+}
+
+export async function registrarFalha(...chaves: string[]) {
+  for (const chave of chaves) await query("insert into tentativas_login (chave) values ($1)", [chave]);
+  // Faxina ocasional para a tabela não crescer sem limite
+  if (Math.random() < 0.02) await query("delete from tentativas_login where em < now() - interval '2 days'");
+}
+
+/** IP de quem fez o pedido. Na Vercel, x-forwarded-for é preenchido pela própria plataforma. */
+export async function ipDoPedido() {
+  return (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
 }
 
 /** Login certo zera as tentativas daquela chave. */

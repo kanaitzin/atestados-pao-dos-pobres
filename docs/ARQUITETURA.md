@@ -251,9 +251,10 @@ Atestado médico é **dado pessoal sensível** (art. 11) e muitos aprendizes sã
 
 - **Celular do aprendiz:** o site pode ser instalado na tela inicial (manifesto, ícone com o coração da logo), com uma dica em "Meus envios".
 - **Acessibilidade:** revisão automática (axe-core, WCAG 2.1 AA) em 25 telas do aprendiz e da secretaria, com zero problemas.
+- **Revisão de segurança:** a chave das sessões é obrigatória (32+ caracteres) fora do computador de desenvolvimento, mesmo com o modo demonstração ligado. O login conta só as tentativas erradas: 8 em 15 minutos e 20 por dia para cada CPF ou e-mail (a data de nascimento tem poucas combinações), e 60 em 15 minutos por rede, alto o bastante para uma turma no mesmo Wi-Fi. Planilhas CSV neutralizam fórmulas mesmo em campos com `;`. Cabeçalhos HSTS e CSP básica.
 - **Verificação automática:** `.github/workflows/verificar.yml` roda tipos, testes, `npm audit` e build a cada push, sem segredos nem dados reais.
 
-**Testes:** 24 testes de unidade (Vitest) e três roteiros de ponta a ponta no navegador (aprendiz e secretaria; upload direto, cadastros e importação; equipe, Google com servidor falso, auditoria, retenção e tentativas), todos passando.
+**Testes:** 26 testes de unidade (Vitest) e cinco roteiros no navegador (aprendiz e secretaria; upload direto, cadastros e importação; equipe, Google com servidor falso, auditoria e retenção; acessibilidade; segurança), todos passando.
 
 **Escrito, mas ainda não testado contra contas reais:** driver do Supabase Storage, envio pelo Resend e login com o Google de verdade (ver `docs/PUBLICAR.md`).
 
