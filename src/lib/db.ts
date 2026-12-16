@@ -34,7 +34,10 @@ async function criarPostgres(url: string): Promise<Db> {
   const local = /@(localhost|127\.0\.0\.1)(:\d+)?\//.test(url);
   const sql = postgres(url, {
     ssl: local ? false : "require",
-    max: 5,
+    // Na Vercel cada instância abre as suas conexões, e o pooler do Supabase (modo sessão) tem poucas
+    // vagas no plano gratuito: poucas por instância, e devolvidas quando ficam paradas.
+    max: process.env.VERCEL ? 2 : 5,
+    idle_timeout: process.env.VERCEL ? 20 : undefined,
     types: { date: { to: DATE_OID, from: [DATE_OID], serialize: (x: string) => x, parse: (x: string) => x } },
   });
   const query: Q = async (text, params) => (await sql.unsafe(text, (params ?? []) as never[])) as never;
@@ -96,7 +99,13 @@ function db(): Promise<Db> {
   if (process.env.NEXT_PHASE === "phase-production-build") {
     throw new Error("Banco não disponível durante o build.");
   }
-  globalDb.__db ??= iniciar();
+  // Se a primeira conexão falhar (banco pausado, vagas esgotadas), não guarda a falha:
+  // o próximo pedido tenta de novo, em vez de a instância ficar quebrada até reiniciar.
+  globalDb.__db ??= iniciar().catch((erro) => {
+    console.error("[db] falha ao iniciar o banco:", (erro as Error).message);
+    globalDb.__db = undefined;
+    throw erro;
+  });
   return globalDb.__db;
 }
 
