@@ -25,6 +25,8 @@ async function auditar(p, nome) {
   const cel = await b.newContext({ ...devices['Pixel 7'], deviceScaleFactor: 1 });
   const p = await cel.newPage();
   await p.goto(B + '/'); total += await auditar(p, 'início');
+  await p.goto(B + '/pagina-que-nao-existe'); total += await auditar(p, 'página não encontrada');
+  await p.goto(B + '/equipe/entrar'); total += await auditar(p, 'entrar (equipe, celular)');
   await p.goto(B + '/entrar'); total += await auditar(p, 'entrar (aprendiz)');
   await p.getByLabel('CPF').fill('123.456.789-09');
   await p.getByLabel('Data de nascimento').fill('2008-05-10');

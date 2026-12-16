@@ -6,13 +6,20 @@ import { FormEntrar } from "./FormEntrar";
 
 export default function Entrar() {
   return (
-    <main className="mx-auto max-w-md px-6 py-8">
-      <Link href="/" aria-label="Voltar para o início"><Logo largura={104} /></Link>
-      <h1 className="mt-10 text-3xl font-extrabold">Quem está enviando?</h1>
-      <p className="mt-2 text-suave">Use os mesmos dados do seu cadastro no programa.</p>
-      <FormEntrar />
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-10">
+      <Link href="/" aria-label="Voltar para o início" className="mx-auto"><Logo largura={130} /></Link>
+      <div className="mt-8 rounded-2xl border border-linha bg-white p-6 sm:p-8 shadow-[0_1px_0_#d6e0eb,0_18px_40px_-24px_rgba(0,50,98,.45)]">
+        <p className="text-center text-sm font-bold uppercase tracking-widest text-azul">Entrar como aluno</p>
+        <h1 className="mt-2 text-center text-3xl font-extrabold">Quem está enviando?</h1>
+        <p className="mt-2 text-center text-suave">Use os mesmos dados do seu cadastro no programa.</p>
+        <FormEntrar />
+      </div>
+      <p className="mt-6 text-center text-sm text-suave">
+        É da equipe? <Link href="/equipe/entrar" className="font-bold text-azul underline underline-offset-2 hover:text-marinho">Entrar como colaborador</Link>
+      </p>
+      <Link href="/" className="mt-2 text-center text-sm text-suave underline underline-offset-2 hover:text-marinho">Voltar para o início</Link>
       {mostrarDemo() && (
-        <aside className="mt-8 rounded-xl border border-dashed border-azul/50 bg-azul-claro/60 px-4 py-3 text-sm">
+        <aside className="mt-6 rounded-xl border border-dashed border-azul/50 bg-azul-claro/60 px-4 py-3 text-sm">
           <p className="font-bold text-marinho">Ambiente de teste com dados fictícios</p>
           <p>CPF {DEMO.aprendiz.cpf} · nascimento {formatarData(DEMO.aprendiz.nascimento)}</p>
         </aside>

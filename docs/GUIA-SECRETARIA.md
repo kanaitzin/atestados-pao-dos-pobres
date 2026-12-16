@@ -3,7 +3,7 @@
 Como usar o portal de atestados no dia a dia. As telas citadas estão em `docs/telas/`.
 
 ## Entrar
-Abra o site e clique em **Acesso da equipe** (no rodapé), depois em **Entrar com Google**, com o e-mail da Fundação.
+Abra o site e clique em **Entrar como colaborador**, depois em **Entrar com Google**, com o e-mail da Fundação.
 Quem ainda não tem acesso pede para uma administradora cadastrar o e-mail em **Cadastros → Equipe**.
 
 ## O caminho de um atestado

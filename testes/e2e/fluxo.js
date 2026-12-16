@@ -12,7 +12,7 @@ const out = (n) => tela(n);
   p.on('pageerror', (e) => erros.push('aprendiz: ' + e.message));
   await p.goto(B + '/');
   await p.screenshot({ path: out('01-inicio'), fullPage: true });
-  await p.getByRole('link', { name: 'Enviar meu atestado' }).click();
+  await p.getByRole('link', { name: /Entrar como aluno/ }).click();
   await p.getByLabel('CPF').fill('123.456.789-00');
   await p.getByLabel('Data de nascimento').fill('2008-05-10');
   await p.getByRole('button', { name: 'Entrar' }).click();
