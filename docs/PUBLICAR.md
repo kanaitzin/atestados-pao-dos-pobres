@@ -1,7 +1,7 @@
 # Como colocar no ar (Vercel + Supabase)
 
 Use contas **da Fundação**, não pessoais. O banco já foi testado num Postgres de verdade: as migrations, os dados iniciais, todos os roteiros de teste e um ensaio do primeiro dia (admin entra pelo Google, importa a planilha, aprendiz envia, secretaria aceita).
-Ainda não foram testados com contas reais: o Supabase Storage, o envio pelo Resend e o Google de verdade.
+O Supabase (banco e Storage) também já rodou de verdade no site de demonstração. Ainda não foram testados com contas reais: o envio pelo Resend e o Google de verdade.
 
 ## 1. Supabase (banco + arquivos)
 1. Crie um projeto na região **São Paulo (sa-east-1)**.

@@ -268,7 +268,9 @@ Os roteiros cobrem:
 
 O ensaio do primeiro dia usa o banco vazio, com `dados-iniciais.sql` e a admin cadastrada por SQL. Todos passam no PGlite, no Postgres de verdade e com o Storage do Supabase simulado. O GitHub roda os roteiros com Postgres 17 a cada push.
 
-**Escrito, mas ainda não testado contra contas reais:** driver do Supabase Storage (testado só contra o simulador), envio pelo Resend e login com o Google de verdade (ver `docs/PUBLICAR.md`).
+**Testado num Supabase de verdade (site de demonstração, 16/12/2026):** banco montado sozinho, Storage com envio direto pelo celular e abertura dos arquivos na triagem.
+
+**Escrito, mas ainda não testado contra contas reais:** envio pelo Resend e login com o Google de verdade (ver `docs/PUBLICAR.md`).
 
 **Falta decidir (não é código):**
 1. Prazo de retenção com o encarregado de dados (DPO) e texto da política de privacidade para os aprendizes
