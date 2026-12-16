@@ -48,30 +48,35 @@ export function PreviaEnvio({ d, triagem }: { d: DadosPrevia; triagem: boolean }
           onClick={(e) => { if (e.target === janela.current) janela.current?.close(); }}
           className="m-auto w-[min(72rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-hidden rounded-2xl border border-linha bg-white p-0 text-tinta backdrop:bg-marinho/60"
         >
-          <div className="grid max-h-[calc(100dvh-2rem)] lg:grid-cols-[1fr_22rem]">
-            <div className="min-h-[50vh] overflow-auto bg-[#eef2f7]">
+          {/* No celular o ✕ fica sempre no alto; no computador ele está no painel ao lado */}
+          <button type="button" onClick={() => janela.current?.close()} aria-label="Fechar prévia"
+            className="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full border border-linha bg-white text-lg font-bold text-marinho shadow lg:hidden">
+            ✕
+          </button>
+          <div className="grid max-h-[calc(100dvh-2rem)] overflow-y-auto lg:grid-cols-[1fr_22rem] lg:overflow-hidden">
+            <div className="min-h-[40vh] overflow-auto bg-[#eef2f7] lg:min-h-[50vh]">
               {d.previaMime === "application/pdf" ? (
                 <div className="flex h-full flex-col">
-                  <iframe src={url} title={`Documento de ${d.nome}`} className="h-[70vh] w-full" />
+                  <iframe src={url} title={`Documento de ${d.nome}`} className="h-[55vh] w-full lg:h-[70vh]" />
                   <a href={url} target="_blank" rel="noopener" className="p-3 text-center text-sm font-bold text-azul underline underline-offset-2">Abrir o PDF em outra aba</a>
                 </div>
               ) : ehImagem(d.previaMime) ? (
                 <div className="grid min-h-full place-items-center p-4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={url} alt={`Documento enviado por ${d.nome}`} className="max-h-[75vh] max-w-full object-contain" />
+                  <img src={url} alt={`Documento enviado por ${d.nome}`} className="max-h-[55vh] max-w-full object-contain lg:max-h-[75vh]" />
                 </div>
               ) : (
                 <p className="p-8 text-center text-suave">Este formato (HEIC) não abre no navegador. Abra o envio completo para baixar.</p>
               )}
             </div>
-            <div className="flex flex-col gap-4 overflow-auto p-5">
+            <div className="flex flex-col gap-4 p-5 lg:overflow-auto">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-xl font-extrabold">{d.nome}</h2>
                   <p className="text-sm text-suave">{d.protocolo}</p>
                 </div>
                 <button type="button" onClick={() => janela.current?.close()} aria-label="Fechar prévia"
-                  className="grid size-9 shrink-0 place-items-center rounded-full border border-linha text-lg font-bold text-marinho hover:border-azul">
+                  className="hidden size-9 lg:grid shrink-0 place-items-center rounded-full border border-linha text-lg font-bold text-marinho hover:border-azul">
                   ✕
                 </button>
               </div>

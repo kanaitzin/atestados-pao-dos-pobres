@@ -69,6 +69,11 @@ const out = (n) => tela(n);
   await s.getByRole('button', { name: 'Entrar' }).click();
   await s.waitForURL('**/equipe/triagem');
   await s.screenshot({ path: out('05-triagem') });
+  // miniatura da lista é pequena (não baixa a foto inteira)
+  const mini = await s.locator('button[aria-label^="Ver prévia do documento"] img').first().getAttribute('src');
+  const rm = await s.request.get(B + mini);
+  const tamMini = (await rm.body()).length;
+  ok(rm.headers()['content-type'] === 'image/webp' && tamMini > 100 && tamMini < 30 * 1024, `miniatura reduzida (${tamMini} bytes)`);
   // prévia na própria lista
   await s.getByRole('button', { name: /^Ver prévia do documento de Ana Demonstração/ }).first().click();
   const previa = s.getByRole('dialog');

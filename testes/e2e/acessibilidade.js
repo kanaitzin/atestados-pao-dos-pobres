@@ -66,6 +66,19 @@ async function auditar(p, nome) {
   if (!(recolhido && contagem && aberto)) total++;
   total += await auditar(celEq, 'triagem (celular, filtros abertos)');
 
+  // Prévia no celular: a imagem e os botões de decisão cabem e dá para chegar neles
+  await celEq.getByRole('button', { name: /^Ver prévia do documento/ }).first().click();
+  const janela = celEq.getByRole('dialog');
+  const aceitar = janela.getByRole('button', { name: 'Aceitar documento' });
+  await aceitar.scrollIntoViewIfNeeded();
+  const caixa = await aceitar.boundingBox();
+  const vp = celEq.viewportSize();
+  const alcanca = !!caixa && caixa.y >= 0 && caixa.y + caixa.height <= vp.height && caixa.x >= 0 && caixa.x + caixa.width <= vp.width;
+  console.log(`${alcanca ? 'OK    ' : 'FALHOU'} celular: na prévia dá para chegar no Aceitar`);
+  if (!alcanca) total++;
+  await celEq.screenshot({ path: require('./comum').tela('celular-previa') });
+  total += await auditar(celEq, 'prévia aberta (celular)');
+
   // Computador: tudo à vista, sem o botão
   await s.goto(B + '/equipe/triagem');
   const pcOk = await s.getByLabel('Turma').isVisible() && !(await s.getByRole('button', { name: /Mais filtros/ }).isVisible());

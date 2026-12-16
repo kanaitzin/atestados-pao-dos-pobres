@@ -1,6 +1,9 @@
 import { query } from "@/lib/db";
 import { aprendizAtual, equipeAtual } from "@/lib/sessao";
 import { lerArquivo } from "@/lib/storage";
+import sharp from "sharp";
+
+const REDUZ = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 /** Entrega um arquivo só para a equipe ou para o próprio aprendiz. Toda abertura fica registrada. */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -16,11 +19,17 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!arq || (!equipe && arq.aprendiz_id !== aprendiz?.id)) return new Response("Não encontrado", { status: 404 });
 
   // Miniatura da lista também é uma abertura do documento: fica registrada, mas separada
-  const acao = new URL(req.url).searchParams.has("miniatura") ? "miniatura" : "visualizar";
+  const miniatura = new URL(req.url).searchParams.has("miniatura");
+  const acao = miniatura ? "miniatura" : "visualizar";
   await query("insert into log_acesso (usuario_id, aprendiz_id, arquivo_id, acao) values ($1, $2, $3, $4)", [
     equipe?.id ?? null, equipe ? null : aprendiz!.id, id, acao,
   ]);
   const bytes = await lerArquivo(arq.storage_path);
+  if (miniatura && REDUZ.has(arq.mime)) {
+    // A lista só precisa de uma imagem pequena: poupa dados no celular da equipe.
+    const pequena = await sharp(bytes).rotate().resize(160, 160, { fit: "cover" }).webp({ quality: 70 }).toBuffer().catch(() => null);
+    if (pequena) return new Response(new Uint8Array(pequena), { headers: { "Content-Type": "image/webp", "Cache-Control": "private, no-store" } });
+  }
   return new Response(new Uint8Array(bytes), {
     headers: {
       "Content-Type": arq.mime,
