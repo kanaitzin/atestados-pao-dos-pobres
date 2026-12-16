@@ -54,6 +54,24 @@ async function auditar(p, nome) {
   for (const c of ['aprendizes', 'aprendizes/novo', 'turmas', 'turmas/nova', 'empresas', 'cursos', 'tipos', 'importar', 'equipe', 'equipe/nova', 'auditoria', 'retencao']) {
     await s.goto(B + '/equipe/cadastros/' + c); total += await auditar(s, 'cadastros/' + c);
   }
+  // Equipe no celular: filtros recolhidos atrás de "Mais filtros", busca sempre à vista
+  const celEq = await (await b.newContext({ ...devices['Pixel 7'], deviceScaleFactor: 1, storageState: await pc.storageState() })).newPage();
+  await celEq.goto(B + '/equipe/triagem?turno=tarde');
+  const recolhido = !(await celEq.getByLabel('Turma').isVisible()) && (await celEq.getByLabel('Nome ou protocolo').isVisible());
+  const botao = celEq.getByRole('button', { name: /Mais filtros/ });
+  const contagem = (await botao.innerText()).includes('1');
+  await botao.click();
+  const aberto = await celEq.getByLabel('Turma').isVisible() && await celEq.getByRole('link', { name: 'Mês passado' }).isVisible();
+  console.log(`${recolhido && contagem && aberto ? 'OK    ' : 'FALHOU'} celular: filtros recolhidos, contam os ativos e abrem`);
+  if (!(recolhido && contagem && aberto)) total++;
+  total += await auditar(celEq, 'triagem (celular, filtros abertos)');
+
+  // Computador: tudo à vista, sem o botão
+  await s.goto(B + '/equipe/triagem');
+  const pcOk = await s.getByLabel('Turma').isVisible() && !(await s.getByRole('button', { name: /Mais filtros/ }).isVisible());
+  console.log(`${pcOk ? 'OK    ' : 'FALHOU'} computador: filtros sempre abertos`);
+  if (!pcOk) total++;
+
   await b.close();
   console.log(`\nTOTAL: ${total} tipo(s) de problema`);
   process.exit(total ? 1 : 0);
