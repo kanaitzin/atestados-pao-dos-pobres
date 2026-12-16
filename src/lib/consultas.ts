@@ -3,50 +3,65 @@ import { query } from "./db";
 
 export type Visao = "triagem" | "retirada" | "arquivo" | "aprendiz";
 
-export const VISOES: Record<Visao, { titulo: string; descricao: string; where: string; ordem: string }> = {
+export const VISOES: Record<Visao, { titulo: string; descricao: string; where: string; ordem: string; ordemRotulo: string }> = {
   triagem: {
     titulo: "Triagem",
     descricao: "Documentos novos esperando conferência. Os mais antigos aparecem primeiro.",
     where: "e.status = 'enviado'",
     ordem: "e.criado_em asc",
+    ordemRotulo: "mais antigos primeiro",
   },
   retirada: {
     titulo: "Para retirar",
     descricao: "Documentos aceitos que ainda não foram baixados. Ao baixar, eles vão para o Arquivo.",
     where: "e.status = 'aceito' and e.retirado_em is null",
     ordem: "t.nome asc, a.nome_completo asc, e.data_inicio asc",
+    ordemRotulo: "por turma e nome",
   },
   arquivo: {
     titulo: "Arquivo",
     descricao: "Documentos já retirados. Dá para baixar de novo ou devolver para a fila de retirada.",
     where: "e.retirado_em is not null",
     ordem: "e.retirado_em desc, a.nome_completo asc",
+    ordemRotulo: "retirados mais recentes primeiro",
   },
   aprendiz: {
     titulo: "Com o aprendiz",
     descricao: "Documentos com correção pedida ou recusados. Quando o aprendiz reenviar, voltam para a Triagem.",
     where: "e.status in ('correcao', 'recusado')",
     ordem: "e.atualizado_em desc",
+    ordemRotulo: "atualizados mais recentes primeiro",
   },
 };
 
 export type Filtros = {
   de?: string; ate?: string; curso?: string; turma?: string; turno?: string;
   empresa?: string; tipo?: string; prazo?: string; busca?: string;
+  /** vazio = padrão da lista; antigos/recentes = data de envio; nome = ordem alfabética */
+  ordem?: string;
 };
+
+export const ORDENS: Record<string, string> = {
+  antigos: "ordem cronológica, mais antigos primeiro",
+  recentes: "ordem cronológica, mais recentes primeiro",
+  nome: "ordem alfabética do nome do aprendiz",
+};
+const NOMES = new Intl.Collator("pt-BR", { sensitivity: "base" });
 
 export type LinhaEnvio = {
   id: string; protocolo: string; nome: string; turma: string | null; turno: string | null; curso: string | null;
   empresa: string | null; tipo: string; descricao_outros: string | null; data_inicio: string; data_fim: string;
   criado_em: Date; no_prazo: boolean; status: string; motivo_status: string | null; retirado_em: Date | null;
-  retirado_por: string | null; n_arquivos: number;
+  retirado_por: string | null; n_arquivos: number; previa_id: string | null; previa_mime: string | null;
 };
 
 const SELECT = `
   select e.id, e.protocolo, coalesce(a.nome_social, a.nome_completo) as nome, t.nome as turma, t.turno, c.nome as curso,
          emp.nome as empresa, td.nome as tipo, e.descricao_outros, e.data_inicio, e.data_fim, e.criado_em, e.no_prazo,
          e.status, e.motivo_status, e.retirado_em, ur.nome as retirado_por,
-         (select count(*)::int from arquivos ar where ar.envio_id = e.id) as n_arquivos
+         (select count(*)::int from arquivos ar where ar.envio_id = e.id) as n_arquivos,
+         (select ar.id from arquivos ar where ar.envio_id = e.id order by ar.versao desc, ar.criado_em limit 1) as previa_id,
+         (select ar.mime from arquivos ar where ar.envio_id = e.id order by ar.versao desc, ar.criado_em limit 1) as previa_mime
     from envios e
     join aprendizes a on a.id = e.aprendiz_id
     join tipos_documento td on td.id = e.tipo_id
@@ -80,8 +95,15 @@ function montarWhere(visao: Visao | null, f: Filtros, params: unknown[]) {
 export async function listarEnvios(visao: Visao, f: Filtros, limite = 500) {
   const params: unknown[] = [];
   const where = montarWhere(visao, f, params);
-  return query<LinhaEnvio>(`${SELECT} ${where} order by ${VISOES[visao].ordem} limit ${limite}`, params);
+  const ordem = f.ordem === "antigos" ? "e.criado_em asc" : f.ordem === "recentes" ? "e.criado_em desc" : VISOES[visao].ordem;
+  const linhas = await query<LinhaEnvio>(`${SELECT} ${where} order by ${ordem} limit ${limite}`, params);
+  // Alfabética no JavaScript: o banco pode não ordenar acentos como o português (Á antes de B)
+  if (f.ordem === "nome") linhas.sort((a, b) => NOMES.compare(a.nome, b.nome) || a.data_inicio.localeCompare(b.data_inicio));
+  return linhas;
 }
+
+/** Texto da ordem usada, para a tela e para os documentos. */
+export const rotuloOrdem = (visao: Visao, ordem?: string) => (ordem && ORDENS[ordem]) || `padrão da lista, ${VISOES[visao].ordemRotulo}`;
 
 export async function enviosPorIds(ids: string[]) {
   const ok = ids.filter((i) => /^[0-9a-f-]{36}$/.test(i));

@@ -10,7 +10,8 @@ const SUGESTOES = [
   "As datas informadas não batem com as do documento. Confira e envie de novo.",
 ];
 
-export function Decisao({ id }: { id: string }) {
+/** naLista: usada na prévia da Triagem; sem "abrir o próximo", porque depois de decidir volta para a lista. */
+export function Decisao({ id, naLista = false }: { id: string; naLista?: boolean }) {
   const [estado, aoEnviar, enviando] = useAcao(triar, {});
   const [modo, setModo] = useState<"correcao" | "recusado" | null>(null);
   const [motivo, setMotivo] = useState("");
@@ -18,16 +19,20 @@ export function Decisao({ id }: { id: string }) {
   return (
     <form onSubmit={aoEnviar} className="space-y-3">
       <input type="hidden" name="id" value={id} />
-      <label className="flex items-center gap-2 text-sm text-suave">
-        <input type="checkbox" name="seguir" value="1" defaultChecked className="size-4 accent-azul" />
-        Depois de decidir, abrir o próximo da fila
-      </label>
+      {!naLista && (
+        <label className="flex items-center gap-2 text-sm text-suave">
+          <input type="checkbox" name="seguir" value="1" defaultChecked className="size-4 accent-azul" />
+          Depois de decidir, abrir o próximo da fila
+        </label>
+      )}
       {!modo ? (
         <div className="grid gap-2">
-          <button name="decisao" value="aceito" disabled={enviando} className="botao-primario w-full bg-ok hover:bg-ok/90">Aceitar documento</button>
+          <button name="decisao" value="aceito" disabled={enviando} className="botao-primario w-full bg-ok hover:bg-ok/90">
+            <span aria-hidden>✓</span> Aceitar documento
+          </button>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => setModo("correcao")} className="botao-secundario">Pedir correção</button>
-            <button type="button" onClick={() => setModo("recusado")} className="botao-perigo">Recusar</button>
+            <button type="button" onClick={() => setModo("recusado")} className="botao-perigo"><span aria-hidden>✕</span> Recusar</button>
           </div>
         </div>
       ) : (

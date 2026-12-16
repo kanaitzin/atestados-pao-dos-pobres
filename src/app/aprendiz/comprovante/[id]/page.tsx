@@ -62,7 +62,7 @@ export default async function Comprovante({ params, searchParams }: { params: Pr
           </div>
           <div>
             <dt className="text-sm text-suave">Turma</dt>
-            <dd className="font-bold text-marinho">{e.turma ?? "—"}</dd>
+            <dd className="font-bold text-marinho">{e.turma ?? "Sem turma"}</dd>
           </div>
           <div>
             <dt className="text-sm text-suave">Arquivos</dt>

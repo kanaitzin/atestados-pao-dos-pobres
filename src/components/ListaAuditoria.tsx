@@ -19,7 +19,7 @@ const ordem = (c: string) => (ORDEM.includes(c) ? ORDEM.indexOf(c) : ORDEM.lengt
 const LINKS: Record<string, string> = { aprendiz: "aprendizes", turma: "turmas", equipe: "equipe" };
 
 function valor(campo: string, v: unknown): string {
-  if (v === null || v === undefined || v === "") return "—";
+  if (v === null || v === undefined || v === "") return "vazio";
   if (typeof v === "boolean") return v ? "sim" : "não";
   if (campo === "cpf") return formatarCpf(String(v));
   if (campo === "turno") return TURNOS[String(v)] ?? String(v);

@@ -25,7 +25,7 @@ const { B, arq, tela, ok, fim, quebrou } = require('./comum');
   const dica = p.locator('div[role=alert]', { hasText: 'grande demais' });
   await dica.waitFor();
   ok((await dica.innerText()).includes('5 MB'), 'PDF de 6 MB barrado com a dica');
-  ok((await p.getByRole('button', { name: 'Remover' }).count()) === 1, 'só a foto ficou na lista de anexos');
+  ok((await p.getByRole('button', { name: /^Remover / }).count()) === 1, 'só a foto ficou na lista de anexos');
   await dica.scrollIntoViewIfNeeded();
   await p.screenshot({ path: tela('dica-arquivo-grande', '6-dica-arquivo-grande.png'), fullPage: true });
 

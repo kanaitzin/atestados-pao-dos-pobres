@@ -3,7 +3,7 @@ import { aprendizAtual, equipeAtual } from "@/lib/sessao";
 import { lerArquivo } from "@/lib/storage";
 
 /** Entrega um arquivo só para a equipe ou para o próprio aprendiz. Toda abertura fica registrada. */
-export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) return new Response("Não encontrado", { status: 404 });
   const [equipe, aprendiz] = await Promise.all([equipeAtual(), aprendizAtual()]);
@@ -15,8 +15,10 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   );
   if (!arq || (!equipe && arq.aprendiz_id !== aprendiz?.id)) return new Response("Não encontrado", { status: 404 });
 
-  await query("insert into log_acesso (usuario_id, aprendiz_id, arquivo_id, acao) values ($1, $2, $3, 'visualizar')", [
-    equipe?.id ?? null, equipe ? null : aprendiz!.id, id,
+  // Miniatura da lista também é uma abertura do documento: fica registrada, mas separada
+  const acao = new URL(req.url).searchParams.has("miniatura") ? "miniatura" : "visualizar";
+  await query("insert into log_acesso (usuario_id, aprendiz_id, arquivo_id, acao) values ($1, $2, $3, $4)", [
+    equipe?.id ?? null, equipe ? null : aprendiz!.id, id, acao,
   ]);
   const bytes = await lerArquivo(arq.storage_path);
   return new Response(new Uint8Array(bytes), {

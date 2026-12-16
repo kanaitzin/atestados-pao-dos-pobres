@@ -54,9 +54,9 @@ export default async function DetalheEnvio({ params }: { params: Promise<{ id: s
             <div className="col-span-2"><dt className="text-suave">Documento</dt><dd className="text-base font-bold text-marinho">{e.tipo}{e.descricao_outros ? `: ${e.descricao_outros}` : ""}</dd></div>
             <div><dt className="text-suave">Período</dt><dd className="font-bold text-marinho">{formatarData(e.data_inicio)}{e.data_fim !== e.data_inicio && <> a {formatarData(e.data_fim)}</>}</dd></div>
             <div><dt className="text-suave">Dias</dt><dd className="font-bold text-marinho">{diasEntre(e.data_inicio, e.data_fim)}{porMes.length > 1 && <span className="font-normal text-suave"> ({porMes.map(([m, n]) => `${n} em ${m.slice(5)}/${m.slice(2, 4)}`).join(", ")})</span>}</dd></div>
-            <div><dt className="text-suave">Turma</dt><dd className="font-bold text-marinho">{e.turma ?? "—"}</dd></div>
-            <div><dt className="text-suave">Turno</dt><dd className="font-bold text-marinho">{TURNOS[e.turno ?? ""] ?? "—"}</dd></div>
-            <div><dt className="text-suave">Empresa</dt><dd className="font-bold text-marinho">{e.empresa ?? "—"}</dd></div>
+            <div><dt className="text-suave">Turma</dt><dd className="font-bold text-marinho">{e.turma ?? "Sem turma"}</dd></div>
+            <div><dt className="text-suave">Turno</dt><dd className="font-bold text-marinho">{TURNOS[e.turno ?? ""] ?? "Não informado"}</dd></div>
+            <div><dt className="text-suave">Empresa</dt><dd className="font-bold text-marinho">{e.empresa ?? "Sem empresa"}</dd></div>
             <div><dt className="text-suave">Prazo até</dt><dd className="font-bold text-marinho">{formatarData(e.prazo_limite)}</dd></div>
             <div className="col-span-2"><dt className="text-suave">Enviado em</dt><dd className="font-bold text-marinho">{fmt(e.criado_em)}</dd></div>
             {e.observacao && <div className="col-span-2 rounded-xl bg-azul-claro/60 p-3"><dt className="text-suave">Recado do aprendiz</dt><dd className="text-tinta">“{e.observacao}”</dd></div>}

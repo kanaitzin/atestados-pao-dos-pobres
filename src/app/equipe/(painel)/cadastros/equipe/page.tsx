@@ -36,7 +36,7 @@ export default async function Equipe({ searchParams }: { searchParams: Promise<{
                 </td>
                 <td className="px-3 py-2.5">{m.email}</td>
                 <td className="px-3 py-2.5">{m.papel === "admin" ? "Administradora" : "Secretaria"}</td>
-                <td className="px-3 py-2.5">{[googleConfigurado() && "Google", m.tem_senha && "senha"].filter(Boolean).join(" ou ") || "—"}</td>
+                <td className="px-3 py-2.5">{[googleConfigurado() && "Google", m.tem_senha && "senha"].filter(Boolean).join(" ou ") || <span className="text-suave">Nenhum</span>}</td>
                 <td className="px-3 py-2.5 tabular-nums">{quando(m.ultimo_acesso)}</td>
               </tr>
             ))}

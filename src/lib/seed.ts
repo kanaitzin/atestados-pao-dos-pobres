@@ -172,7 +172,7 @@ export async function semear(q: Q) {
       tipo.nome.toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, ""),
       `Paciente: ${a.nome}`,
       `Periodo: ${formatarData(inicio)} a ${formatarData(fim)}`,
-      "Unidade de Saude Exemplo - Porto Alegre/RS",
+      "Unidade de Saude Exemplo, Porto Alegre/RS",
     ]);
     const storagePath = `${randomUUID()}.pdf`;
     await salvarArquivo(storagePath, bytes);

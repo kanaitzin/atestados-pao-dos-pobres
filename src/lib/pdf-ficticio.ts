@@ -4,7 +4,7 @@ export function pdfFicticio(linhas: string[]): Uint8Array {
   const corpo = [
     "0.85 0.89 0.95 rg 40 700 515 100 re f",
     "0.0 0.2 0.38 rg BT /F1 22 Tf 60 760 Td (" + esc(linhas[0]) + ") Tj ET",
-    "BT /F1 11 Tf 60 735 Td (DOCUMENTO FICTICIO - GERADO PARA TESTES) Tj ET",
+    "BT /F1 11 Tf 60 735 Td (DOCUMENTO FICTICIO, GERADO PARA TESTES) Tj ET",
     ...linhas.slice(1).map((l, i) => `0 0 0 rg BT /F1 13 Tf 60 ${660 - i * 26} Td (${esc(l)}) Tj ET`),
     "0.6 0.6 0.6 RG 60 260 m 300 260 l S",
     "BT /F1 10 Tf 60 245 Td (Assinatura e carimbo) Tj ET",

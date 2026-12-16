@@ -78,7 +78,7 @@ export default async function Aprendizes({ searchParams }: { searchParams: Promi
                   <td className="px-3 py-2.5 tabular-nums">{formatarCpf(a.cpf)}</td>
                   <td className="px-3 py-2.5 tabular-nums">{formatarData(a.data_nascimento)}</td>
                   <td className="px-3 py-2.5">{a.turma ?? <span className="text-aviso">sem turma</span>}</td>
-                  <td className="px-3 py-2.5">{a.empresa ?? "—"}</td>
+                  <td className="px-3 py-2.5">{a.empresa ?? <span className="text-suave">Sem empresa</span>}</td>
                   <td className="px-3 py-2.5 text-right tabular-nums">{a.envios}</td>
                 </tr>
               ))}

@@ -28,6 +28,14 @@ const out = (n) => tela(n);
   await p.getByText('KB').first().waitFor();
   console.log('tamanho após compressão:', await p.locator('li span.text-suave').first().innerText());
   await p.screenshot({ path: out('02-enviar'), fullPage: true });
+  // prévia grande antes de enviar
+  await p.getByRole('button', { name: /^Ver maior:/ }).click();
+  const ampla = p.getByRole('dialog');
+  await ampla.locator('img').waitFor();
+  ok(await ampla.locator('img').evaluate((i) => i.complete && i.naturalWidth > 0), 'aprendiz vê a foto grande antes de enviar');
+  await p.screenshot({ path: out('02b-previa-aprendiz') });
+  await ampla.getByRole('button', { name: 'Fechar prévia' }).click();
+  await ampla.waitFor({ state: 'hidden' });
   await p.getByRole('button', { name: 'Enviar para a secretaria' }).click();
   await p.locator('p[role=alert]').waitFor();
   console.log('sem ciência:', await p.locator('p[role=alert]').innerText());
@@ -61,6 +69,17 @@ const out = (n) => tela(n);
   await s.getByRole('button', { name: 'Entrar' }).click();
   await s.waitForURL('**/equipe/triagem');
   await s.screenshot({ path: out('05-triagem') });
+  // prévia na própria lista
+  await s.getByRole('button', { name: /^Ver prévia do documento de Ana Demonstração/ }).first().click();
+  const previa = s.getByRole('dialog');
+  await previa.locator('img, iframe').first().waitFor();
+  const naPrevia = previa.locator('img');
+  ok(await naPrevia.count() ? await naPrevia.evaluate(async (i) => { await i.decode().catch(() => {}); return i.naturalWidth > 0; }) : await previa.locator('iframe').isVisible(), 'equipe vê o documento na prévia da triagem');
+  ok(await previa.getByRole('button', { name: 'Aceitar documento' }).isVisible(), 'prévia tem o botão Aceitar');
+  ok(await previa.getByRole('button', { name: 'Recusar' }).isVisible(), 'prévia tem o botão ✕ Recusar');
+  await s.screenshot({ path: out('05b-triagem-previa') });
+  await previa.getByRole('button', { name: 'Fechar prévia' }).click();
+  await previa.waitFor({ state: 'hidden' });
   await s.getByRole('link', { name: /Ana Demonstração/ }).first().click();
   await s.waitForURL('**/equipe/envio/**');
   await s.waitForTimeout(800);
@@ -74,6 +93,13 @@ const out = (n) => tela(n);
   await s.getByRole('button', { name: /foto está cortada/ }).click();
   await s.getByRole('button', { name: 'Pedir correção' }).click();
   await s.waitForTimeout(800);
+  // aceitar direto pela prévia da lista
+  await s.goto(B + '/equipe/triagem');
+  const antes = await s.getByRole('button', { name: /^Ver prévia do documento/ }).count();
+  await s.getByRole('button', { name: /^Ver prévia do documento/ }).first().click();
+  await s.getByRole('dialog').getByRole('button', { name: 'Aceitar documento' }).click();
+  await s.waitForFunction((n) => document.querySelectorAll('button[aria-label^="Ver prévia do documento"]').length === n - 1, antes);
+  ok(!(await s.getByRole('dialog').isVisible().catch(() => false)), 'aceitar pela prévia fecha a janela e tira o envio da triagem');
   // retirada
   await s.goto(B + '/equipe/retirada');
   await s.screenshot({ path: out('07-retirada') });
@@ -91,8 +117,21 @@ const out = (n) => tela(n);
   console.log('aviso:', await s.locator('p.text-ok').innerText().catch(() => '-'));
   await s.goto(B + '/equipe/arquivo');
   await s.screenshot({ path: out('09-arquivo') });
-  const [csv] = await Promise.all([s.waitForEvent('download'), s.getByRole('link', { name: 'Baixar planilha (CSV)' }).click()]);
-  await csv.saveAs(path.join(SAIDA, 'arquivo.csv'));
+  for (const [rotulo, ext, assinatura] of [['Excel', 'xlsx', 'PK'], ['Word', 'docx', 'PK'], ['PDF', 'pdf', '%PDF']]) {
+    const [baixado] = await Promise.all([s.waitForEvent('download'), s.getByRole('link', { name: rotulo, exact: true }).click()]);
+    const destino = path.join(SAIDA, 'arquivo.' + ext);
+    await baixado.saveAs(destino);
+    const inicio = fs.readFileSync(destino).subarray(0, 4).toString('latin1');
+    ok(baixado.suggestedFilename().endsWith('.' + ext) && inicio.startsWith(assinatura), `lista do Arquivo baixada em ${rotulo} (${baixado.suggestedFilename()})`);
+  }
+  // PDF único com a relação e os documentos
+  await s.locator('tbody tr td input[type=checkbox]').first().check();
+  const [unico] = await Promise.all([s.waitForEvent('download'), s.getByRole('button', { name: 'Baixar PDF único' }).click()]);
+  const pdfUnico = path.join(SAIDA, 'documentos.pdf');
+  await unico.saveAs(pdfUnico);
+  const bytes = fs.readFileSync(pdfUnico);
+  const paginas = (await require('pdf-lib').PDFDocument.load(bytes)).getPageCount();
+  ok(bytes.subarray(0, 4).toString() === '%PDF' && paginas >= 2, `PDF único com relação e documentos (${paginas} páginas)`);
   // celular: aprendiz vê correção
   await p.goto(B + '/aprendiz');
   await p.screenshot({ path: out('10-aprendiz-correcao'), fullPage: true });

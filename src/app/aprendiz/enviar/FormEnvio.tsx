@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type Correcao = {
   id: string; protocolo: string; tipo_id: string; descricao_outros: string | null; data_inicio: string;
@@ -54,6 +54,7 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
   const [inicio, setInicio] = useState(correcao?.data_inicio ?? hoje);
   const [fim, setFim] = useState(correcao?.data_fim ?? hoje);
   const [anexos, setAnexos] = useState<Anexo[]>([]);
+  const [ampliado, setAmpliado] = useState<Anexo | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [grandes, setGrandes] = useState<string[]>([]);
   const [enviando, setEnviando] = useState(false);
@@ -181,21 +182,36 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
         <input ref={galeria} name="arquivo-galeria" type="file" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf" multiple className="sr-only" tabIndex={-1} aria-label="Escolher arquivo" onChange={(e) => { adicionar(e.target.files); e.target.value = ""; }} />
         {grandes.length > 0 && <DicaArquivoGrande arquivos={grandes} />}
         {anexos.length > 0 && (
-          <ul className="mt-4 space-y-2">
-            {anexos.map((a) => (
-              <li key={a.id} className="flex items-center gap-3 rounded-xl border border-linha bg-white p-2 pr-3">
-                {a.previa ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={a.previa} alt="" className="size-14 rounded-lg object-cover" />
-                ) : (
-                  <span className="grid size-14 place-items-center rounded-lg bg-azul-claro text-sm font-bold text-marinho">{a.arquivo.type === "application/pdf" ? "PDF" : "Foto"}</span>
-                )}
-                <span className="min-w-0 flex-1 truncate text-sm">{a.arquivo.name}<br /><span className="text-suave">{(a.arquivo.size / 1024).toFixed(0)} KB</span></span>
-                <button type="button" onClick={() => setAnexos((l) => l.filter((x) => x.id !== a.id))} className="text-sm font-bold text-erro underline underline-offset-2">Remover</button>
-              </li>
-            ))}
-          </ul>
+          <>
+            <p className="mt-4 text-sm font-bold text-marinho">Confira antes de enviar. Toque na foto para ver maior, ou no ✕ para tirar.</p>
+            <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {anexos.map((a, i) => (
+                <li key={a.id} className="relative overflow-hidden rounded-xl border border-linha bg-white">
+                  <button type="button" onClick={() => setAmpliado(a)} aria-label={`Ver maior: ${a.arquivo.name}`} className="block aspect-[3/4] w-full bg-fundo">
+                    {a.previa ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={a.previa} alt="" className="size-full object-cover" />
+                    ) : (
+                      <span data-rotulo={a.arquivo.type === "application/pdf" ? "PDF" : "Foto"} className="grid size-full place-items-center text-lg font-bold text-marinho after:content-[attr(data-rotulo)]" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAnexos((l) => l.filter((x) => x.id !== a.id))}
+                    aria-label={`Remover ${a.arquivo.name}`}
+                    className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-white/95 text-lg font-bold text-erro shadow ring-1 ring-linha"
+                  >
+                    ✕
+                  </button>
+                  <p className="truncate px-2 py-1.5 text-xs">
+                    <span className="font-bold text-marinho">Arquivo {i + 1}</span> · <span className="text-suave">{(a.arquivo.size / 1024).toFixed(0)} KB</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
+        {ampliado && <Ampliar anexo={ampliado} fechar={() => setAmpliado(null)} />}
       </fieldset>
 
       <div>
@@ -251,5 +267,45 @@ function DicaArquivoGrande({ arquivos }: { arquivos: string[] }) {
         <li><strong>É um PDF?</strong> Tire uma foto do papel com o botão “Tirar foto”, em vez de enviar o PDF.</li>
       </ul>
     </div>
+  );
+}
+
+/** Prévia grande de um anexo, antes de enviar. Fecha no ✕, no Esc ou tocando fora. */
+function Ampliar({ anexo, fechar }: { anexo: Anexo; fechar: () => void }) {
+  const janela = useRef<HTMLDialogElement>(null);
+  const [pdf, setPdf] = useState<string | null>(null);
+  useEffect(() => {
+    janela.current?.showModal();
+    if (anexo.arquivo.type !== "application/pdf") return;
+    const u = URL.createObjectURL(anexo.arquivo);
+    setPdf(u);
+    return () => URL.revokeObjectURL(u);
+  }, [anexo]);
+  return (
+    <dialog
+      ref={janela}
+      aria-label={`Prévia: ${anexo.arquivo.name}`}
+      onClose={fechar}
+      onClick={(e) => { if (e.target === janela.current) janela.current?.close(); }}
+      className="m-auto w-[min(48rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-1.5rem)] overflow-hidden rounded-2xl border border-linha bg-white p-0 text-tinta backdrop:bg-marinho/60"
+    >
+      <div className="flex items-center justify-between gap-3 border-b border-linha px-4 py-3">
+        <p className="min-w-0 truncate font-bold text-marinho">{anexo.arquivo.name}</p>
+        <button type="button" onClick={() => janela.current?.close()} aria-label="Fechar prévia"
+          className="grid size-9 shrink-0 place-items-center rounded-full border border-linha text-lg font-bold text-marinho">
+          ✕
+        </button>
+      </div>
+      <div className="grid max-h-[calc(100dvh-6rem)] place-items-center overflow-auto bg-[#eef2f7] p-3">
+        {anexo.previa ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={anexo.previa} alt="Prévia do documento escolhido" className="max-h-[78dvh] max-w-full object-contain" />
+        ) : pdf ? (
+          <iframe src={pdf} title="Prévia do PDF escolhido" className="h-[78dvh] w-full bg-white" />
+        ) : (
+          <p className="p-8 text-center text-suave">Este formato não tem prévia no navegador, mas pode ser enviado normalmente.</p>
+        )}
+      </div>
+    </dialog>
   );
 }

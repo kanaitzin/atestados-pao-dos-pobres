@@ -1,4 +1,4 @@
-# Portal de Atestados — Jovem Aprendiz · Fundação Pão dos Pobres
+# Portal de Atestados, Jovem Aprendiz · Fundação Pão dos Pobres
 
 > Documento de arquitetura · v0.2 · 15/12/2026
 > Status: **decisões principais tomadas · MVP rodando com dados fictícios**
@@ -41,9 +41,9 @@ O sistema que mandaram (ChatGPT site + Google Sheets + Drive) resolve o básico,
 | Ator | Pode | Não pode |
 |---|---|---|
 | **Aprendiz** | Enviar documento, ver **os próprios** envios e status, reenviar quando a secretaria pedir correção | Ver dados de outro aprendiz |
-| **Secretaria** (Lidiane e equipe) | Fila de triagem, aceitar, pedir correção ou recusar, filtrar, exportar, cadastrar aprendizes e turmas | — |
+| **Secretaria** (Lidiane e equipe) | Fila de triagem, aceitar, pedir correção ou recusar, filtrar, exportar, cadastrar aprendizes e turmas | Não se aplica |
 | **Educador** *(opcional, fase 2)* | Ver **que** o aluno tem ausência justificada em tal período | Ver o **arquivo** e o **CID/motivo** (mínimo privilégio) |
-| **Admin** | Configurar cursos, turnos, empresas, tipos de documento e usuários | — |
+| **Admin** | Configurar cursos, turnos, empresas, tipos de documento e usuários | Não se aplica |
 
 ---
 
@@ -132,14 +132,14 @@ Cada transição gera um `evento_triagem`, que dá uma trilha de auditoria compl
 
 | Decisão | Escolha | Alternativa descartada |
 |---|---|---|
-| Front + back | **Next.js na Vercel** | — (já combinado) |
+| Front + back | **Next.js na Vercel** | Já combinado |
 | Banco | **Supabase Postgres (região São Paulo)** | Google Sheets: não tem controle de acesso por linha, quebra com concorrência e não tem integridade |
 | Arquivos | **Supabase Storage, bucket privado** | Google Drive: compartilhamento fácil demais e vaza por link |
 | Segurança de dados | **Row Level Security** no Postgres | Checagem só no código: um bug expõe tudo |
 | Login da equipe | **Google (conta institucional)** + tabela de papéis | Senha própria |
 | Login do aprendiz | **Código por e-mail (OTP)**, ver decisão em aberto D1 | Só nome: qualquer um envia em nome de outro |
-| E-mail | **Resend** (comprovante, pedido de correção) | — |
-| Upload | **Direto do celular para o Storage** com URL de uso único; compressão no navegador, PDF/JPG/PNG/HEIC, **até 5 MB por arquivo**, hash para detectar duplicado. Se passar, o aprendiz vê uma dica de como diminuir (IA, print da foto, foto em vez de PDF) | — |
+| E-mail | **Resend** (comprovante, pedido de correção) | Não se aplica |
+| Upload | **Direto do celular para o Storage** com URL de uso único; compressão no navegador, PDF/JPG/PNG/HEIC, **até 5 MB por arquivo**, hash para detectar duplicado. Se passar, o aprendiz vê uma dica de como diminuir (IA, print da foto, foto em vez de PDF) | Não se aplica |
 
 ### Rotas
 
@@ -239,7 +239,7 @@ Atestado médico é **dado pessoal sensível** (art. 11) e muitos aprendizes sã
 **Pronto e testado de ponta a ponta (Playwright, banco local com dados fictícios):**
 - **Aprendiz:** entrar com CPF + nascimento, enviar (foto comprimida no navegador ou PDF, até 5 MB, com dica quando passa do limite), barra de progresso, aviso de fora do prazo, comprovante com protocolo, "Meus envios", reenvio após correção, bloqueio de arquivo duplicado.
 - **Upload direto:** o celular pede uma URL de uso único (`/api/uploads`), sobe cada arquivo direto e manda só um JSON pequeno (~260 bytes) para `/api/envios`. O servidor relê cada arquivo e confere tamanho e tipo real. Isso resolve o limite de 4,5 MB da Vercel. Arquivos abandonados são apagados por um cron diário.
-- **Secretaria:** Triagem (visualizador, aceitar / pedir correção / recusar, próximo da fila), Para retirar (por turma, ZIP que move para o Arquivo), Arquivo (baixar de novo, devolver), planilha CSV com dias por mês.
+- **Secretaria:** Triagem (visualizador, aceitar / pedir correção / recusar, próximo da fila), Para retirar (por turma, ZIP que move para o Arquivo), Arquivo (baixar de novo, devolver). Miniatura e prévia grande de cada envio na lista, com Aceitar, Pedir correção e Recusar ali mesmo. Ordem cronológica ou alfabética. Lista em Excel, Word e PDF no padrão ABNT com o logo (`src/lib/documentos/`), CSV mantido para integrações, e PDF único com a relação seguida dos documentos (`pdf-lib`).
 - **Cadastros:** aprendizes (com histórico de turma e empresa), turmas (nome sugerido no padrão), empresas, cursos, tipos de documento e **importação de planilha** (.xlsx ou .csv) com prévia linha a linha. A importação recupera zeros à esquerda do CPF, aceita datas em vários formatos e casa a turma mesmo com escrita diferente (sem acento ou caixa).
 - **E-mails:** comprovante, correção e recusa, **sem o tipo do documento nem datas** (só protocolo, situação e link).
 - **Segurança:** arquivo só com sessão (log de cada acesso), tipo real pelos bytes, nomes por UUID, limite de tentativas no login e de uploads por hora, RLS ligado em todas as tabelas.
