@@ -1,7 +1,7 @@
 # Para continuar daqui
 
 Anotado em 18/12/2026. As mudanças abaixo estão na branch `menu-lateral-e-nomes`, **fora da `main`**.
-Elas foram escritas num computador sem Node e **ainda não foram abertas nem testadas na tela**. O site no ar continua como estava.
+Os testes automáticos do GitHub passaram (tipos, unidade, build, navegador e acessibilidade), mas **ninguém olhou o visual na tela ainda**: elas foram escritas num computador sem Node. O site no ar continua como estava.
 
 ## O que foi pedido
 1. Tirar o "fictício" da barra de aviso.
@@ -24,7 +24,7 @@ Arquivos: `src/app/layout.tsx`, `src/app/entrar/page.tsx`, `src/app/equipe/entra
 - A partir de 768 px de largura, fica fixo. No celular, abre pela esquerda com o botão **Menu** e fecha com o X, a tecla Esc ou um toque fora.
 
 Arquivos, em `src/app/equipe/(painel)/`: `MenuLateral.tsx`, `secoes.ts`, `layout.tsx`, `cadastros/TituloCadastro.tsx` e `cadastros/layout.tsx`.
-`NavPainel.tsx` e `cadastros/AbasCadastro.tsx` foram substituídos e não são mais usados.
+`NavPainel.tsx` e `cadastros/AbasCadastro.tsx` foram substituídos e apagados.
 
 ### Visual
 - Botões e campos com cantos menos arredondados, linha abaixo do título das listas e cabeçalho da tabela com fundo.
@@ -60,7 +60,7 @@ git switch menu-lateral-e-nomes
 Depois, siga "Rodar localmente" no `README.md`.
 
 ## O que falta
-- [ ] Rodar `npm test`, `npm run build` e `npm run e2e` e corrigir o que aparecer.
+- [x] Testes automáticos no GitHub (18/12/2026).
 - [ ] Olhar o menu no computador e no celular, inclusive com a janela estreita.
 - [ ] Baixar uma lista em cada formato, um ZIP e um PDF único, e conferir os nomes.
 - [ ] Refazer as capturas em `docs/telas/`, que ainda mostram o menu antigo.
