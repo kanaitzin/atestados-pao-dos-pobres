@@ -54,7 +54,7 @@ export default async function EntrarEquipe({ searchParams }: { searchParams: Pro
 
       {mostrarDemo() && (
         <aside className="mt-6 rounded-xl border border-dashed border-azul/50 bg-azul-claro/60 px-4 py-3 text-sm">
-          <p className="font-bold text-marinho">Ambiente de teste com dados fictícios</p>
+          <p className="font-bold text-marinho">Acesso de demonstração</p>
           <p>Secretaria: {DEMO.equipe.email} · senha {DEMO.equipe.senha}</p>
           <p>Administradora: {DEMO.admin.email} · mesma senha</p>
         </aside>
