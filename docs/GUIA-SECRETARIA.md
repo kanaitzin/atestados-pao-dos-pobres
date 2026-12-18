@@ -39,11 +39,15 @@ Aqui ficam os aceitos que ainda não foram baixados.
 2. Marque os documentos (ou **Selecionar todos**).
 3. Escolha como baixar:
    - **Baixar PDF único e mover para o Arquivo**: um só PDF, pronto para mandar à empresa. Primeiro vem a relação (com o símbolo do Pão dos Pobres, no padrão ABNT), depois uma cópia de cada documento, na mesma ordem.
-   - **Baixar ZIP e mover para o Arquivo**: **uma pasta por turma**, arquivos com nome padronizado (aprendiz, tipo, datas, protocolo) e um `resumo.csv`.
+   - **Baixar ZIP e mover para o Arquivo**: **uma pasta por turma**, arquivos com nome padronizado (aprendiz, tipo, empresa, datas, protocolo) e um `resumo.csv`.
+
+O nome do ZIP e do PDF único já diz a empresa, a turma ou o curso (quando são os mesmos em todos os documentos marcados), a quantidade e o período.
 O que foi baixado sai de "Para retirar" e vai para o **Arquivo**: assim ninguém baixa duas vezes.
 
 ### Baixar a lista em Excel, Word ou PDF
 Em todas as listas, no alto à direita, **Baixar lista: Excel, Word, PDF** gera a lista com os filtros que estão na tela. Os três saem no padrão ABNT (folha A4 deitada, margens de 3 cm em cima e à esquerda e de 2 cm embaixo e à direita, Times New Roman, página numerada no canto) e com o símbolo do Pão dos Pobres. No Excel, os dias de falta vêm separados por mês (um atestado de 30/10 a 02/11 conta dias em outubro e em novembro).
+
+O nome do arquivo leva os filtros escolhidos, por exemplo `Atestados - Para retirar - Empresa X - Suporte em TI - novembro de 2026.xlsx`. Sem período escolhido, leva a data em que foi emitido.
 
 ### Ordem da lista
 No campo **Ordenar** dos filtros:
