@@ -1,7 +1,7 @@
 # Para continuar daqui
 
-Anotado em 18/12/2026. As mudanças abaixo estão na branch `menu-lateral-e-nomes`, **fora da `main`**.
-Os testes automáticos do GitHub passaram (tipos, unidade, build, navegador e acessibilidade), mas **ninguém olhou o visual na tela ainda**: elas foram escritas num computador sem Node. O site no ar continua como estava.
+Anotado em 18/12/2026. As mudanças abaixo foram feitas na branch `menu-lateral-e-nomes` e **já estão na `main`** desde 18/12/2026.
+Os testes automáticos do GitHub passaram (tipos, unidade, build, navegador e acessibilidade), e o visual foi conferido na tela em 18/12/2026.
 
 ## O que foi pedido
 1. Tirar o "fictício" da barra de aviso.
@@ -66,6 +66,6 @@ Depois, siga "Rodar localmente" no `README.md`.
 - [x] Olhar o menu no computador e no celular, inclusive com a janela estreita (18/12/2026, em 1366, 800, 390 e 320 px de largura; corrigidos a faixa que escondia o "Sair" e o aviso cortado no celular).
 - [x] Baixar uma lista em cada formato, um ZIP e um PDF único, e conferir os nomes (18/12/2026, com e sem filtros; o tipo do documento deixou de sair cortado no meio da palavra).
 - [x] Refazer as capturas em `docs/telas/` do painel (4, 5 e 7 a 12). As do celular (1, 2, 3 e 6) são do aprendiz e não mudaram.
-- [ ] Com tudo certo, juntar a branch na `main`.
+- [x] Juntar a branch na `main` (18/12/2026; testes do GitHub passaram).
 
 Antes de receber atestados de verdade, seguir `PUBLICAR.md`: contas da Fundação, e testar com contas reais o envio de e-mails (Resend) e o login com Google.
