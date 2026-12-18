@@ -33,10 +33,12 @@ O botão só deixa entrar quem estiver cadastrado e ativo em **Cadastros > Equip
 
 ## 4. Vercel
 1. Importe o repositório. A região `gru1` (São Paulo) já está no `vercel.json`.
-2. Preencha as variáveis do `.env.example`, com `DEMO_MODE` **vazio**. `SESSION_SECRET` é obrigatória: gere com `openssl rand -hex 32`. Sem ela o sistema não sobe.
+2. Preencha as variáveis do `.env.example`, com `DEMO_MODE` e `DEMONSTRACAO` **vazios** (com elas, o site mostra dados fictícios e a faixa de demonstração). `SESSION_SECRET` é obrigatória: gere com `openssl rand -hex 32`. Sem ela o sistema não sobe.
 3. Depois do deploy, entre como administradora: confira cursos e turmas, cadastre as empresas e a equipe e importe a planilha dos aprendizes.
 
-## 5. Retenção (depois de decidir o prazo com o DPO)
+## 5. Retenção e aviso de privacidade (depois de decidir com o DPO)
+O aviso para os aprendizes fica em `src/app/privacidade/page.tsx` (endereço `/privacidade`, com link no início, na entrada e no envio). É um rascunho: preencha os trechos entre colchetes (prazo, serviços de nuvem, contato do encarregado, data) e peça a revisão do DPO. Com `RETENCAO_MESES` configurado, o prazo aparece sozinho no texto.
+
 Configure `RETENCAO_MESES` (ex.: 24). A tela **Cadastros > Retenção** mostra quantos envios seriam afetados e tem o botão de expurgo.
 Com `RETENCAO_AUTOMATICA=true`, o cron diário faz isso sozinho. Envios que aguardam triagem nunca são apagados.
 

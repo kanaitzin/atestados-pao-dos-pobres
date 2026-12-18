@@ -187,7 +187,7 @@ Atestado médico é **dado pessoal sensível** (art. 11) e muitos aprendizes sã
 | Fase | Entregas |
 |---|---|
 | **0 · Descoberta** ✅ | Responder às decisões em aberto, conseguir a logo e a lista real de cursos, turmas e empresas, protótipo clicável para validar com o Giovanni e a Lidiane |
-| **1 · MVP** (em andamento: envio, triagem, retirada, arquivo e planilha prontos com dados fictícios. Faltam cadastros, importação e e-mail) | Cadastro de turmas e aprendizes (importação por planilha), envio com comprovante por e-mail, fila de triagem com status, filtros e exportação |
+| **1 · MVP** (pronto e testado com dados fictícios: envio, triagem, retirada, arquivo, listas, cadastros, importação, equipe, auditoria e retenção. Falta testar o e-mail e o Google com as contas da Fundação) | Cadastro de turmas e aprendizes (importação por planilha), envio com comprovante por e-mail, fila de triagem com status, filtros e exportação |
 | **2 · Operação** | Relatórios por mês e empresa, visão do educador, lembretes, migração do histórico |
 | **3 · Evolução** | WhatsApp, indicadores (dataviz), outros programas da Fundação |
 
@@ -273,7 +273,7 @@ O ensaio do primeiro dia usa o banco vazio, com `dados-iniciais.sql` e a admin c
 **Escrito, mas ainda não testado contra contas reais:** envio pelo Resend e login com o Google de verdade (ver `docs/PUBLICAR.md`).
 
 **Falta decidir (não é código):**
-1. Prazo de retenção com o encarregado de dados (DPO) e texto da política de privacidade para os aprendizes
-2. A dica de "usar uma IA para diminuir a imagem": atestado é dado de saúde, e mandar para uma IA externa expõe o dado. Sugestão: trocar por "use o compressor do próprio celular" ou manter só a compressão automática do sistema
+1. Prazo de retenção com o encarregado de dados (DPO) e revisão do aviso de privacidade em `/privacidade` (rascunho de 18/12/2026; os trechos entre colchetes dependem da Fundação)
+2. ~~A dica de "usar uma IA para diminuir a imagem"~~ — resolvido em 18/12/2026: a dica saiu. Agora a tela sugere o print ou o editor do próprio celular e avisa para não mandar o atestado a aplicativos de terceiros
 3. Contas da Fundação na Vercel, no Supabase, no Resend e no Google Cloud
 4. Lista real de empresas e planilha de aprendizes para a importação

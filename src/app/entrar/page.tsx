@@ -18,6 +18,7 @@ export default function Entrar() {
         É da equipe? <Link href="/equipe/entrar" className="font-bold text-azul underline underline-offset-2 hover:text-marinho">Entrar como colaborador</Link>
       </p>
       <Link href="/" className="mt-2 text-center text-sm text-suave underline underline-offset-2 hover:text-marinho">Voltar para o início</Link>
+      <Link href="/privacidade" className="mt-2 text-center text-sm text-suave underline underline-offset-2 hover:text-marinho">Como cuidamos dos seus dados</Link>
       {mostrarDemo() && (
         <aside className="mt-6 rounded-xl border border-dashed border-azul/50 bg-azul-claro/60 px-4 py-3 text-sm">
           <p className="font-bold text-marinho">Acesso de demonstração</p>

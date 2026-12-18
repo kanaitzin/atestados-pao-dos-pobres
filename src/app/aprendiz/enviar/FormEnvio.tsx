@@ -1,4 +1,6 @@
 "use client";
+
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -225,6 +227,9 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
           Confirmo que o documento é meu e verdadeiro. Sei que ele será visto só pela secretaria do programa, para registrar minha ausência no curso e na empresa.
         </span>
       </label>
+      <p className="-mt-2 text-sm text-suave">
+        <Link href="/privacidade" target="_blank" className="underline underline-offset-2 hover:text-marinho">Como cuidamos dos seus documentos</Link>
+      </p>
 
       {erro && <p role="alert" className="rounded-xl bg-erro-fundo px-4 py-3 text-erro">{erro}</p>}
 
@@ -256,14 +261,8 @@ function DicaArquivoGrande({ arquivos }: { arquivos: string[] }) {
       <p className="mt-1 text-sm text-suave">{arquivos.join(" · ")}</p>
       <p className="mt-4 font-bold text-marinho">Como diminuir o tamanho</p>
       <ul className="mt-2 space-y-3 text-sm">
-        <li>
-          <strong>Peça para uma IA.</strong> Abra o ChatGPT, o Gemini ou outra IA que você já usa, anexe a imagem e escreva:
-          <span className="mt-1.5 block rounded-lg border border-aviso/20 bg-white px-3 py-2 font-bold text-marinho">
-            Diminua o tamanho desta imagem para menos de {MAX_MB} MB, sem deixar o texto ilegível.
-          </span>
-          <span className="mt-1.5 block">Baixe a imagem nova e envie aqui.</span>
-        </li>
-        <li><strong>Ou tire um print da foto.</strong> Abra a foto na galeria e faça uma captura de tela. Ela fica bem menor.</li>
+        <li><strong>Tire um print da foto.</strong> Abra a foto na galeria e faça uma captura de tela. Ela fica bem menor e o texto continua legível.</li>
+        <li><strong>Ou use o editor do próprio celular.</strong> Na galeria, recorte a foto deixando só o documento, ou diminua o tamanho ao compartilhar. Não mande o atestado para aplicativos ou sites de terceiros: ele é um dado de saúde.</li>
         <li><strong>É um PDF?</strong> Tire uma foto do papel com o botão “Tirar foto”, em vez de enviar o PDF.</li>
       </ul>
     </div>
