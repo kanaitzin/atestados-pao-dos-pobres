@@ -20,7 +20,7 @@ export default function Entrar() {
       <Link href="/" className="mt-2 text-center text-sm text-suave underline underline-offset-2 hover:text-marinho">Voltar para o início</Link>
       {mostrarDemo() && (
         <aside className="mt-6 rounded-xl border border-dashed border-azul/50 bg-azul-claro/60 px-4 py-3 text-sm">
-          <p className="font-bold text-marinho">Ambiente de teste com dados fictícios</p>
+          <p className="font-bold text-marinho">Acesso de demonstração</p>
           <p>CPF {DEMO.aprendiz.cpf} · nascimento {formatarData(DEMO.aprendiz.nascimento)}</p>
         </aside>
       )}
