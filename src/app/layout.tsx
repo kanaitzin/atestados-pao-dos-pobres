@@ -18,10 +18,10 @@ export const viewport: Viewport = { themeColor: "#003262", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${atkinson.variable} ${bricolage.variable}`}>
-      <body className="min-h-dvh">
+      <body className={emDemonstracao() ? "min-h-dvh [--faixa:2.0625rem]" : "min-h-dvh"}>
         {emDemonstracao() && (
-          <aside aria-label="Aviso de demonstração" className="border-b border-linha bg-azul-claro px-4 py-1.5 text-center text-sm text-marinho print:hidden">
-            <strong>Ambiente de demonstração</strong> · Não envie documentos reais
+          <aside aria-label="Aviso de demonstração" className="sticky top-0 z-40 h-[var(--faixa)] truncate border-b border-linha bg-azul-claro px-4 py-1.5 text-center text-sm leading-5 text-marinho print:hidden">
+            <strong><span className="hidden sm:inline">Ambiente de d</span><span className="sm:hidden">D</span>emonstração</strong> · Não envie documentos reais
           </aside>
         )}
         {children}

@@ -69,8 +69,8 @@ export async function POST(req: Request) {
     for (const e of envios) {
       const pasta = limparParte(e.turma ?? "", 30) || "Sem turma";
       const base = [
-        limparParte(e.nome, 35),
-        limparParte(e.descricao_outros ? `Outros ${e.descricao_outros}` : e.tipo, 22),
+        limparParte(e.nome, 32),
+        limparParte(e.descricao_outros ? `Outros ${e.descricao_outros}` : e.tipo, 30),
         limparParte(e.empresa ?? "", 20),
         periodoNoNome(e.data_inicio, e.data_fim),
         e.protocolo,

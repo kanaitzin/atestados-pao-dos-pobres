@@ -17,6 +17,13 @@ describe("nomes dos arquivos baixados", () => {
     expect(limparParte('Silva & Cia. / "Filial": 2 · tarde')).toBe("Silva & Cia. Filial 2 tarde");
     expect(limparParte("..\\pasta/etc.")).toBe("pasta etc");
   });
+  it("texto longo é cortado entre palavras, sem preposição solta no fim", () => {
+    expect(limparParte("Declaração de comparecimento", 22)).toBe("Declaração");
+    expect(limparParte("Atestado de acompanhamento familiar", 30)).toBe("Atestado de acompanhamento");
+    expect(limparParte("Comprovante de vacinação", 30)).toBe("Comprovante de vacinação");
+    expect(limparParte("Maria Helena Moreira dos Santos Albuquerque", 32)).toBe("Maria Helena Moreira dos Santos");
+    expect(limparParte("Supercalifragilisticexpialidocious", 10)).toBe("Supercalif");
+  });
   it("muitos filtros não cortam o período", () => {
     const nome = montarNome(Array(10).fill("x".repeat(60)), "novembro de 2026");
     expect(nome.endsWith(" - novembro de 2026")).toBe(true);

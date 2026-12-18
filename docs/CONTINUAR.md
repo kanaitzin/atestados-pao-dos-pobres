@@ -15,6 +15,8 @@ Os testes automáticos do GitHub passaram (tipos, unidade, build, navegador e ac
 - A faixa amarela virou uma faixa azul-clara discreta: "Ambiente de demonstração · Não envie documentos reais".
 - Nas telas de entrada, "Ambiente de teste com dados fictícios" virou "Acesso de demonstração".
 - O aviso só aparece com `DEMONSTRACAO=true`. No site de verdade, sem essa variável, ele some sozinho.
+- A faixa fica presa no alto da tela, e o menu lateral começa logo abaixo dela. Antes, ela empurrava o menu e escondia o "Sair" em telas baixas.
+- No celular estreito, a faixa diz "Demonstração · Não envie documentos reais", para o aviso não ser cortado.
 
 Arquivos: `src/app/layout.tsx`, `src/app/entrar/page.tsx`, `src/app/equipe/entrar/page.tsx`.
 
@@ -38,7 +40,7 @@ Arquivos, em `src/app/equipe/(painel)/`: `MenuLateral.tsx`, `secoes.ts`, `layout
 | Cada documento dentro do ZIP | `Ana Souza - Atestado médico - Empresa X - 03-11-2026 a 05-11-2026 - ATS-2026-000012.pdf` |
 
 - O ZIP e o PDF único só citam empresa, turma ou curso quando são iguais em todos os documentos marcados.
-- Nomes longos são cortados, por causa do limite de 260 letras no caminho dos arquivos do Windows. O período nunca é cortado.
+- Nomes longos são cortados entre palavras, sem "de" ou "da" soltos no fim ("Atestado de acompanhamento familiar" vira "Atestado de acompanhamento"), por causa do limite de 260 letras no caminho dos arquivos do Windows. O período nunca é cortado.
 
 Arquivos: `src/lib/nome-arquivo.ts` (regras), `src/lib/nome-arquivo.test.ts` (testes), `src/app/api/equipe/planilha/route.ts`, `src/app/api/equipe/zip/route.ts` e `TabelaEnvios.tsx`.
 
@@ -61,9 +63,9 @@ Depois, siga "Rodar localmente" no `README.md`.
 
 ## O que falta
 - [x] Testes automáticos no GitHub (18/12/2026).
-- [ ] Olhar o menu no computador e no celular, inclusive com a janela estreita.
-- [ ] Baixar uma lista em cada formato, um ZIP e um PDF único, e conferir os nomes.
-- [ ] Refazer as capturas em `docs/telas/`, que ainda mostram o menu antigo.
+- [x] Olhar o menu no computador e no celular, inclusive com a janela estreita (18/12/2026, em 1366, 800, 390 e 320 px de largura; corrigidos a faixa que escondia o "Sair" e o aviso cortado no celular).
+- [x] Baixar uma lista em cada formato, um ZIP e um PDF único, e conferir os nomes (18/12/2026, com e sem filtros; o tipo do documento deixou de sair cortado no meio da palavra).
+- [x] Refazer as capturas em `docs/telas/` do painel (4, 5 e 7 a 12). As do celular (1, 2, 3 e 6) são do aprendiz e não mudaram.
 - [ ] Com tudo certo, juntar a branch na `main`.
 
 Antes de receber atestados de verdade, seguir `PUBLICAR.md`: contas da Fundação, e testar com contas reais o envio de e-mails (Resend) e o login com Google.

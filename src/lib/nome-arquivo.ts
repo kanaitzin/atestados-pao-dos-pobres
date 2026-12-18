@@ -6,10 +6,20 @@ const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julh
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 const data = (iso: string) => formatarData(iso).replaceAll("/", "-");
 
-/** Tira o que o Windows não aceita em nome de arquivo e corta textos longos. */
+/** Palavras que não fazem sentido no fim de um nome cortado ("Declaração de"). */
+const SOLTAS = /(\s+(de|da|do|das|dos|e|em|a|o|para))+$/i;
+
+/** Tira o que o Windows não aceita em nome de arquivo e corta textos longos, de preferência entre palavras. */
 export function limparParte(texto: string, max = 40): string {
   const limpo = texto.replace(/[\\/:*?"<>|·\p{Cc}]+/gu, " ").replace(/\s+/g, " ").trim();
-  return [...limpo].slice(0, max).join("").replace(/[. ]+$/, "").replace(/^[. ]+/, "");
+  const letras = [...limpo];
+  let cortado = letras.slice(0, max).join("");
+  if (letras.length > max && letras[max] !== " ") {
+    const espaco = cortado.lastIndexOf(" ");
+    if (espaco >= max / 3) cortado = cortado.slice(0, espaco); // palavra única muito longa: corta no limite mesmo
+  }
+  if (letras.length > max) cortado = cortado.trimEnd().replace(SOLTAS, "");
+  return cortado.replace(/[. ]+$/, "").replace(/^[. ]+/, "");
 }
 
 /** Mês inteiro vira "novembro de 2026"; o resto, "03-11-2026 a 15-11-2026". Sem datas válidas, null. */
