@@ -37,9 +37,9 @@ export default async function ListaVisao({ params, searchParams }: { params: Pro
 
   return (
     <main>
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-linha pb-5">
         <div>
-          <h1 className="text-3xl font-extrabold">{VISOES[v].titulo}</h1>
+          <h1 className="text-2xl font-extrabold sm:text-3xl">{VISOES[v].titulo}</h1>
           <p className="mt-1 max-w-2xl text-suave">{VISOES[v].descricao}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Baixar esta lista">
@@ -122,6 +122,8 @@ export default async function ListaVisao({ params, searchParams }: { params: Pro
       <TabelaEnvios
         visao={v}
         ordem={f.ordem}
+        de={f.de}
+        ate={f.ate}
         linhas={linhas.map((l) => ({ ...l, criado_em: l.criado_em.toISOString(), retirado_em: l.retirado_em?.toISOString() ?? null }))}
       />
     </main>

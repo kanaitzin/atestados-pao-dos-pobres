@@ -16,7 +16,7 @@ const dataBR = (iso: string) => iso.slice(8, 10) + "/" + iso.slice(5, 7);
 const quando = (iso: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(iso));
 const dias = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000) + 1;
 
-export function TabelaEnvios({ visao, linhas, ordem }: { visao: string; linhas: Linha[]; ordem?: string }) {
+export function TabelaEnvios({ visao, linhas, ordem, de, ate }: { visao: string; linhas: Linha[]; ordem?: string; de?: string; ate?: string }) {
   const router = useRouter();
   const selecionavel = visao === "retirada" || visao === "arquivo";
   const [marcados, setMarcados] = useState<Set<string>>(new Set());
@@ -36,10 +36,11 @@ export function TabelaEnvios({ visao, linhas, ordem }: { visao: string; linhas: 
     setOcupado(mover ? `Preparando ${nome} e movendo para o Arquivo…` : `Preparando ${nome}…`);
     setAviso(null);
     try {
-      const r = await fetch("/api/equipe/zip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: [...marcados], mover, formato, ordem }) });
+      const r = await fetch("/api/equipe/zip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: [...marcados], mover, formato, ordem, de, ate }) });
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro ?? `Não foi possível gerar ${nome}.`);
       const blob = await r.blob();
-      const arquivo = r.headers.get("Content-Disposition")?.match(/filename="(.+)"/)?.[1] ?? `atestados.${formato}`;
+      const codificado = r.headers.get("Content-Disposition")?.match(/filename\*=UTF-8''([^;]+)/)?.[1];
+      const arquivo = codificado ? decodeURIComponent(codificado) : `Atestados.${formato}`;
       const url = URL.createObjectURL(blob);
       Object.assign(document.createElement("a"), { href: url, download: arquivo }).click();
       URL.revokeObjectURL(url);
@@ -111,7 +112,7 @@ export function TabelaEnvios({ visao, linhas, ordem }: { visao: string; linhas: 
 
       <div className="overflow-x-auto rounded-2xl border border-linha bg-white">
         <table className="w-full min-w-[940px] text-left text-sm">
-          <thead className="border-b border-linha text-marinho">
+          <thead className="border-b border-linha bg-fundo text-marinho">
             <tr>
               {selecionavel && (
                 <th className="w-10 px-3 py-3">
