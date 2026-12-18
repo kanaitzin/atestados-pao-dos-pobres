@@ -117,6 +117,7 @@ const out = (n) => tela(n);
   const [dl] = await Promise.all([s.waitForEvent('download'), s.getByRole('button', { name: 'Baixar ZIP e mover para o Arquivo' }).click()]);
   const zipPath = path.join(SAIDA, 'baixado.zip');
   await dl.saveAs(zipPath);
+  ok(/^Atestados - .+ - \S+ de \d{4}\.zip$/.test(dl.suggestedFilename()), `nome do ZIP diz a turma e o mês (${dl.suggestedFilename()})`);
   console.log('zip:', dl.suggestedFilename(), fs.statSync(zipPath).size, 'bytes');
   await s.waitForTimeout(1000);
   console.log('aviso:', await s.locator('p.text-ok').innerText().catch(() => '-'));
