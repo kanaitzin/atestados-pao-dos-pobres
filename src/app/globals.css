@@ -25,13 +25,13 @@ h1, h2, h3 { font-family: var(--font-titulo); color: var(--color-marinho); line-
 :focus-visible { outline: 3px solid var(--color-azul); outline-offset: 2px; border-radius: 4px; }
 
 @utility botao {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 min-h-12 font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 min-h-12 font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
 }
 @utility botao-primario { @apply botao bg-azul text-white hover:bg-marinho; }
 @utility botao-secundario { @apply botao bg-white text-marinho border border-linha hover:border-azul; }
 @utility botao-perigo { @apply botao bg-white text-erro border border-erro/40 hover:bg-erro-fundo; }
 @utility campo {
-  @apply w-full rounded-xl border border-linha bg-white px-4 min-h-12 text-tinta placeholder:text-suave/70 focus:border-azul focus:outline-none focus:ring-3 focus:ring-azul/20;
+  @apply w-full rounded-lg border border-linha bg-white px-4 min-h-12 text-tinta placeholder:text-suave/70 focus:border-azul focus:outline-none focus:ring-3 focus:ring-azul/20;
 }
 @utility rotulo { @apply block font-bold text-marinho mb-1.5; }
 @utility ajuda { @apply text-sm text-suave mt-1; }

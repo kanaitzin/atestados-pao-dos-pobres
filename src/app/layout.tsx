@@ -20,8 +20,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR" className={`${atkinson.variable} ${bricolage.variable}`}>
       <body className="min-h-dvh">
         {emDemonstracao() && (
-          <aside aria-label="Aviso de demonstração" className="bg-amber-300 px-4 py-2 text-center text-sm font-bold text-tinta print:hidden">
-            Versão de demonstração com dados fictícios. Não envie atestados nem dados reais.
+          <aside aria-label="Aviso de demonstração" className="border-b border-linha bg-azul-claro px-4 py-1.5 text-center text-sm text-marinho print:hidden">
+            <strong>Ambiente de demonstração</strong> · Não envie documentos reais
           </aside>
         )}
         {children}
