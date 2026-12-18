@@ -4,7 +4,8 @@ import { query, transacao } from "@/lib/db";
 import { enviosPorIds } from "@/lib/consultas";
 import { equipeAtual } from "@/lib/sessao";
 import { lerArquivo, EXTENSAO } from "@/lib/storage";
-import { diasEntre, formatarData, hojeEmPortoAlegre, slugArquivo, TURNOS } from "@/lib/regras";
+import { anexo, limparParte, nomeDaSelecao, periodoNoNome } from "@/lib/nome-arquivo";
+import { diasEntre, formatarData, TURNOS } from "@/lib/regras";
 import { linhaCsv } from "../planilha/csv";
 import { montarRelatorio } from "@/lib/documentos/relatorio";
 import { dossiePdf } from "@/lib/documentos/pdf";
@@ -26,7 +27,7 @@ function ordenar(envios: LinhaEnvio[], ordem?: string) {
 export async function POST(req: Request) {
   const u = await equipeAtual();
   if (!u) return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });
-  const { ids, mover, formato, ordem } = (await req.json()) as { ids: string[]; mover?: boolean; formato?: string; ordem?: string };
+  const { ids, mover, formato, ordem, de, ate } = (await req.json()) as { ids: string[]; mover?: boolean; formato?: string; ordem?: string; de?: string; ate?: string };
   if (!Array.isArray(ids) || !ids.length || ids.length > 500) return NextResponse.json({ erro: "Selecione de 1 a 500 documentos." }, { status: 400 });
 
   const envios = ordenar((await enviosPorIds(ids)).filter((e) => e.status === "aceito"), ordem && ORDENS[ordem] ? ordem : undefined);
@@ -39,7 +40,8 @@ export async function POST(req: Request) {
 
   let conteudo: Uint8Array;
   let tipo = "application/zip";
-  let nomeArquivo = `atestados_${hojeEmPortoAlegre()}_${envios.length}.zip`;
+  const nomeBase = nomeDaSelecao(envios, de, ate);
+  let nomeArquivo = `${nomeBase}.zip`;
   if (formato === "pdf") {
     const r = montarRelatorio({
       lista: mover ? "Para retirar (documentos retirados agora)" : "Documentos selecionados",
@@ -47,7 +49,7 @@ export async function POST(req: Request) {
       filtros: [],
       ordem: ordem && ORDENS[ordem] ? ORDENS[ordem] : rotuloOrdem("retirada"),
       geradoPor: u.nome,
-      nomeArquivo: `atestados_${hojeEmPortoAlegre()}_${envios.length}`,
+      nomeArquivo: nomeBase,
     });
     r.detalhes[1] = "Relação seguida de uma cópia de cada documento, na mesma ordem.";
     const anexos = [];
@@ -65,13 +67,18 @@ export async function POST(req: Request) {
     const zip = new JSZip();
     const csv = [linhaCsv(["Protocolo", "Aprendiz", "Turma", "Turno", "Empresa", "Documento", "Início", "Fim", "Dias", "Enviado em", "No prazo 48h", "Arquivo(s)"])];
     for (const e of envios) {
-      const pasta = slugArquivo(e.turma ?? "SEM_TURMA");
-      const doc = slugArquivo(e.descricao_outros ? `OUTROS ${e.descricao_outros}` : e.tipo);
-      const base = `${slugArquivo(e.nome)}_${doc}_${e.data_inicio.slice(8, 10)}-${e.data_inicio.slice(5, 7)}_a_${e.data_fim.slice(8, 10)}-${e.data_fim.slice(5, 7)}_${e.protocolo}`;
+      const pasta = limparParte(e.turma ?? "", 30) || "Sem turma";
+      const base = [
+        limparParte(e.nome, 35),
+        limparParte(e.descricao_outros ? `Outros ${e.descricao_outros}` : e.tipo, 22),
+        limparParte(e.empresa ?? "", 20),
+        periodoNoNome(e.data_inicio, e.data_fim),
+        e.protocolo,
+      ].filter(Boolean).join(" - ");
       const meus = arquivos.filter((a) => a.envio_id === e.id);
       const nomes: string[] = [];
       for (const [i, a] of meus.entries()) {
-        const nome = `${base}${meus.length > 1 ? `_${i + 1}` : ""}.${EXTENSAO[a.mime] ?? "bin"}`;
+        const nome = `${base}${meus.length > 1 ? ` (${i + 1})` : ""}.${EXTENSAO[a.mime] ?? "bin"}`;
         zip.file(`${pasta}/${nome}`, await lerArquivo(a.storage_path));
         nomes.push(nome);
       }
@@ -99,7 +106,7 @@ export async function POST(req: Request) {
   return new Response(conteudo as BodyInit, {
     headers: {
       "Content-Type": tipo,
-      "Content-Disposition": `attachment; filename="${nomeArquivo}"`,
+      "Content-Disposition": anexo(nomeArquivo),
       "Cache-Control": "no-store",
     },
   });
