@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Computador com tela baixa (notebook de 768 px de altura): menu lateral mais compacto. */
+@custom-variant baixa (@media (min-width: 768px) and (max-height: 900px));
+
 @theme {
   --color-marinho: #003262;
   --color-azul: #005993;

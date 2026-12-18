@@ -21,7 +21,8 @@ Os testes automáticos do GitHub passaram (tipos, unidade, build, navegador e ac
 Arquivos: `src/app/layout.tsx`, `src/app/entrar/page.tsx`, `src/app/equipe/entrar/page.tsx`.
 
 ### Menu lateral
-- Menu azul-marinho à esquerda, com ícones, em grupos: Atestados, Cadastros, Administração (só para administradoras) e Comunicação.
+- Menu azul-marinho à esquerda, com ícones, em grupos: Atestados, Cadastros, Comunicação e, por último, Administração (só para administradoras, o grupo menos usado).
+- Em telas de até 900 px de altura (notebooks), o menu fica mais compacto: a secretaria vê tudo sem rolar a partir de 1280 × 720.
 - As abas que ficavam no alto de Cadastros foram para o menu. Cada página de cadastro mostra o próprio título.
 - A partir de 768 px de largura, fica fixo. No celular, abre pela esquerda com o botão **Menu** e fecha com o X, a tecla Esc ou um toque fora.
 

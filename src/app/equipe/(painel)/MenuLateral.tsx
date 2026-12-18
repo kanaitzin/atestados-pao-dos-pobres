@@ -67,8 +67,9 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
   const grupos = [
     { titulo: "Atestados", itens: ATESTADOS },
     { titulo: "Cadastros", itens: CADASTROS.map(cadastro) },
-    ...(admin ? [{ titulo: "Administração", itens: ADMINISTRACAO.map(cadastro) }] : []),
     { titulo: "Comunicação", itens: [{ chave: "divulgacao", rotulo: "Divulgação", href: "/equipe/divulgacao" }] },
+    // Por último: é o menos usado, então é o que fica para baixo quando a tela é baixa.
+    ...(admin ? [{ titulo: "Administração", itens: ADMINISTRACAO.map(cadastro) }] : []),
   ];
 
   return (
@@ -85,10 +86,10 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
 
       <aside id="menu-lateral" aria-label="Menu da secretaria"
         className={`${aberto ? "flex" : "hidden"} fixed inset-y-0 left-0 z-50 w-72 flex-col bg-marinho text-white md:sticky md:top-[var(--faixa,0px)] md:bottom-auto md:z-auto md:flex md:h-[calc(100dvh-var(--faixa,0px))] md:w-auto print:hidden`}>
-        <div className="flex items-center justify-between gap-3 border-b border-linha bg-white px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-linha bg-white px-5 py-4 baixa:py-3">
           <div>
             <Logo largura={96} />
-            <p className="mt-2 text-sm text-suave">Atestados · Jovem Aprendiz</p>
+            <p className="mt-2 text-sm text-suave baixa:hidden">Atestados · Jovem Aprendiz</p>
           </div>
           <button ref={botaoFechar} type="button" aria-label="Fechar menu" onClick={fechar}
             className="grid size-11 place-items-center self-start rounded-lg text-marinho hover:bg-azul-claro md:hidden">
@@ -96,10 +97,10 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
           </button>
         </div>
 
-        <nav aria-label="Principal" className="flex-1 overflow-y-auto px-3 pb-4">
+        <nav aria-label="Principal" className="flex-1 overflow-y-auto px-3 pb-4 baixa:pb-2">
           {grupos.map((g) => (
             <div key={g.titulo}>
-              <p className="px-3 pb-1 pt-5 text-sm text-white/70">{g.titulo}</p>
+              <p className="px-3 pb-1 pt-5 text-sm text-white/70 baixa:pt-3">{g.titulo}</p>
               <ul className="space-y-0.5">
                 {g.itens.map((i) => {
                   const ativo = caminho === i.href || caminho.startsWith(`${i.href}/`);
@@ -107,7 +108,7 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
                   return (
                     <li key={i.href}>
                       <Link href={i.href} aria-current={ativo ? "page" : undefined} onClick={() => setAberto(false)}
-                        className={`flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 focus-visible:outline-white ${ativo ? "bg-white font-bold text-marinho" : "text-white/90 hover:bg-white/10 hover:text-white"}`}>
+                        className={`flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 baixa:min-h-9 baixa:py-1.5 focus-visible:outline-white ${ativo ? "bg-white font-bold text-marinho" : "text-white/90 hover:bg-white/10 hover:text-white"}`}>
                         <Icone nome={i.chave} />
                         <span className="flex-1">{i.rotulo}</span>
                         {n !== undefined && (
