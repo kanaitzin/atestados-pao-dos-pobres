@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { VISOES, listarEnvios, opcoesFiltro, rotuloOrdem, type Filtros, type LinhaEnvio, type Visao } from "@/lib/consultas";
 import { equipeAtual } from "@/lib/sessao";
+import { anexo, montarNome, periodoNoNome } from "@/lib/nome-arquivo";
 import { STATUS, TURNOS, diasEntre, diasPorMes, formatarData, hojeEmPortoAlegre } from "@/lib/regras";
 import { montarRelatorio } from "@/lib/documentos/relatorio";
 import { relatorioXlsx } from "@/lib/documentos/xlsx";
@@ -14,10 +15,27 @@ const TIPOS = {
   pdf: "application/pdf",
 } as const;
 
+type Opcoes = Awaited<ReturnType<typeof opcoesFiltro>>;
+const nome = (lista: { id: string; nome: string }[], id?: string) => lista.find((x) => x.id === id)?.nome;
+
+/** Nome do arquivo com a lista, os filtros escolhidos e o período. Sem período, leva a data de hoje. */
+function nomeDaLista(visao: Visao, f: Filtros, o: Opcoes) {
+  const turma = nome(o.turmas, f.turma);
+  const hoje = hojeEmPortoAlegre();
+  return montarNome([
+    VISOES[visao].titulo,
+    nome(o.empresas, f.empresa),
+    turma ?? nome(o.cursos, f.curso),
+    !turma && f.turno && TURNOS[f.turno],
+    nome(o.tipos, f.tipo),
+    f.prazo === "no" && "No prazo",
+    f.prazo === "fora" && "Fora do prazo",
+    f.busca?.trim() && `Busca ${f.busca}`,
+  ], periodoNoNome(f.de, f.ate) ?? `emitido em ${periodoNoNome(hoje, hoje)}`);
+}
+
 /** Descreve os filtros em palavras, para o cabeçalho do documento. */
-async function filtrosEmTexto(f: Filtros) {
-  const o = await opcoesFiltro();
-  const nome = (lista: { id: string; nome: string }[], id?: string) => lista.find((x) => x.id === id)?.nome;
+function filtrosEmTexto(f: Filtros, o: Opcoes) {
   const t: string[] = [];
   if (f.busca) t.push(`busca "${f.busca}"`);
   if (f.de || f.ate) t.push(`período ${f.de ? `de ${formatarData(f.de)}` : ""}${f.de && f.ate ? " " : ""}${f.ate ? `até ${formatarData(f.ate)}` : ""}`);
@@ -31,7 +49,7 @@ async function filtrosEmTexto(f: Filtros) {
   return t;
 }
 
-function csv(visao: Visao, linhas: LinhaEnvio[]) {
+function csv(nomeArquivo: string, linhas: LinhaEnvio[]) {
   const meses = [...new Set(linhas.flatMap((l) => Object.keys(diasPorMes(l.data_inicio, l.data_fim))))].sort();
   const out = [linhaCsv(["Protocolo", "Aprendiz", "Curso", "Turma", "Turno", "Empresa", "Documento", "Início", "Fim", "Dias", ...meses.map((m) => `Dias em ${m.slice(5)}/${m.slice(0, 4)}`), "Enviado em", "No prazo 48h", "Situação", "Retirado em", "Retirado por"])];
   for (const l of linhas) {
@@ -48,7 +66,7 @@ function csv(visao: Visao, linhas: LinhaEnvio[]) {
   return new Response("﻿" + out.join("\r\n"), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="atestados_${visao}_${hojeEmPortoAlegre()}.csv"`,
+      "Content-Disposition": anexo(`${nomeArquivo}.csv`),
       "Cache-Control": "no-store",
     },
   });
@@ -60,24 +78,25 @@ export async function GET(req: Request) {
   if (!u) return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });
   const p = Object.fromEntries(new URL(req.url).searchParams) as Filtros & { visao?: string; formato?: string };
   const visao = (p.visao && p.visao in VISOES ? p.visao : "retirada") as Visao;
-  const linhas = await listarEnvios(visao, p, 5000);
+  const [linhas, opcoes] = await Promise.all([listarEnvios(visao, p, 5000), opcoesFiltro()]);
+  const nomeArquivo = nomeDaLista(visao, p, opcoes);
   const formato = p.formato ?? "csv";
-  if (!(formato in TIPOS)) return csv(visao, linhas);
+  if (!(formato in TIPOS)) return csv(nomeArquivo, linhas);
 
   const r = montarRelatorio({
     lista: VISOES[visao].titulo,
     linhas,
-    filtros: await filtrosEmTexto(p),
+    filtros: filtrosEmTexto(p, opcoes),
     ordem: rotuloOrdem(visao, p.ordem),
     geradoPor: u.nome,
-    nomeArquivo: `atestados_${visao}_${hojeEmPortoAlegre()}`,
+    nomeArquivo,
   });
   const f = formato as keyof typeof TIPOS;
   const bytes = f === "xlsx" ? await relatorioXlsx(r) : f === "docx" ? await relatorioDocx(r) : await relatorioPdf(r);
   return new Response(bytes as BodyInit, {
     headers: {
       "Content-Type": TIPOS[f],
-      "Content-Disposition": `attachment; filename="${r.nomeArquivo}.${f}"`,
+      "Content-Disposition": anexo(`${r.nomeArquivo}.${f}`),
       "Cache-Control": "no-store",
     },
   });
