@@ -1,13 +1,11 @@
 import { exigirEquipe } from "@/lib/sessao";
-import { AbasCadastro } from "./AbasCadastro";
+import { TituloCadastro } from "./TituloCadastro";
 
 export default async function LayoutCadastros({ children }: { children: React.ReactNode }) {
-  const u = await exigirEquipe();
+  await exigirEquipe();
   return (
     <main>
-      <h1 className="text-3xl font-extrabold">Cadastros</h1>
-      <p className="mt-1 text-suave">Quem pode enviar e como os documentos são organizados.</p>
-      <AbasCadastro admin={u.papel === "admin"} />
+      <TituloCadastro />
       <div className="mt-6">{children}</div>
     </main>
   );
