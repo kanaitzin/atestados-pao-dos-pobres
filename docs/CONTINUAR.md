@@ -1,5 +1,59 @@
 # Para continuar daqui
 
+Anotado em 19/12/2026. O trabalho é dividido entre duas contas do Claude: **esta anotação é a passagem de bastão**.
+Quem continuar deve ler esta página primeiro. Tudo está na `main`, e o site no ar já tem a última versão.
+
+## Estado atual
+- **`main` = site no ar:** https://atestados-pao-dos-pobres.vercel.app (demonstração, dados fictícios). A Vercel publica sozinha a cada push na `main`.
+- **Testes:** todos passam na `main` (GitHub Actions: tipos, unidade, build, Postgres, navegador, primeiro dia, demonstração).
+- **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`): já estão na `main`; podem ser apagadas.
+- **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
+
+## Feito em 18 e 19/12/2026
+1. Menu lateral, nomes dos arquivos baixados e faixa de demonstração discreta (detalhes mais abaixo).
+2. Conferência na tela (computador e celular) e correções: faixa que escondia o "Sair", aviso cortado no celular, tipo do documento cortado no nome dentro do ZIP.
+3. Teste completo no site no ar: fluxo do aprendiz e da secretaria, cadastros, importação (só a prévia), acessibilidade (28 telas, 0 problemas), segurança e permissões. Tudo certo.
+4. Privacidade: saiu a dica de mandar o atestado a uma IA (dado de saúde); nova página `/privacidade` (**rascunho**), com link no início, na entrada e no envio.
+5. Menu compacto em notebooks (até 900 px de altura) e grupo Administração por último.
+
+**Dados que os testes deixaram no site de demonstração:** envios ATS-2026-000131 a 000134 (aprendiz Ana), uma "Padaria Teste … (fictícia)" com turma, o aprendiz "Carlos Teste …", alguns documentos aceitos ou com correção pedida. Para zerar: `DEMONSTRACAO.md`, "Recomeçar do zero".
+
+## O que falta
+**Depende da Fundação (antes de receber atestados de verdade):**
+- [ ] Preencher os colchetes de `/privacidade` (`src/app/privacidade/page.tsx`) e passar pela revisão do DPO; definir o prazo de retenção (`RETENCAO_MESES`).
+- [ ] Contas da Fundação (Vercel, Supabase, Resend, Google Cloud) e seguir `PUBLICAR.md`.
+- [ ] Testar com contas reais o e-mail (Resend) e o login com Google.
+- [ ] Backup do banco: o Supabase gratuito não tem backup restaurável. Plano pago ou cópia automática.
+- [ ] Alerta de erros em produção (ex.: um serviço de monitoramento).
+
+**Próxima fase (código, precisa de decisões do usuário):**
+- [ ] Lembrete por e-mail para quem não reenviou a correção (depois de quantos dias?).
+- [ ] Relatório por mês e por empresa (faltas, prazo de 48h).
+- [ ] Visão do educador (só as faltas da própria turma, sem ver os atestados).
+- [ ] Migrar o histórico de atestados antigos.
+
+## Como continuar (outra conta ou outro computador)
+Precisa do Git e do Node 22+.
+
+```bash
+git clone https://github.com/kanaitzin/atestados-pao-dos-pobres.git
+```
+
+```bash
+cd atestados-pao-dos-pobres && npm install && cp .env.example .env.local
+```
+
+```bash
+npm run dev
+```
+
+Testes: `npm test` (unidade) e `npm run build && npm run e2e` (navegador). Logins de teste no `README.md`.
+Numa sessão do Claude na nuvem, para abrir o site no ar e o Supabase da demonstração, o ambiente precisa liberar
+`atestados-pao-dos-pobres.vercel.app` e `gurjnwgnbnzonvaksfwa.supabase.co` (nesta conta foi criado o ambiente "atestados-pao-dos-pobres").
+
+---
+
+# Histórico: pedido de 18/12/2026 (menu lateral e nomes dos arquivos)
 Anotado em 18/12/2026. As mudanças abaixo foram feitas na branch `menu-lateral-e-nomes` e **já estão na `main`** desde 18/12/2026.
 Os testes automáticos do GitHub passaram (tipos, unidade, build, navegador e acessibilidade), e o visual foi conferido na tela em 18/12/2026.
 
@@ -44,29 +98,3 @@ Arquivos, em `src/app/equipe/(painel)/`: `MenuLateral.tsx`, `secoes.ts`, `layout
 - Nomes longos são cortados entre palavras, sem "de" ou "da" soltos no fim ("Atestado de acompanhamento familiar" vira "Atestado de acompanhamento"), por causa do limite de 260 letras no caminho dos arquivos do Windows. O período nunca é cortado.
 
 Arquivos: `src/lib/nome-arquivo.ts` (regras), `src/lib/nome-arquivo.test.ts` (testes), `src/app/api/equipe/planilha/route.ts`, `src/app/api/equipe/zip/route.ts` e `TabelaEnvios.tsx`.
-
-## Continuar no notebook
-Precisa do Git e do Node 22 ou mais novo.
-
-```bash
-git clone https://github.com/kanaitzin/atestados-pao-dos-pobres.git
-```
-
-```bash
-cd atestados-pao-dos-pobres
-```
-
-```bash
-git switch menu-lateral-e-nomes
-```
-
-Depois, siga "Rodar localmente" no `README.md`.
-
-## O que falta
-- [x] Testes automáticos no GitHub (18/12/2026).
-- [x] Olhar o menu no computador e no celular, inclusive com a janela estreita (18/12/2026, em 1366, 800, 390 e 320 px de largura; corrigidos a faixa que escondia o "Sair" e o aviso cortado no celular).
-- [x] Baixar uma lista em cada formato, um ZIP e um PDF único, e conferir os nomes (18/12/2026, com e sem filtros; o tipo do documento deixou de sair cortado no meio da palavra).
-- [x] Refazer as capturas em `docs/telas/` do painel (4, 5 e 7 a 12). As do celular (1, 2, 3 e 6) são do aprendiz e não mudaram.
-- [x] Juntar a branch na `main` (18/12/2026; testes do GitHub passaram).
-
-Antes de receber atestados de verdade, seguir `PUBLICAR.md`: contas da Fundação, e testar com contas reais o envio de e-mails (Resend) e o login com Google.
