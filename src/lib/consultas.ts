@@ -37,22 +37,49 @@ export const VISOES: Record<Visao, { titulo: string; descricao: string; where: s
 export type Filtros = {
   de?: string; ate?: string; curso?: string; turma?: string; turno?: string;
   empresa?: string; tipo?: string; prazo?: string; busca?: string;
-  /** vazio = padrão da lista; antigos/recentes = data de envio; nome = ordem alfabética */
+  /** vazio = padrão da lista; veja ORDENS */
   ordem?: string;
 };
 
+/** Ordens que a equipe escolhe na tela. O texto vai também para os documentos. */
 export const ORDENS: Record<string, string> = {
-  antigos: "ordem cronológica, mais antigos primeiro",
-  recentes: "ordem cronológica, mais recentes primeiro",
+  antigos: "ordem cronológica pela data do atestado, mais antigos primeiro",
+  recentes: "ordem cronológica pela data do atestado, mais recentes primeiro",
   nome: "ordem alfabética do nome do aprendiz",
+  empresa_nome: "por empresa e, dentro de cada empresa, em ordem alfabética",
+  empresa_data: "por empresa e, dentro de cada empresa, pela data do atestado",
 };
+/** Ordens que separam o documento em blocos por empresa. */
+export const porEmpresa = (ordem?: string) => ordem === "empresa_nome" || ordem === "empresa_data";
+
 const NOMES = new Intl.Collator("pt-BR", { sensitivity: "base" });
+const SEM_EMPRESA = "\uffff"; // quem não tem empresa fica no fim
+const empresaDe = (e: LinhaEnvio) => e.empresa ?? SEM_EMPRESA;
+const porData = (a: LinhaEnvio, b: LinhaEnvio) => a.data_inicio.localeCompare(b.data_inicio) || +a.criado_em - +b.criado_em;
+const porNome = (a: LinhaEnvio, b: LinhaEnvio) => NOMES.compare(a.nome, b.nome);
+
+/**
+ * Ordena no JavaScript (o banco pode não ordenar acentos como o português: Á antes de B).
+ * Sem ordem conhecida, devolve como veio (o padrão da lista, já ordenado pelo banco).
+ */
+export function ordenarEnvios<T extends LinhaEnvio>(linhas: T[], ordem?: string): T[] {
+  const cmp: Record<string, (a: LinhaEnvio, b: LinhaEnvio) => number> = {
+    antigos: (a, b) => porData(a, b) || porNome(a, b),
+    recentes: (a, b) => -porData(a, b) || porNome(a, b),
+    nome: (a, b) => porNome(a, b) || porData(a, b),
+    empresa_nome: (a, b) => NOMES.compare(empresaDe(a), empresaDe(b)) || porNome(a, b) || porData(a, b),
+    empresa_data: (a, b) => NOMES.compare(empresaDe(a), empresaDe(b)) || porData(a, b) || porNome(a, b),
+  };
+  return ordem && cmp[ordem] ? [...linhas].sort(cmp[ordem]) : linhas;
+}
 
 export type LinhaEnvio = {
   id: string; protocolo: string; nome: string; turma: string | null; turno: string | null; curso: string | null;
   empresa: string | null; tipo: string; descricao_outros: string | null; data_inicio: string; data_fim: string;
   criado_em: Date; no_prazo: boolean; status: string; motivo_status: string | null; retirado_em: Date | null;
-  retirado_por: string | null; n_arquivos: number; previa_id: string | null; previa_mime: string | null;
+  retirado_por: string | null; n_arquivos: number;
+  /** Arquivos da versão mais recente do envio (frente, verso...), na ordem em que foram enviados. */
+  arquivos: { id: string; mime: string }[];
 };
 
 const SELECT = `
@@ -60,8 +87,9 @@ const SELECT = `
          emp.nome as empresa, td.nome as tipo, e.descricao_outros, e.data_inicio, e.data_fim, e.criado_em, e.no_prazo,
          e.status, e.motivo_status, e.retirado_em, ur.nome as retirado_por,
          (select count(*)::int from arquivos ar where ar.envio_id = e.id) as n_arquivos,
-         (select ar.id from arquivos ar where ar.envio_id = e.id order by ar.versao desc, ar.criado_em limit 1) as previa_id,
-         (select ar.mime from arquivos ar where ar.envio_id = e.id order by ar.versao desc, ar.criado_em limit 1) as previa_mime
+         coalesce((select json_agg(json_build_object('id', ar.id, 'mime', ar.mime) order by ar.criado_em)
+                     from arquivos ar
+                    where ar.envio_id = e.id and ar.versao = (select max(a3.versao) from arquivos a3 where a3.envio_id = e.id)), '[]'::json) as arquivos
     from envios e
     join aprendizes a on a.id = e.aprendiz_id
     join tipos_documento td on td.id = e.tipo_id
@@ -69,6 +97,9 @@ const SELECT = `
     left join cursos c on c.id = t.curso_id
     left join empresas emp on emp.id = e.empresa_id
     left join usuarios_equipe ur on ur.id = e.retirado_por`;
+
+// Alguns drivers devolvem json como texto
+const comArquivos = (l: LinhaEnvio): LinhaEnvio => ({ ...l, arquivos: typeof l.arquivos === "string" ? JSON.parse(l.arquivos) : l.arquivos ?? [] });
 
 function montarWhere(visao: Visao | null, f: Filtros, params: unknown[]) {
   const cond: string[] = visao ? [VISOES[visao].where] : [];
@@ -95,11 +126,8 @@ function montarWhere(visao: Visao | null, f: Filtros, params: unknown[]) {
 export async function listarEnvios(visao: Visao, f: Filtros, limite = 500) {
   const params: unknown[] = [];
   const where = montarWhere(visao, f, params);
-  const ordem = f.ordem === "antigos" ? "e.criado_em asc" : f.ordem === "recentes" ? "e.criado_em desc" : VISOES[visao].ordem;
-  const linhas = await query<LinhaEnvio>(`${SELECT} ${where} order by ${ordem} limit ${limite}`, params);
-  // Alfabética no JavaScript: o banco pode não ordenar acentos como o português (Á antes de B)
-  if (f.ordem === "nome") linhas.sort((a, b) => NOMES.compare(a.nome, b.nome) || a.data_inicio.localeCompare(b.data_inicio));
-  return linhas;
+  const linhas = await query<LinhaEnvio>(`${SELECT} ${where} order by ${VISOES[visao].ordem} limit ${limite}`, params);
+  return ordenarEnvios(linhas.map(comArquivos), f.ordem);
 }
 
 /** Texto da ordem usada, para a tela e para os documentos. */
@@ -108,7 +136,7 @@ export const rotuloOrdem = (visao: Visao, ordem?: string) => (ordem && ORDENS[or
 export async function enviosPorIds(ids: string[]) {
   const ok = ids.filter((i) => /^[0-9a-f-]{36}$/.test(i));
   if (!ok.length) return [];
-  return query<LinhaEnvio>(`${SELECT} where e.id = any($1::uuid[]) order by t.nome, a.nome_completo, e.data_inicio`, [ok]);
+  return (await query<LinhaEnvio>(`${SELECT} where e.id = any($1::uuid[]) order by t.nome, a.nome_completo, e.data_inicio`, [ok])).map(comArquivos);
 }
 
 export async function contagens(): Promise<Record<Visao, number>> {

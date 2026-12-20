@@ -106,3 +106,44 @@ export const armazenamento: Driver = process.env.SUPABASE_URL && process.env.SUP
 // Atalhos usados no resto do código
 export const salvarArquivo = (p: string, bytes: Uint8Array, mime = "application/pdf") => armazenamento.salvar(p, bytes, mime);
 export const lerArquivo = (p: string) => armazenamento.ler(p);
+
+// ---------- exportações grandes ----------
+// A Vercel só entrega respostas de até 4,5 MB. Relatórios com os documentos passam disso:
+// o servidor guarda o arquivo num bucket privado e o navegador baixa por um link que vale 10 minutos.
+// Os arquivos são apagados em 30 minutos (a cada nova exportação e na limpeza diária).
+const BUCKET_EXPORTACOES = process.env.SUPABASE_BUCKET_EXPORTACOES || "exportacoes";
+const VALIDADE_LINK_S = 10 * 60;
+const GUARDA_MS = 30 * 60 * 1000;
+
+/** Só no Supabase: no computador de desenvolvimento a resposta vai direto, sem limite de tamanho. */
+export const exportacaoPorLink = () => armazenamento.nome === "supabase";
+
+export async function guardarExportacao(bytes: Uint8Array, nome: string): Promise<string> {
+  const s = (await supa()).storage;
+  const caminho = `${crypto.randomUUID()}.bin`;
+  const enviar = () => s.from(BUCKET_EXPORTACOES).upload(caminho, bytes, { contentType: "application/octet-stream", upsert: false });
+  let { error } = await enviar();
+  if (error && /bucket not found|not found/i.test(error.message)) {
+    // Primeira exportação: cria o bucket privado (até 50 MB por arquivo, o máximo do plano gratuito)
+    const criado = await s.createBucket(BUCKET_EXPORTACOES, { public: false, fileSizeLimit: 50 * 1024 * 1024 });
+    if (criado.error && !/already exists/i.test(criado.error.message)) throw new Error(`Storage: ${criado.error.message}`);
+    ({ error } = await enviar());
+  }
+  if (error) throw new Error(`Storage: ${error.message}`);
+  const { data, error: e2 } = await s.from(BUCKET_EXPORTACOES).createSignedUrl(caminho, VALIDADE_LINK_S);
+  if (e2 || !data) throw new Error(`Storage: ${e2?.message}`);
+  await limparExportacoes().catch(() => {});
+  // O nome vai aqui, e não na opção "download": a biblioteca codifica duas vezes e "Clínica" chegaria como "Cl%C3%ADnica"
+  return `${data.signedUrl}&download=${encodeURIComponent(nome)}`;
+}
+
+/** Apaga as exportações com mais de 30 minutos. */
+export async function limparExportacoes() {
+  if (!exportacaoPorLink()) return 0;
+  const s = (await supa()).storage.from(BUCKET_EXPORTACOES);
+  const { data, error } = await s.list("", { limit: 1000 });
+  if (error || !data) return 0;
+  const velhos = data.filter((o) => o.created_at && Date.now() - Date.parse(o.created_at) > GUARDA_MS).map((o) => o.name);
+  if (velhos.length) await s.remove(velhos);
+  return velhos.length;
+}

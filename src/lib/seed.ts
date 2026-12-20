@@ -3,11 +3,31 @@ import { randomUUID, createHash } from "node:crypto";
 import { fakerPT_BR as faker } from "@faker-js/faker";
 import bcrypt from "bcryptjs";
 import type { Q } from "./db";
+import sharp from "sharp";
 import { pdfFicticio } from "./pdf-ficticio";
+import { paginasDoPdf } from "./documentos/paginas-pdf";
 import { DEMO } from "./demo";
 import { salvarArquivo } from "./storage";
 import { PRAZO_DIAS, hojeEmPortoAlegre, somarDias, formatarData } from "./regras";
 
+
+/**
+ * "Foto de celular" do documento fictício: a página do PDF sobre uma mesa, um pouco torta.
+ * O texto vem do PDF (com fonte embutida), então funciona em qualquer servidor.
+ */
+async function fotoFicticia(pdf: Uint8Array): Promise<Uint8Array | null> {
+  const [pagina] = await paginasDoPdf(pdf, { max: 1, escala: 1.4 });
+  if (!pagina) return null;
+  const angulo = faker.number.float({ min: -3, max: 3, fractionDigits: 1 });
+  const mesa = faker.helpers.arrayElement(["#7d8186", "#9a8f80", "#6f7a86"]);
+  const foto = await sharp(pagina.bytes)
+    .extend({ top: 40, bottom: 40, left: 40, right: 40, background: mesa })
+    .rotate(angulo, { background: mesa })
+    .modulate({ brightness: faker.number.float({ min: 0.93, max: 1.03, fractionDigits: 2 }) })
+    .jpeg({ quality: 78, mozjpeg: true })
+    .toBuffer();
+  return new Uint8Array(foto);
+}
 
 function gerarCpf(): string {
   const n = Array.from({ length: 9 }, () => faker.number.int(9));
@@ -168,18 +188,32 @@ export async function semear(q: Q) {
       ],
     );
 
-    const bytes = pdfFicticio([
+    const pdf = pdfFicticio([
       tipo.nome.toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, ""),
       `Paciente: ${a.nome}`,
       `Periodo: ${formatarData(inicio)} a ${formatarData(fim)}`,
       "Unidade de Saude Exemplo, Porto Alegre/RS",
     ]);
-    const storagePath = `${randomUUID()}.pdf`;
-    await salvarArquivo(storagePath, bytes);
-    await q(
-      "insert into arquivos (envio_id, nome_original, mime, tamanho, sha256, storage_path, criado_em) values ($1, $2, 'application/pdf', $3, $4, $5, $6)",
-      [e.id, `documento-${i + 1}.pdf`, bytes.length, createHash("sha256").update(bytes).digest("hex"), storagePath, enviadoEm],
-    );
+    // Como na vida real: a maioria manda foto pelo celular; alguns mandam o PDF da clínica, e uns poucos frente e verso
+    const arquivosDoEnvio: { bytes: Uint8Array; mime: string; ext: string }[] = [];
+    const foto = faker.datatype.boolean(0.7) ? await fotoFicticia(pdf) : null;
+    if (foto) {
+      arquivosDoEnvio.push({ bytes: foto, mime: "image/jpeg", ext: "jpg" });
+      if (faker.datatype.boolean(0.12)) {
+        const verso = await fotoFicticia(pdfFicticio(["VERSO", "Carimbo e assinatura do profissional", "CRM 00000 RS (ficticio)"]));
+        if (verso) arquivosDoEnvio.push({ bytes: verso, mime: "image/jpeg", ext: "jpg" });
+      }
+    } else {
+      arquivosDoEnvio.push({ bytes: pdf, mime: "application/pdf", ext: "pdf" });
+    }
+    for (const [k, arq] of arquivosDoEnvio.entries()) {
+      const storagePath = `${randomUUID()}.${arq.ext}`;
+      await salvarArquivo(storagePath, arq.bytes, arq.mime);
+      await q(
+        "insert into arquivos (envio_id, nome_original, mime, tamanho, sha256, storage_path, criado_em) values ($1, $2, $3, $4, $5, $6, $7)",
+        [e.id, `documento-${i + 1}${k ? "-verso" : ""}.${arq.ext}`, arq.mime, arq.bytes.length, createHash("sha256").update(arq.bytes).digest("hex"), storagePath, new Date(enviadoEm.getTime() + k * 1000)],
+      );
+    }
     await q("insert into eventos (envio_id, tipo, em) values ($1, 'enviado', $2)", [e.id, enviadoEm]);
     if (triadoEm) await q("insert into eventos (envio_id, tipo, motivo, usuario_id, em) values ($1, $2, $3, $4, $5)", [e.id, status, motivo, secretaria.id, triadoEm]);
     if (retiradoEm) await q("insert into eventos (envio_id, tipo, usuario_id, em) values ($1, 'retirado', $2, $3)", [e.id, secretaria.id, retiradoEm]);

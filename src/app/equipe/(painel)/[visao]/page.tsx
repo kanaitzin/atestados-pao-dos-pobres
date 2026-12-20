@@ -42,13 +42,23 @@ export default async function ListaVisao({ params, searchParams }: { params: Pro
           <h1 className="text-2xl font-extrabold sm:text-3xl">{VISOES[v].titulo}</h1>
           <p className="mt-1 max-w-2xl text-suave">{VISOES[v].descricao}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Baixar esta lista">
-          <span className="text-sm font-bold text-marinho">Baixar lista:</span>
-          {([["xlsx", "Excel"], ["docx", "Word"], ["pdf", "PDF"]] as const).map(([formato, rotulo]) => (
-            <a key={formato} href={`/api/equipe/planilha?${qs({ visao: v, formato })}`} className="botao-secundario min-h-10 px-4 text-sm" download>
-              {rotulo}
-            </a>
-          ))}
+        <div className="flex flex-col items-start gap-2 lg:items-end">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Baixar esta lista com os documentos">
+            <span className="text-sm font-bold text-marinho">Baixar com os documentos:</span>
+            {([["pdf_completo", "PDF completo"], ["docx_completo", "Word completo"], ["xlsx_completo", "Excel completo"]] as const).map(([formato, rotulo]) => (
+              <a key={formato} href={`/api/equipe/planilha?${qs({ visao: v, formato })}`} className="botao-primario min-h-10 px-4 text-sm" download>
+                {rotulo}
+              </a>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" role="group" aria-label="Baixar só a lista">
+            <span className="text-suave">Só a lista, sem os documentos:</span>
+            {([["xlsx", "Excel"], ["docx", "Word"], ["pdf", "PDF"]] as const).map(([formato, rotulo]) => (
+              <a key={formato} href={`/api/equipe/planilha?${qs({ visao: v, formato })}`} aria-label={`Só a lista em ${rotulo}`} className="font-bold text-azul underline underline-offset-2" download>
+                {rotulo}
+              </a>
+            ))}
+          </div>
         </div>
       </header>
 
@@ -91,9 +101,11 @@ export default async function ListaVisao({ params, searchParams }: { params: Pro
                 <label htmlFor="ordem" className="mb-1 block text-sm font-bold text-marinho">Ordenar</label>
                 <select id="ordem" name="ordem" defaultValue={f.ordem ?? ""} className="campo min-h-10 px-3 text-sm">
                   <option value="">Padrão ({VISOES[v].ordemRotulo})</option>
-                  <option value="antigos">Data de envio, mais antigos</option>
-                  <option value="recentes">Data de envio, mais recentes</option>
                   <option value="nome">Nome do aprendiz (A a Z)</option>
+                  <option value="antigos">Data do atestado, mais antigos primeiro</option>
+                  <option value="recentes">Data do atestado, mais recentes primeiro</option>
+                  <option value="empresa_nome">Por empresa, nomes de A a Z</option>
+                  <option value="empresa_data">Por empresa, pela data do atestado</option>
                 </select>
               </div>
             </>

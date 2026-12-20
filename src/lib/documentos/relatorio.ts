@@ -16,6 +16,8 @@ export type Relatorio = {
   detalhes: string[];
   colunas: Coluna[];
   linhas: string[][];
+  /** Blocos por empresa: cada um começa na linha `inicio`. Vazio quando a lista não é separada. */
+  blocos: { titulo: string; inicio: number }[];
   fonte: string;
   nomeArquivo: string;
   /** Só no Excel: dias de cada documento divididos por mês, para o fechamento mensal. */
@@ -71,6 +73,8 @@ export function montarRelatorio(opcoes: {
   ordem: string;
   geradoPor: string;
   nomeArquivo: string;
+  /** Separa a tabela em blocos, um por empresa (a lista já deve vir ordenada por empresa). */
+  porEmpresa?: boolean;
 }): Relatorio {
   const agora = new Date();
   const total = opcoes.linhas.length;
@@ -86,6 +90,7 @@ export function montarRelatorio(opcoes: {
     ].map(semTravessao),
     colunas: COLUNAS,
     linhas: opcoes.linhas.map(linhaDoRelatorio),
+    blocos: opcoes.porEmpresa ? blocosPorEmpresa(opcoes.linhas) : [],
     fonte: `Fonte: Sistema de Atestados da Fundação Pão dos Pobres, ${agora.getFullYear()}.`,
     nomeArquivo: opcoes.nomeArquivo,
     porMes: (() => {
@@ -94,4 +99,30 @@ export function montarRelatorio(opcoes: {
       return { meses, valores: pm.map((m) => meses.map((mes) => m[mes] ?? 0)) };
     })(),
   };
+}
+
+function blocosPorEmpresa(linhas: LinhaEnvio[]) {
+  const blocos: { titulo: string; inicio: number }[] = [];
+  linhas.forEach((l, i) => {
+    const empresa = l.empresa ?? "Sem empresa";
+    if (i && (linhas[i - 1].empresa ?? "Sem empresa") === empresa) return;
+    let fim = i;
+    while (fim < linhas.length && (linhas[fim].empresa ?? "Sem empresa") === empresa) fim++;
+    const doBloco = linhas.slice(i, fim);
+    const dias = doBloco.reduce((s, x) => s + diasEntre(x.data_inicio, x.data_fim), 0);
+    blocos.push({ titulo: semTravessao(`Empresa: ${empresa}. ${doBloco.length} ${doBloco.length === 1 ? "documento" : "documentos"}, ${dias} ${dias === 1 ? "dia" : "dias"}.`), inicio: i });
+  });
+  return blocos;
+}
+
+/** Os dados de um envio em pares rótulo e valor, para a ficha que vai antes da folha do documento. */
+export function fichaDoEnvio(l: LinhaEnvio, i: number): [string, string][] {
+  const valores = linhaDoRelatorio(l, i);
+  return COLUNAS.map((c, k) => [c.titulo, valores[k]] as [string, string]).filter(([t]) => t !== "Nº");
+}
+
+/** Título de cada documento anexado: número, nome, tipo e período. */
+export function tituloDoAnexo(l: LinhaEnvio, i: number) {
+  const periodo = l.data_inicio === l.data_fim ? formatarData(l.data_inicio) : `${formatarData(l.data_inicio)} a ${formatarData(l.data_fim)}`;
+  return semTravessao(`${i + 1}. ${l.nome}, ${l.descricao_outros ? `Outros: ${l.descricao_outros}` : l.tipo}, ${periodo}`);
 }

@@ -52,10 +52,35 @@ http.createServer(async (req, res) => {
     objetos.set(alvo, { bytes: await ler(req), tipo: req.headers["content-type"] });
     return json(res, 200, { Key: alvo });
   }
+  // link assinado de download (exportações grandes): o servidor pede, o navegador baixa.
+  // O cabeçalho imita o do Supabase (filename sem acentos e filename* com o nome certo).
+  if (req.method === "POST" && (m = p.match(/^\/storage\/v1\/object\/sign\/([^/]+)\/(.+)$/))) {
+    if (!servico) return json(res, 401, { message: "sem autorização" });
+    if (!objetos.has(`${m[1]}/${m[2]}`)) return json(res, 404, { message: "Object not found" });
+    const token = randomUUID();
+    tokens.set(token, `${m[1]}/${m[2]}`);
+    return json(res, 200, { signedURL: `/object/sign/${m[1]}/${m[2]}?token=${token}` });
+  }
+  if (req.method === "GET" && (m = p.match(/^\/storage\/v1\/object\/sign\/([^/]+)\/(.+)$/))) {
+    const alvo = tokens.get(url.searchParams.get("token") ?? "");
+    const o = alvo === `${m[1]}/${m[2]}` && objetos.get(alvo);
+    if (!o) return json(res, 400, { message: "token inválido" });
+    const nome = url.searchParams.get("download");
+    res.writeHead(200, { "content-type": o.tipo || "application/octet-stream", ...(nome ? { "content-disposition": `attachment; filename="${nome.replace(/[^\x20-\x7e]|["\\]/gu, "_")}"; filename*=UTF-8''${encodeURIComponent(nome)}` } : {}) });
+    return res.end(o.bytes);
+  }
+  // listar (limpeza das exportações)
+  if (req.method === "POST" && (m = p.match(/^\/storage\/v1\/object\/list\/([^/]+)$/))) {
+    if (!servico) return json(res, 401, { message: "sem autorização" });
+    const lista = [...objetos.entries()].filter(([k]) => k.startsWith(`${m[1]}/`)).map(([k, o]) => ({ name: k.slice(m[1].length + 1), id: k, created_at: o.criado }));
+    return json(res, 200, lista);
+  }
   // envio pelo servidor
   if (req.method === "POST" && (m = p.match(/^\/storage\/v1\/object\/([^/]+)\/(.+)$/))) {
     if (!servico) return json(res, 401, { message: "sem autorização" });
-    objetos.set(`${m[1]}/${m[2]}`, { bytes: await ler(req), tipo: req.headers["content-type"] });
+    // O bucket das exportações começa sem existir: testa a criação automática
+    if (m[1] === "exportacoes" && !buckets.has(m[1])) return json(res, 400, { statusCode: "404", error: "Bucket not found", message: "Bucket not found" });
+    objetos.set(`${m[1]}/${m[2]}`, { bytes: await ler(req), tipo: req.headers["content-type"], criado: new Date().toISOString() });
     return json(res, 200, { Key: `${m[1]}/${m[2]}`, Id: randomUUID() });
   }
   if (req.method === "GET" && (m = p.match(/^\/storage\/v1\/object\/([^/]+)\/(.+)$/))) {

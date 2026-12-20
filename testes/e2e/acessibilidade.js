@@ -68,7 +68,7 @@ async function auditar(p, nome) {
   total += await auditar(celEq, 'triagem (celular, filtros abertos)');
 
   // Prévia no celular: a imagem e os botões de decisão cabem e dá para chegar neles
-  await celEq.getByRole('button', { name: /^Ver prévia do documento/ }).first().click();
+  await celEq.getByRole('button', { name: /^Ver o documento/ }).first().click();
   const janela = celEq.getByRole('dialog');
   const aceitar = janela.getByRole('button', { name: 'Aceitar documento' });
   await aceitar.scrollIntoViewIfNeeded();

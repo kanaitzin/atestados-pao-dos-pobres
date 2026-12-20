@@ -70,16 +70,17 @@ const out = (n) => tela(n);
   await s.waitForURL('**/equipe/triagem');
   await s.screenshot({ path: out('05-triagem') });
   // miniatura da lista é pequena (não baixa a foto inteira)
-  const mini = await s.locator('button[aria-label^="Ver prévia do documento"] img').first().getAttribute('src');
+  const mini = await s.locator('button[aria-label^="Ver o documento"] img').first().getAttribute('src');
   const rm = await s.request.get(B + mini);
   const tamMini = (await rm.body()).length;
   ok(rm.headers()['content-type'] === 'image/webp' && tamMini > 100 && tamMini < 30 * 1024, `miniatura reduzida (${tamMini} bytes)`);
   // prévia na própria lista
-  await s.getByRole('button', { name: /^Ver prévia do documento de Ana Demonstração/ }).first().click();
+  await s.getByRole('button', { name: /^Ver o documento de Ana Demonstração/ }).first().click();
   const previa = s.getByRole('dialog');
   await previa.locator('img, iframe').first().waitFor();
   const naPrevia = previa.locator('img');
-  ok(await naPrevia.count() ? await naPrevia.evaluate(async (i) => { await i.decode().catch(() => {}); return i.naturalWidth > 0; }) : await previa.locator('iframe').isVisible(), 'equipe vê o documento na prévia da triagem');
+  const todasCarregam = await naPrevia.evaluateAll(async (is) => (await Promise.all(is.map(async (i) => { await i.decode().catch(() => {}); return i.naturalWidth > 0; }))).every(Boolean));
+  ok(await naPrevia.count() ? todasCarregam : await previa.locator('iframe').isVisible(), `equipe vê o documento na prévia da triagem (${await previa.locator('figure').count()} arquivo(s) juntos)`);
   ok(await previa.getByRole('button', { name: 'Aceitar documento' }).isVisible(), 'prévia tem o botão Aceitar');
   ok(await previa.getByRole('button', { name: 'Recusar' }).isVisible(), 'prévia tem o botão ✕ Recusar');
   await s.screenshot({ path: out('05b-triagem-previa') });
@@ -100,10 +101,10 @@ const out = (n) => tela(n);
   await s.waitForTimeout(800);
   // aceitar direto pela prévia da lista
   await s.goto(B + '/equipe/triagem');
-  const antes = await s.getByRole('button', { name: /^Ver prévia do documento/ }).count();
-  await s.getByRole('button', { name: /^Ver prévia do documento/ }).first().click();
+  const antes = await s.getByRole('button', { name: /^Ver o documento/ }).count();
+  await s.getByRole('button', { name: /^Ver o documento/ }).first().click();
   await s.getByRole('dialog').getByRole('button', { name: 'Aceitar documento' }).click();
-  await s.waitForFunction((n) => document.querySelectorAll('button[aria-label^="Ver prévia do documento"]').length === n - 1, antes);
+  await s.waitForFunction((n) => document.querySelectorAll('button[aria-label^="Ver o documento"]').length === n - 1, antes);
   ok(!(await s.getByRole('dialog').isVisible().catch(() => false)), 'aceitar pela prévia fecha a janela e tira o envio da triagem');
   // retirada
   await s.goto(B + '/equipe/retirada');
@@ -114,30 +115,60 @@ const out = (n) => tela(n);
   console.log('retirada mês passado, linhas:', n);
   await s.locator('tbody tr th input[type=checkbox]').first().check();
   await s.screenshot({ path: out('08-retirada-selecao') });
-  const [dl] = await Promise.all([s.waitForEvent('download'), s.getByRole('button', { name: 'Baixar ZIP e mover para o Arquivo' }).click()]);
+  const [dl] = await Promise.all([s.waitForEvent('download'), s.getByRole('button', { name: 'ZIP por turma' }).click()]);
   const zipPath = path.join(SAIDA, 'baixado.zip');
   await dl.saveAs(zipPath);
-  ok(/^Atestados - .+ - \S+ de \d{4}\.zip$/.test(dl.suggestedFilename()), `nome do ZIP diz a turma e o mês (${dl.suggestedFilename()})`);
+  ok(/^Atestados - [^%]+ - \S+ de \d{4}\.zip$/.test(dl.suggestedFilename()), `nome do ZIP diz a turma e o mês (${dl.suggestedFilename()})`);
   console.log('zip:', dl.suggestedFilename(), fs.statSync(zipPath).size, 'bytes');
   await s.waitForTimeout(1000);
   console.log('aviso:', await s.locator('p.text-ok').innerText().catch(() => '-'));
   await s.goto(B + '/equipe/arquivo');
   await s.screenshot({ path: out('09-arquivo') });
+  const JSZip = require('jszip');
+  const { PDFDocument } = require('pdf-lib');
+  const baixar = async (alvo, nome) => {
+    const [d] = await Promise.all([s.waitForEvent('download', { timeout: 120000 }), alvo.click()]);
+    const destino = path.join(SAIDA, nome);
+    await d.saveAs(destino);
+    return { nome: d.suggestedFilename(), bytes: fs.readFileSync(destino) };
+  };
+  // Só a lista
   for (const [rotulo, ext, assinatura] of [['Excel', 'xlsx', 'PK'], ['Word', 'docx', 'PK'], ['PDF', 'pdf', '%PDF']]) {
-    const [baixado] = await Promise.all([s.waitForEvent('download'), s.getByRole('link', { name: rotulo, exact: true }).click()]);
-    const destino = path.join(SAIDA, 'arquivo.' + ext);
-    await baixado.saveAs(destino);
-    const inicio = fs.readFileSync(destino).subarray(0, 4).toString('latin1');
-    ok(baixado.suggestedFilename().endsWith('.' + ext) && inicio.startsWith(assinatura), `lista do Arquivo baixada em ${rotulo} (${baixado.suggestedFilename()})`);
+    const b = await baixar(s.getByRole('link', { name: `Só a lista em ${rotulo}` }), 'lista.' + ext);
+    ok(b.nome.endsWith('.' + ext) && b.bytes.subarray(0, 4).toString('latin1').startsWith(assinatura), `só a lista do Arquivo em ${rotulo} (${b.nome})`);
   }
-  // PDF único com a relação e os documentos
+  // Com os documentos, filtrando um período para ficar leve
+  await s.getByRole('link', { name: 'Mês passado' }).click();
+  await s.waitForURL('**de=**');
+  const nArq = await s.locator('tbody tr td input[type=checkbox]').count();
+  const pdfC = await baixar(s.getByRole('link', { name: 'PDF completo' }), 'completo.pdf');
+  const paginasC = (await PDFDocument.load(pdfC.bytes)).getPageCount();
+  ok(pdfC.nome.endsWith(' - com documentos.pdf') && paginasC >= 1 + nArq, `PDF completo: relação e a folha de cada um dos ${nArq} documentos, com a ficha do aprendiz (${paginasC} páginas)`);
+  const word = await JSZip.loadAsync((await baixar(s.getByRole('link', { name: 'Word completo' }), 'word.zip')).bytes);
+  const nomesW = Object.keys(word.files).filter((n) => !n.endsWith('/'));
+  const docx = await JSZip.loadAsync(await word.file(nomesW.find((n) => n.endsWith('.docx'))).async('uint8array'));
+  const xmlW = await docx.file('word/document.xml').async('string');
+  ok(nomesW.includes('LEIA-ME.txt') && nomesW.filter((n) => n.startsWith('anexos/')).length >= nArq && (xmlW.match(/<w:drawing>/g) || []).length > nArq,
+    `Word completo: pacote com o .docx, a pasta de anexos (${nomesW.filter((n) => n.startsWith('anexos/')).length}) e a folha de cada documento dentro do Word`);
+  const excel = await JSZip.loadAsync((await baixar(s.getByRole('link', { name: 'Excel completo' }), 'excel.zip')).bytes);
+  const nomesE = Object.keys(excel.files).filter((n) => !n.endsWith('/'));
+  const xlsx = await JSZip.loadAsync(await excel.file(nomesE.find((n) => n.endsWith('.xlsx'))).async('uint8array'));
+  const relsE = await xlsx.file('xl/worksheets/_rels/sheet1.xml.rels').async('string');
+  const anexosE = nomesE.filter((n) => n.startsWith('anexos/'));
+  ok(xlsx.file('xl/worksheets/sheet2.xml') && xlsx.file('xl/drawings/drawing2.xml') && anexosE.length >= nArq && relsE.includes(`Target="${encodeURI(anexosE[0])}"`),
+    'Excel completo: aba Documentos com as folhas e links "Abrir arquivo" para a pasta de anexos');
+  // Por empresa: blocos na tela
+  await s.getByLabel('Ordenar').selectOption('empresa_nome');
+  await s.getByRole('button', { name: 'Filtrar' }).click();
+  await s.waitForURL('**ordem=empresa_nome**');
+  const blocos = await s.locator('tbody tr th').allInnerTexts();
+  ok(blocos.length >= 1 && blocos.every((t) => t.trim().length > 0), `ordem por empresa separa a lista em blocos (${blocos.length} empresas)`);
+  await s.screenshot({ path: out('09b-arquivo-por-empresa') });
+  // Seleção: PDF completo só dos marcados
   await s.locator('tbody tr td input[type=checkbox]').first().check();
-  const [unico] = await Promise.all([s.waitForEvent('download'), s.getByRole('button', { name: 'Baixar PDF único' }).click()]);
-  const pdfUnico = path.join(SAIDA, 'documentos.pdf');
-  await unico.saveAs(pdfUnico);
-  const bytes = fs.readFileSync(pdfUnico);
-  const paginas = (await require('pdf-lib').PDFDocument.load(bytes)).getPageCount();
-  ok(bytes.subarray(0, 4).toString() === '%PDF' && paginas >= 2, `PDF único com relação e documentos (${paginas} páginas)`);
+  const sel = await baixar(s.getByRole('button', { name: 'PDF completo' }), 'selecao.pdf');
+  const paginasS = (await PDFDocument.load(sel.bytes)).getPageCount();
+  ok(sel.bytes.subarray(0, 4).toString() === '%PDF' && paginasS >= 2, `PDF completo da seleção (${paginasS} páginas)`);
   // celular: aprendiz vê correção
   await p.goto(B + '/aprendiz');
   await p.screenshot({ path: out('10-aprendiz-correcao'), fullPage: true });

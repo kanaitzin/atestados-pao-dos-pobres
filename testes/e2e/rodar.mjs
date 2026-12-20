@@ -104,7 +104,8 @@ const resultado = [];
 for (const r of roteiros) {
   console.log(`\n===== ${r}`);
   const codigo = await new Promise((res) => {
-    const f = spawn("node", [path.join(AQUI, r)], { cwd: AQUI, env: { ...process.env, PASTA_DADOS: DADOS, CPF1: "01234567890", ...(storage ? { SUPABASE_URL: env.SUPABASE_URL } : {}) }, stdio: "inherit" });
+    // Sem um idioma UTF-8, o Chromium troca nomes com acento ("Clínica") por "download"
+    const f = spawn("node", [path.join(AQUI, r)], { cwd: AQUI, env: { ...process.env, LANG: process.env.LANG || "C.UTF-8", PASTA_DADOS: DADOS, CPF1: "01234567890", ...(storage ? { SUPABASE_URL: env.SUPABASE_URL } : {}) }, stdio: "inherit" });
     f.on("exit", res);
   });
   resultado.push([r, codigo]);

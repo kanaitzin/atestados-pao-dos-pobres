@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["@electric-sql/pglite"],
+  serverExternalPackages: ["@electric-sql/pglite", "@hyzyla/pdfium"],
+  // O motor de PDF é lido do disco em tempo de execução: garante que ele vá junto para a Vercel
+  outputFileTracingIncludes: { "/api/**": ["./node_modules/@hyzyla/pdfium/dist/pdfium.wasm"] },
   poweredByHeader: false,
   async headers() {
     return [

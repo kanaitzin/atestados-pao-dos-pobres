@@ -1,13 +1,15 @@
 import "server-only";
 import { PDFDocument, PDFFont, PDFPage, StandardFonts, rgb } from "pdf-lib";
 import { LOGO_PNG_BASE64, LOGO_PROPORCAO } from "./logo";
-import { INSTITUICAO, SETOR, semTravessao, type Relatorio } from "./relatorio";
+import { INSTITUICAO, SETOR, fichaDoEnvio, semTravessao, tituloDoAnexo, type Relatorio } from "./relatorio";
+import type { EnvioComAnexos } from "./anexos";
 
 const CM = 72 / 2.54;
 const MARINHO = rgb(0, 0.196, 0.384);
 const TINTA = rgb(0.106, 0.165, 0.239);
 const LINHA = rgb(0.84, 0.88, 0.92);
 const CABECALHO = rgb(0.89, 0.933, 0.969);
+const BLOCO = rgb(0.80, 0.87, 0.94);
 
 // Margens ABNT: 3 cm em cima e à esquerda, 2 cm embaixo e à direita
 const PAISAGEM: [number, number] = [29.7 * CM, 21 * CM];
@@ -106,12 +108,21 @@ async function tabela(doc: PDFDocument, f: Fontes, r: Relatorio, primeira: PDFPa
   };
   const topo = linhaTabela(r.colunas.map((c) => c.titulo), f.negrito, CABECALHO);
   desenhar(topo);
-  for (const celulas of r.linhas) {
+  const blocoEm = new Map(r.blocos.map((b) => [b.inicio, b.titulo]));
+  for (const [i, celulas] of r.linhas.entries()) {
     const l = linhaTabela(celulas, f.normal);
-    if (y - l.altura < M.baixo + 30) {
+    const titulo = blocoEm.get(i);
+    const alturaBloco = titulo ? TAM * 1.25 + 2 * PAD + 4 : 0;
+    if (y - l.altura - alturaBloco < M.baixo + 30) {
       p = doc.addPage(PAISAGEM);
       y = h - M.cima;
       desenhar(topo);
+    }
+    if (titulo) {
+      // Linha da empresa, de ponta a ponta da tabela
+      p.drawRectangle({ x: M.esquerda, y: y - alturaBloco, width: largura, height: alturaBloco, color: BLOCO });
+      p.drawText(winAnsi(titulo), { x: M.esquerda + PAD, y: y - alturaBloco + PAD + 3, size: TAM + 1, font: f.negrito, color: MARINHO });
+      y -= alturaBloco;
     }
     desenhar(l);
   }
@@ -140,54 +151,62 @@ export async function relatorioPdf(r: Relatorio): Promise<Uint8Array> {
   return doc.save();
 }
 
-export type DocumentoAnexo = { titulo: string; arquivos: { mime: string; bytes: Uint8Array }[] };
-
 /**
- * Relatório + os próprios atestados, um depois do outro, para mandar à empresa num arquivo só.
- * Fotos (JPG e PNG) ocupam uma página A4 em pé; PDFs entram com as próprias páginas.
+ * Relatório + os próprios documentos, um depois do outro, para mandar à empresa num arquivo só.
+ * Cada documento começa numa página com o número da lista, o nome e os dados do envio.
+ * Fotos ocupam uma página A4 em pé; PDFs entram com as próprias páginas.
  */
-export async function dossiePdf(r: Relatorio, anexos: DocumentoAnexo[]): Promise<Uint8Array> {
+export async function dossiePdf(r: Relatorio, itens: EnvioComAnexos[]): Promise<Uint8Array> {
   const { doc, f } = await novoDocumento(r);
   const [w, h] = RETRATO;
   const larguraUtil = w - M.esquerda - M.direita;
-  for (const a of anexos) {
-    if (!a.arquivos.length) {
-      const p = doc.addPage(RETRATO);
-      const linhas = quebrar(`${a.titulo}\nArquivo apagado pela política de retenção.`, f.normal, 12, larguraUtil);
-      linhas.forEach((t, i) => p.drawText(t, { x: M.esquerda, y: h - M.cima - i * 18, size: 12, font: i ? f.normal : f.negrito, color: TINTA }));
+
+  /** Página em pé com o título e a ficha do envio; devolve onde o conteúdo pode começar. */
+  const paginaComFicha = (titulo: string, ficha: string) => {
+    const p = doc.addPage(RETRATO);
+    let y = h - M.cima;
+    for (const t of quebrar(titulo, f.negrito, 12, larguraUtil)) {
+      p.drawText(t, { x: M.esquerda, y, size: 12, font: f.negrito, color: MARINHO });
+      y -= 16;
+    }
+    for (const t of quebrar(ficha, f.normal, 9, larguraUtil)) {
+      p.drawText(t, { x: M.esquerda, y, size: 9, font: f.normal, color: TINTA });
+      y -= 12;
+    }
+    p.drawLine({ start: { x: M.esquerda, y: y + 4 }, end: { x: w - M.direita, y: y + 4 }, thickness: 0.6, color: LINHA });
+    return { p, y: y - 6 };
+  };
+
+  for (const [i, { envio, anexos }] of itens.entries()) {
+    const titulo = tituloDoAnexo(envio, i);
+    const ficha = fichaDoEnvio(envio, i).filter(([t]) => !["Aprendiz", "Documento", "Período"].includes(t)).map(([t, v]) => `${t}: ${v}`).join(". ") + ".";
+    if (!anexos.length) {
+      const { p, y } = paginaComFicha(titulo, ficha);
+      p.drawText("Arquivo apagado pela política de retenção.", { x: M.esquerda, y: y - 12, size: 12, font: f.normal, color: TINTA });
       continue;
     }
-    for (const [n, arq] of a.arquivos.entries()) {
-      const titulo = a.arquivos.length > 1 ? `${a.titulo} (arquivo ${n + 1} de ${a.arquivos.length})` : a.titulo;
-      if (arq.mime === "application/pdf") {
+    for (const [n, a] of anexos.entries()) {
+      const tituloArq = anexos.length > 1 ? `${titulo} (arquivo ${n + 1} de ${anexos.length})` : titulo;
+      if (a.mime === "application/pdf") {
         try {
-          const origem = await PDFDocument.load(arq.bytes, { ignoreEncryption: true });
-          const paginas = await doc.copyPages(origem, origem.getPageIndices());
-          paginas.forEach((pg, i) => {
-            doc.addPage(pg);
-            if (i === 0) pg.drawText(winAnsi(titulo), { x: 1 * CM, y: pg.getHeight() - 1 * CM, size: 8, font: f.normal, color: MARINHO });
-          });
+          const origem = await PDFDocument.load(a.original, { ignoreEncryption: true });
+          paginaComFicha(tituloArq, `${ficha} O documento enviado em PDF vem a seguir, com ${origem.getPageCount()} ${origem.getPageCount() === 1 ? "página" : "páginas"}.`);
+          for (const pg of await doc.copyPages(origem, origem.getPageIndices())) doc.addPage(pg);
           continue;
         } catch {
           /* cai na página de aviso abaixo */
         }
       }
-      const p = doc.addPage(RETRATO);
-      let y = h - M.cima;
-      for (const t of quebrar(titulo, f.negrito, 12, larguraUtil)) {
-        p.drawText(t, { x: M.esquerda, y, size: 12, font: f.negrito, color: MARINHO });
-        y -= 18;
-      }
-      const imagem = arq.mime === "image/jpeg" ? await doc.embedJpg(arq.bytes).catch(() => null)
-        : arq.mime === "image/png" ? await doc.embedPng(arq.bytes).catch(() => null) : null;
+      const { p, y } = paginaComFicha(tituloArq, ficha);
+      const imagem = a.imagens[0] ? await doc.embedJpg(a.imagens[0].bytes).catch(() => null) : null;
       if (imagem) {
-        const alturaUtil = y - 8 - M.baixo;
+        const alturaUtil = y - M.baixo;
         const escala = Math.min(larguraUtil / imagem.width, alturaUtil / imagem.height);
         const iw = imagem.width * escala, ih = imagem.height * escala;
-        p.drawImage(imagem, { x: M.esquerda + (larguraUtil - iw) / 2, y: y - 8 - ih, width: iw, height: ih });
+        p.drawImage(imagem, { x: M.esquerda + (larguraUtil - iw) / 2, y: y - ih, width: iw, height: ih });
       } else {
-        const aviso = "Este formato não pode ser colocado no PDF. Baixe o ZIP para ver o arquivo original.";
-        quebrar(aviso, f.normal, 12, larguraUtil).forEach((t, i) => p.drawText(t, { x: M.esquerda, y: y - 10 - i * 18, size: 12, font: f.normal, color: TINTA }));
+        const aviso = `Este formato não pode ser mostrado no PDF. O arquivo original está no pacote do Excel ou do Word completo, em ${a.caminho}.`;
+        quebrar(aviso, f.normal, 12, larguraUtil).forEach((t, k) => p.drawText(t, { x: M.esquerda, y: y - 12 - k * 18, size: 12, font: f.normal, color: TINTA }));
       }
     }
   }

@@ -9,14 +9,16 @@ Quem ainda não tem acesso pede para uma administradora cadastrar o e-mail em **
 ## O caminho de um atestado
 
 ```
-Aprendiz envia → Triagem → Para retirar → (Baixar PDF único ou ZIP) → Arquivo
+Aprendiz envia → Triagem → Para retirar → (Baixar com os documentos) → Arquivo
                      ↘ Com o aprendiz (correção ou recusado)
 ```
 
 ### 1. Triagem: conferir o que chegou
 O número azul ao lado de **Triagem** mostra quantos documentos esperam conferência. A fila começa pelo mais antigo.
 
-Na lista, cada linha mostra uma **miniatura** do documento. Clique nela para ver a **prévia grande** sem sair da lista. Ali mesmo dá para **✓ Aceitar documento**, **Pedir correção** ou **✕ Recusar**. Para ver todos os arquivos, girar ou ampliar, use **Abrir o envio completo**.
+Em **todas as listas**, cada linha mostra uma **miniatura** do documento com um **olhinho** (foto ou a primeira página do PDF). Um número no canto mostra quando o aprendiz mandou mais de um arquivo (frente e verso, por exemplo). Clique na miniatura para ver **todos os arquivos do envio juntos**, um embaixo do outro, sem sair da lista. Cada arquivo tem **Abrir em outra aba** e **Baixar**.
+
+Na Triagem, a mesma janela tem **✓ Aceitar documento**, **Pedir correção** e **✕ Recusar**. Para girar ou ampliar, use **Abrir o envio completo**.
 
 Confira:
 - dá para ler, e o documento aparece inteiro;
@@ -36,28 +38,39 @@ Depois de decidir, o sistema já abre o próximo da fila.
 ### 2. Para retirar: separar e baixar
 Aqui ficam os aceitos que ainda não foram baixados.
 1. Use os filtros: **Este mês**, **Mês passado** ou as datas, mais curso, turma, turno e empresa.
-2. Marque os documentos (ou **Selecionar todos**).
-3. Escolha como baixar:
-   - **Baixar PDF único e mover para o Arquivo**: um só PDF, pronto para mandar à empresa. Primeiro vem a relação (com o símbolo do Pão dos Pobres, no padrão ABNT), depois uma cópia de cada documento, na mesma ordem.
-   - **Baixar ZIP e mover para o Arquivo**: **uma pasta por turma**, arquivos com nome padronizado (aprendiz, tipo, empresa, datas, protocolo) e um `resumo.csv`.
+2. Marque os documentos (ou **Selecionar todos**, ou a caixa do título de uma turma ou empresa para marcar o grupo inteiro).
+3. Em **Baixar com os documentos**, escolha:
+   - **PDF completo**: um só PDF. Primeiro a relação (com o símbolo do Pão dos Pobres, no padrão ABNT), depois, para cada aprendiz, a ficha (nome, turma, empresa, documento, datas, dias, protocolo) e a folha do documento, na mesma ordem da relação. O jeito mais simples de mandar ao RH.
+   - **Word completo**: um ZIP com o arquivo Word e a pasta `anexos`. No Word, cada aprendiz tem a ficha, a imagem do documento e o link **Abrir o arquivo original**.
+   - **Excel completo**: um ZIP com a planilha e a pasta `anexos`. Na aba **Atestados**, a coluna **Folha** leva à imagem do documento (aba **Documentos**) e a coluna **Arquivo original** abre o arquivo.
+   - **ZIP por turma**: só os arquivos originais, **uma pasta por turma**, com nome padronizado (aprendiz, tipo, empresa, datas, protocolo) e um `resumo.csv`.
+4. Deixe marcado **Mover para o Arquivo ao baixar** para o que foi baixado sair de "Para retirar": assim ninguém baixa duas vezes.
 
-O nome do ZIP e do PDF único já diz a empresa, a turma ou o curso (quando são os mesmos em todos os documentos marcados), a quantidade e o período.
-O que foi baixado sai de "Para retirar" e vai para o **Arquivo**: assim ninguém baixa duas vezes.
+**Word e Excel completos:** antes de abrir, **descompacte o ZIP** (no Windows, botão direito e **Extrair tudo**). Os links para os arquivos originais só funcionam com a pasta `anexos` ao lado do arquivo. Para mandar ao RH, mande o ZIP inteiro. Tem um `LEIA-ME.txt` dentro explicando isso.
 
-### Baixar a lista em Excel, Word ou PDF
-Em todas as listas, no alto à direita, **Baixar lista: Excel, Word, PDF** gera a lista com os filtros que estão na tela. Os três saem no padrão ABNT (folha A4 deitada, margens de 3 cm em cima e à esquerda e de 2 cm embaixo e à direita, Times New Roman, página numerada no canto) e com o símbolo do Pão dos Pobres. No Excel, os dias de falta vêm separados por mês (um atestado de 30/10 a 02/11 conta dias em outubro e em novembro).
+O nome do arquivo baixado já diz a empresa, a turma ou o curso (quando são os mesmos em todos os documentos marcados), a quantidade e o período.
+Arquivos grandes (muitos documentos) levam alguns segundos para ficar prontos. O limite é de 300 documentos por vez: acima disso, filtre por período, empresa ou turma.
+
+### Baixar a lista inteira, com ou sem os documentos
+Em todas as listas, no alto à direita:
+- **Baixar com os documentos: PDF completo, Word completo, Excel completo** gera, com os filtros que estão na tela, a relação seguida da folha de cada documento (como no passo 2 acima), sem precisar marcar nada.
+- **Só a lista, sem os documentos: Excel, Word, PDF** gera só a relação.
+
+Os dois Os três saem no padrão ABNT (folha A4 deitada, margens de 3 cm em cima e à esquerda e de 2 cm embaixo e à direita, Times New Roman, página numerada no canto) e com o símbolo do Pão dos Pobres. No Excel, os dias de falta vêm separados por mês (um atestado de 30/10 a 02/11 conta dias em outubro e em novembro).
 
 O nome do arquivo leva os filtros escolhidos, por exemplo `Atestados - Para retirar - Empresa X - Suporte em TI - novembro de 2026.xlsx`. Sem período escolhido, leva a data em que foi emitido.
 
 ### Ordem da lista
 No campo **Ordenar** dos filtros:
-- **Data de envio, mais antigos** ou **mais recentes**: ordem cronológica;
-- **Nome do aprendiz (A a Z)**: ordem alfabética.
+- **Nome do aprendiz (A a Z)**: ordem alfabética. Junto com o período (**de** e **até**), dá a lista de A a Z de um dia ou de um mês;
+- **Data do atestado, mais antigos** ou **mais recentes primeiro**: ordem cronológica;
+- **Por empresa, nomes de A a Z**: um bloco por empresa e, dentro dele, os aprendizes em ordem alfabética;
+- **Por empresa, pela data do atestado**: um bloco por empresa e, dentro dele, a ordem das datas.
 
-A ordem escolhida vale para a tela, para a lista baixada e para o PDF único.
+Para mandar a uma empresa só, escolha a empresa no filtro **Empresa**. A ordem escolhida vale para a tela e para tudo o que for baixado, com ou sem os documentos. Nas ordens por empresa, o arquivo baixado também sai separado em blocos, com o total de documentos e de dias de cada empresa.
 
 ### 3. Arquivo
-Tudo que já foi retirado. Dá para **Baixar ZIP de novo**, **Baixar PDF único** ou **Devolver para "Para retirar"**, se foi movido por engano.
+Tudo que já foi retirado. Dá para baixar de novo em qualquer formato (marque e use **Baixar com os documentos**) ou **Devolver para "Para retirar"**, se foi movido por engano.
 
 ### 4. Com o aprendiz
 Correções pedidas que o aprendiz ainda não reenviou, e documentos recusados. Serve para cobrar quem está pendente.
@@ -84,6 +97,7 @@ Em **Divulgação** está o cartaz A4 com QR code para imprimir e colar nas sala
 Atestado é **dado de saúde**, e muitos aprendizes são menores de idade.
 - Abra e baixe atestados só nos computadores da Fundação, nunca no celular pessoal.
 - Não encaminhe atestados por WhatsApp ou e-mail pessoal. Sugestão: para a empresa, mande só o que ela precisa (datas e dias, como na lista em Excel ou PDF), e o documento só quando ela exigir.
-- Depois de usar o ZIP ou o PDF único, guarde no local oficial da Fundação e apague da pasta de Downloads.
+- Depois de usar o PDF, o Word, o Excel ou o ZIP, guarde no local oficial da Fundação e apague da pasta de Downloads.
+- Cada documento que sai num arquivo baixado também fica registrado, com o nome de quem baixou.
 - Cada abertura de documento fica registrada com o nome de quem abriu.
 - Ao sair do computador, clique em **Sair**.

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { VISOES, listarEnvios, opcoesFiltro, rotuloOrdem, type Filtros, type LinhaEnvio, type Visao } from "@/lib/consultas";
+import { VISOES, listarEnvios, opcoesFiltro, porEmpresa, rotuloOrdem, type Filtros, type LinhaEnvio, type Visao } from "@/lib/consultas";
+import { query } from "@/lib/db";
 import { equipeAtual } from "@/lib/sessao";
 import { anexo, montarNome, periodoNoNome } from "@/lib/nome-arquivo";
 import { STATUS, TURNOS, diasEntre, diasPorMes, formatarData, hojeEmPortoAlegre } from "@/lib/regras";
@@ -8,6 +9,13 @@ import { relatorioXlsx } from "@/lib/documentos/xlsx";
 import { relatorioDocx } from "@/lib/documentos/docx";
 import { relatorioPdf } from "@/lib/documentos/pdf";
 import { linhaCsv } from "./csv";
+import { ehCompleto, gerarCompleto } from "@/lib/documentos/pacote";
+import { entregar } from "@/lib/documentos/entrega";
+
+// Relatórios com os documentos levam alguns segundos a mais
+export const maxDuration = 120;
+/** Acima disso, o relatório com os documentos fica pesado demais para um e-mail: melhor filtrar. */
+export const MAX_COMPLETO = 300;
 
 const TIPOS = {
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -72,7 +80,10 @@ function csv(nomeArquivo: string, linhas: LinhaEnvio[]) {
   });
 }
 
-/** A lista filtrada como documento: ?formato=xlsx | docx | pdf (ou csv), com os mesmos filtros e a ordem da tela. */
+/**
+ * A lista filtrada como documento, com os mesmos filtros e a ordem da tela.
+ * ?formato=xlsx | docx | pdf (só a lista), pdf_completo | docx_completo | xlsx_completo (com os documentos) ou csv.
+ */
 export async function GET(req: Request) {
   const u = await equipeAtual();
   if (!u) return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });
@@ -81,7 +92,11 @@ export async function GET(req: Request) {
   const [linhas, opcoes] = await Promise.all([listarEnvios(visao, p, 5000), opcoesFiltro()]);
   const nomeArquivo = nomeDaLista(visao, p, opcoes);
   const formato = p.formato ?? "csv";
-  if (!(formato in TIPOS)) return csv(nomeArquivo, linhas);
+  const completo = ehCompleto(formato);
+  if (!(formato in TIPOS) && !completo) return csv(nomeArquivo, linhas);
+  if (completo && linhas.length > MAX_COMPLETO) {
+    return new Response(`São ${linhas.length} documentos. Com os documentos junto, o limite é ${MAX_COMPLETO} por vez: filtre por período, empresa ou turma e baixe de novo.`, { status: 413, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  }
 
   const r = montarRelatorio({
     lista: VISOES[visao].titulo,
@@ -90,7 +105,15 @@ export async function GET(req: Request) {
     ordem: rotuloOrdem(visao, p.ordem),
     geradoPor: u.nome,
     nomeArquivo,
+    porEmpresa: porEmpresa(p.ordem),
   });
+  if (completo) {
+    const gerado = await gerarCompleto(formato, r, linhas);
+    // Cada documento que sai num relatório fica registrado, como uma abertura
+    const ids = linhas.flatMap((l) => l.arquivos.map((a) => a.id));
+    if (ids.length) await query("insert into log_acesso (usuario_id, arquivo_id, acao) select $1, unnest($2::uuid[]), $3", [u.id, ids, `baixar_${formato}`]);
+    return entregar(gerado, "link");
+  }
   const f = formato as keyof typeof TIPOS;
   const bytes = f === "xlsx" ? await relatorioXlsx(r) : f === "docx" ? await relatorioDocx(r) : await relatorioPdf(r);
   return new Response(bytes as BodyInit, {

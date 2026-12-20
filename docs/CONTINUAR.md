@@ -1,13 +1,29 @@
 # Para continuar daqui
 
-Anotado em 19/12/2026. O trabalho é dividido entre duas contas do Claude: **esta anotação é a passagem de bastão**.
-Quem continuar deve ler esta página primeiro. Tudo está na `main`, e o site no ar já tem a última versão.
+Anotado em 20/12/2026. O trabalho é dividido entre duas contas do Claude: **esta anotação é a passagem de bastão**.
+Quem continuar deve ler esta página primeiro.
+
+**Aguardando o usuário:** a branch `documentos-nos-relatorios` (relatórios com os próprios documentos, veja abaixo) foi enviada e
+**ainda não está na `main`**. Os testes passaram; falta o usuário autorizar juntar na `main`.
 
 ## Estado atual
 - **`main` = site no ar:** https://atestados-pao-dos-pobres.vercel.app (demonstração, dados fictícios). A Vercel publica sozinha a cada push na `main`.
 - **Testes:** todos passam na `main` (GitHub Actions: tipos, unidade, build, Postgres, navegador, primeiro dia, demonstração).
 - **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`): já estão na `main`; podem ser apagadas.
+- **Dependências novas** (na branch `documentos-nos-relatorios`): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
+
+## Feito em 20/12/2026 (branch `documentos-nos-relatorios`)
+Pedido do usuário: "o cerne do sistema é a documentação que os jovens enviam": ver o documento em todas as listas e mandar ao RH das empresas relatórios **com os documentos junto**.
+1. **Olhinho em todas as listas:** miniatura (foto ou primeira página do PDF) com um olho; abre todos os arquivos do envio juntos, cada um com "Abrir em outra aba" e "Baixar".
+2. **Baixar com os documentos** (no alto da lista e na seleção): **PDF completo** (relação, depois ficha e folha de cada aprendiz), **Word completo** e **Excel completo** (ZIP com o arquivo, a pasta `anexos/` e um LEIA-ME; links para abrir cada original). O ZIP por turma continua. "Só a lista" continua em Excel, Word e PDF.
+3. **Ordens novas:** por empresa com nomes de A a Z e por empresa pela data, com um bloco por empresa na tela e nos documentos. Ordem "data" agora é pela data do atestado.
+4. **Downloads grandes na Vercel** (limite de 4,5 MB por resposta): o arquivo vai para o bucket privado `exportacoes` do Supabase (criado sozinho) e baixa por link de 10 minutos; é apagado depois de 30 minutos.
+5. **Demonstração:** os dados fictícios agora têm fotos (inclinadas, como foto de celular), frente e verso e PDFs, para a prévia parecer real.
+6. **Junção com o trabalho da outra conta (menu lateral, nomes dos arquivos):** os relatórios usam os nomes de `nome-arquivo.ts` (ex.: `Atestados - Arquivo - novembro de 2026 - com documentos.pdf`). Achado e corrigido: a biblioteca do Supabase codificava duas vezes o nome do download ("Clínica" chegava como "Cl%C3%ADnica"); agora o nome vai no link pelo nosso código (`storage.ts`). Os testes no navegador usam idioma UTF-8 (sem isso, o Chromium troca nomes com acento por "download").
+7. **Testes:** 41 de unidade; navegador nos modos local, Supabase simulado, Postgres e demonstração: tudo passou, acessibilidade sem problemas.
+
+Para o site de demonstração mostrar as fotos fictícias novas, é preciso recomeçar os dados (`DEMONSTRACAO.md`, "Recomeçar do zero") depois de juntar na `main`.
 
 ## Feito em 18 e 19/12/2026
 1. Menu lateral, nomes dos arquivos baixados e faixa de demonstração discreta (detalhes mais abaixo).
@@ -28,7 +44,7 @@ Quem continuar deve ler esta página primeiro. Tudo está na `main`, e o site no
 
 **Próxima fase (código, precisa de decisões do usuário):**
 - [ ] Lembrete por e-mail para quem não reenviou a correção (depois de quantos dias?).
-- [ ] Relatório por mês e por empresa (faltas, prazo de 48h).
+- [ ] Relatório por mês e por empresa com totais (faltas, prazo de 48h). Já existe a ordem por empresa com blocos e total de dias por empresa.
 - [ ] Visão do educador (só as faltas da própria turma, sem ver os atestados).
 - [ ] Migrar o histórico de atestados antigos.
 

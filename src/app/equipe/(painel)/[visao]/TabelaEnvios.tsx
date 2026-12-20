@@ -9,8 +9,34 @@ type Linha = {
   id: string; protocolo: string; nome: string; turma: string | null; turno: string | null; empresa: string | null;
   tipo: string; descricao_outros: string | null; data_inicio: string; data_fim: string; criado_em: string; no_prazo: boolean;
   status: string; retirado_em: string | null; retirado_por: string | null; n_arquivos: number;
-  previa_id: string | null; previa_mime: string | null;
+  arquivos: { id: string; mime: string }[];
 };
+
+/** Formatos para mandar à empresa: sempre com os próprios documentos. */
+const FORMATOS = [
+  { formato: "pdf_completo", rotulo: "PDF completo" },
+  { formato: "docx_completo", rotulo: "Word completo" },
+  { formato: "xlsx_completo", rotulo: "Excel completo" },
+  { formato: "zip", rotulo: "ZIP por turma" },
+] as const;
+type Formato = (typeof FORMATOS)[number]["formato"];
+
+/** Baixa o que o servidor gerou: o próprio arquivo ou, se for grande, um link temporário. */
+export async function baixarResposta(r: Response, reserva: string) {
+  if ((r.headers.get("Content-Type") ?? "").includes("application/json")) {
+    const { url, erro } = (await r.json()) as { url?: string; erro?: string };
+    if (!url) throw new Error(erro ?? "Não foi possível gerar o arquivo.");
+    Object.assign(document.createElement("a"), { href: url }).click();
+    return;
+  }
+  const blob = await r.blob();
+  // Nome com acentos vem em filename* (veja nome-arquivo.ts)
+  const codificado = r.headers.get("Content-Disposition")?.match(/filename\*=UTF-8''([^;]+)/)?.[1];
+  const arquivo = codificado ? decodeURIComponent(codificado) : reserva;
+  const url = URL.createObjectURL(blob);
+  Object.assign(document.createElement("a"), { href: url, download: arquivo }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
 
 const dataBR = (iso: string) => iso.slice(8, 10) + "/" + iso.slice(5, 7);
 const quando = (iso: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(iso));
@@ -25,26 +51,22 @@ export function TabelaEnvios({ visao, linhas, ordem, de, ate }: { visao: string;
   const todos = linhas.length > 0 && marcados.size === linhas.length;
 
   const alternar = (id: string) => setMarcados((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const alternarTurma = (turma: string | null) => {
-    const ids = linhas.filter((l) => l.turma === turma).map((l) => l.id);
+  const [mover, setMover] = useState(true);
+  const alternarGrupo = (ids: string[]) => {
     const tudo = ids.every((id) => marcados.has(id));
     setMarcados((s) => { const n = new Set(s); ids.forEach((id) => (tudo ? n.delete(id) : n.add(id))); return n; });
   };
 
-  async function baixar(mover: boolean, formato: "zip" | "pdf" = "zip") {
-    const nome = formato === "pdf" ? "o PDF" : "o ZIP";
-    setOcupado(mover ? `Preparando ${nome} e movendo para o Arquivo…` : `Preparando ${nome}…`);
+  async function baixar(formato: Formato) {
+    const moverAgora = visao === "retirada" && mover;
+    const rotulo = FORMATOS.find((f) => f.formato === formato)!.rotulo;
+    setOcupado(`Preparando ${rotulo} com ${marcados.size} documento(s)${moverAgora ? " e movendo para o Arquivo" : ""}…`);
     setAviso(null);
     try {
-      const r = await fetch("/api/equipe/zip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: [...marcados], mover, formato, ordem, de, ate }) });
-      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro ?? `Não foi possível gerar ${nome}.`);
-      const blob = await r.blob();
-      const codificado = r.headers.get("Content-Disposition")?.match(/filename\*=UTF-8''([^;]+)/)?.[1];
-      const arquivo = codificado ? decodeURIComponent(codificado) : `Atestados.${formato}`;
-      const url = URL.createObjectURL(blob);
-      Object.assign(document.createElement("a"), { href: url, download: arquivo }).click();
-      URL.revokeObjectURL(url);
-      setAviso(mover ? `${marcados.size} documento(s) baixado(s) e movido(s) para o Arquivo.` : `${marcados.size} documento(s) baixado(s).`);
+      const r = await fetch("/api/equipe/zip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: [...marcados], mover: moverAgora, formato, ordem, de, ate }) });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro ?? `Não foi possível gerar ${rotulo}.`);
+      await baixarResposta(r, `Atestados.${formato === "zip" ? "zip" : "pdf"}`);
+      setAviso(moverAgora ? `${marcados.size} documento(s) baixado(s) e movido(s) para o Arquivo.` : `${marcados.size} documento(s) baixado(s).`);
       setMarcados(new Set());
       router.refresh();
     } catch (e) {
@@ -63,12 +85,15 @@ export function TabelaEnvios({ visao, linhas, ordem, de, ate }: { visao: string;
     router.refresh();
   }
 
+  // Blocos: por empresa quando a ordem pede; por turma no padrão de "Para retirar"
   const grupos = useMemo(() => {
-    if (visao !== "retirada") return [{ turma: null as string | null, linhas, titulo: null as string | null }];
+    const chave = ordem === "empresa_nome" || ordem === "empresa_data" ? (l: Linha) => l.empresa ?? "Sem empresa"
+      : visao === "retirada" && !ordem ? (l: Linha) => l.turma ?? "Sem turma" : null;
+    if (!chave) return [{ linhas, titulo: null as string | null }];
     const m = new Map<string, Linha[]>();
-    for (const l of linhas) m.set(l.turma ?? "Sem turma", [...(m.get(l.turma ?? "Sem turma") ?? []), l]);
-    return [...m].map(([titulo, ls]) => ({ turma: ls[0].turma, linhas: ls, titulo }));
-  }, [linhas, visao]);
+    for (const l of linhas) m.set(chave(l), [...(m.get(chave(l)) ?? []), l]);
+    return [...m].map(([titulo, ls]) => ({ linhas: ls, titulo }));
+  }, [linhas, visao, ordem]);
 
   if (!linhas.length) {
     const vazio: Record<string, string> = {
@@ -87,22 +112,20 @@ export function TabelaEnvios({ visao, linhas, ordem, de, ate }: { visao: string;
         {selecionavel && marcados.size > 0 && (
           <div className="flex flex-wrap items-center gap-2 rounded-xl bg-marinho px-3 py-2 text-white">
             <span className="px-1 text-sm font-bold">{marcados.size} selecionado(s)</span>
+            <span className="px-1 text-sm">Baixar com os documentos:</span>
+            {FORMATOS.map((f) => (
+              <button key={f.formato} onClick={() => baixar(f.formato)} disabled={!!ocupado} className="botao min-h-9 bg-white px-3 text-sm text-marinho hover:bg-azul-claro">
+                {f.rotulo}
+              </button>
+            ))}
             {visao === "retirada" && (
-              <>
-                <button onClick={() => baixar(true)} disabled={!!ocupado} className="botao min-h-9 bg-white px-3 text-sm text-marinho hover:bg-azul-claro">
-                  Baixar ZIP e mover para o Arquivo
-                </button>
-                <button onClick={() => baixar(true, "pdf")} disabled={!!ocupado} className="botao min-h-9 bg-white px-3 text-sm text-marinho hover:bg-azul-claro">
-                  Baixar PDF único e mover para o Arquivo
-                </button>
-              </>
+              <label className="flex items-center gap-2 px-1 text-sm">
+                <input type="checkbox" checked={mover} onChange={(e) => setMover(e.target.checked)} className="size-4 accent-white" />
+                Mover para o Arquivo ao baixar
+              </label>
             )}
             {visao === "arquivo" && (
-              <>
-                <button onClick={() => baixar(false)} disabled={!!ocupado} className="botao min-h-9 bg-white px-3 text-sm text-marinho hover:bg-azul-claro">Baixar ZIP de novo</button>
-                <button onClick={() => baixar(false, "pdf")} disabled={!!ocupado} className="botao min-h-9 bg-white px-3 text-sm text-marinho hover:bg-azul-claro">Baixar PDF único</button>
-                <button onClick={devolver} disabled={!!ocupado} className="botao min-h-9 border border-white/40 px-3 text-sm hover:bg-white/10">Devolver para “Para retirar”</button>
-              </>
+              <button onClick={devolver} disabled={!!ocupado} className="botao min-h-9 border border-white/40 px-3 text-sm hover:bg-white/10">Devolver para “Para retirar”</button>
             )}
           </div>
         )}
@@ -119,7 +142,7 @@ export function TabelaEnvios({ visao, linhas, ordem, de, ate }: { visao: string;
                   <input type="checkbox" aria-label="Selecionar todos" checked={todos} onChange={() => setMarcados(todos ? new Set() : new Set(linhas.map((l) => l.id)))} className="size-4 accent-azul" />
                 </th>
               )}
-              <th className="w-16 px-3 py-3">Prévia</th>
+              <th className="w-16 px-3 py-3">Ver</th>
               <th className="px-3 py-3">Aprendiz</th>
               {visao !== "retirada" && <th className="px-3 py-3">Turma</th>}
               <th className="px-3 py-3">Empresa</th>
@@ -134,9 +157,9 @@ export function TabelaEnvios({ visao, linhas, ordem, de, ate }: { visao: string;
             <tbody key={g.titulo ?? "todos"} className="divide-y divide-linha/70">
               {g.titulo && (
                 <tr className="bg-azul-claro/50">
-                  <th colSpan={9} className="px-3 py-2 text-left">
+                  <th colSpan={(selecionavel ? 1 : 0) + (visao !== "retirada" ? 1 : 0) + 8} className="px-3 py-2 text-left">
                     <label className="flex items-center gap-3 font-bold text-marinho">
-                      <input type="checkbox" className="size-4 accent-azul" checked={g.linhas.every((l) => marcados.has(l.id))} onChange={() => alternarTurma(g.turma)} />
+                      {selecionavel && <input type="checkbox" aria-label={`Selecionar todos de ${g.titulo}`} className="size-4 accent-azul" checked={g.linhas.every((l) => marcados.has(l.id))} onChange={() => alternarGrupo(g.linhas.map((l) => l.id))} />}
                       {g.titulo} <span className="font-normal text-suave">· {g.linhas.length}</span>
                     </label>
                   </th>
@@ -153,8 +176,8 @@ export function TabelaEnvios({ visao, linhas, ordem, de, ate }: { visao: string;
                     <PreviaEnvio
                       triagem={visao === "triagem"}
                       d={{
-                        id: l.id, nome: l.nome, protocolo: l.protocolo, noPrazo: l.no_prazo, nArquivos: l.n_arquivos,
-                        previaId: l.previa_id, previaMime: l.previa_mime,
+                        id: l.id, nome: l.nome, protocolo: l.protocolo, noPrazo: l.no_prazo, arquivos: l.arquivos,
+                        turma: l.turma, empresa: l.empresa,
                         documento: l.descricao_outros ? `Outros: ${l.descricao_outros}` : l.tipo,
                         periodo: l.data_inicio === l.data_fim ? dataBR(l.data_inicio) : `${dataBR(l.data_inicio)} a ${dataBR(l.data_fim)}`,
                       }}
