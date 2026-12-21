@@ -49,9 +49,17 @@ async function criarPostgres(url: string): Promise<Db> {
     // plano gratuito quando a Vercel abre várias instâncias juntas (o site responde "Algo deu errado").
     prepare: !modoTransacao(url),
     max: process.env.VERCEL ? 2 : 5,
-    idle_timeout: process.env.VERCEL ? 20 : undefined,
+    // Conexão parada por 5 segundos é fechada e devolve a vaga ao pooler.
+    idle_timeout: process.env.VERCEL ? 5 : undefined,
     types: { date: { to: DATE_OID, from: [DATE_OID], serialize: (x: string) => x, parse: (x: string) => x } },
   });
+  if (process.env.VERCEL) {
+    // A Vercel congela a cópia do site logo depois de responder, e uma cópia congelada não fecha nada:
+    // as conexões ficavam presas e, somadas, esgotavam as vagas do banco por vários minutos.
+    // Isto mantém a cópia acordada até as conexões paradas serem fechadas.
+    const { attachDatabasePool } = await import("@vercel/functions");
+    attachDatabasePool(sql);
+  }
   const query: Q = async (text, params) => (await sql.unsafe(text, (params ?? []) as never[])) as never;
   return {
     query,
