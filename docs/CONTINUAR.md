@@ -6,18 +6,18 @@ autorização do usuário, e está no ar.
 
 A branch `conexao-transaction-pooler` também foi juntada na `main` em 21/12/2026, com autorização do usuário.
 A branch `conexoes-fecham-sozinhas` também foi juntada na `main` em 21/12/2026, com autorização do usuário.
-A branch `relatorios-resistentes` foi enviada e **ainda não está na `main`** (falta o usuário autorizar).
+A branch `relatorios-resistentes` também foi juntada na `main` em 21/12/2026, com autorização do usuário.
 **Aguardando o usuário:** trocar o `DATABASE_URL` na Vercel pelo endereço do Transaction pooler (porta 6543) e publicar de novo
 (veja "Feito em 21/12/2026"). Depois disso, conferir o site no ar.
 
 ## Estado atual
 - **`main` = site no ar:** https://atestados-pao-dos-pobres.vercel.app (demonstração, dados fictícios). A Vercel publica sozinha a cada push na `main`.
 - **Testes:** todos passam na `main` (GitHub Actions: tipos, unidade, build, Postgres, navegador, primeiro dia, demonstração).
-- **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`, `conexao-transaction-pooler`, `conexoes-fecham-sozinhas`): já estão na `main`; podem ser apagadas.
+- **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`, `conexao-transaction-pooler`, `conexoes-fecham-sozinhas`, `relatorios-resistentes`): já estão na `main`; podem ser apagadas.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
-## Feito em 21/12/2026 (branch `relatorios-resistentes`)
+## Feito em 21/12/2026 (branch `relatorios-resistentes`, na `main` desde 21/12/2026)
 - Teste de carga no site no ar (3 pessoas ao mesmo tempo, abrindo listas e baixando relatórios com documentos): o login e as listas
   aguentaram depois de `conexoes-fecham-sozinhas`, mas alguns relatórios com documentos deram erro 500 (intermitente; sozinhos, funcionam).
 - **Banco** (`src/lib/nova-tentativa.ts`, usado por `query` e `transacao` em `db.ts`): quando falta vaga no pooler ou a conexão demora,
