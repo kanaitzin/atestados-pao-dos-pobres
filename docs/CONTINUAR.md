@@ -1,19 +1,17 @@
 # Para continuar daqui
 
 Anotado em 20/12/2026. O trabalho é dividido entre duas contas do Claude: **esta anotação é a passagem de bastão**.
-Quem continuar deve ler esta página primeiro.
-
-**Aguardando o usuário:** a branch `documentos-nos-relatorios` (relatórios com os próprios documentos, veja abaixo) foi enviada e
-**ainda não está na `main`**. Os testes passaram; falta o usuário autorizar juntar na `main`.
+Quem continuar deve ler esta página primeiro. Tudo está na `main` (a branch `documentos-nos-relatorios` foi juntada em 21/12/2026,
+com autorização do usuário), e o site no ar já tem a última versão.
 
 ## Estado atual
 - **`main` = site no ar:** https://atestados-pao-dos-pobres.vercel.app (demonstração, dados fictícios). A Vercel publica sozinha a cada push na `main`.
 - **Testes:** todos passam na `main` (GitHub Actions: tipos, unidade, build, Postgres, navegador, primeiro dia, demonstração).
-- **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`): já estão na `main`; podem ser apagadas.
-- **Dependências novas** (na branch `documentos-nos-relatorios`): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
+- **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`): já estão na `main`; podem ser apagadas.
+- **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
-## Feito em 20/12/2026 (branch `documentos-nos-relatorios`)
+## Feito em 20/12/2026 (branch `documentos-nos-relatorios`, na `main` desde 21/12/2026)
 Pedido do usuário: "o cerne do sistema é a documentação que os jovens enviam": ver o documento em todas as listas e mandar ao RH das empresas relatórios **com os documentos junto**.
 1. **Olhinho em todas as listas:** miniatura (foto ou primeira página do PDF) com um olho; abre todos os arquivos do envio juntos, cada um com "Abrir em outra aba" e "Baixar".
 2. **Baixar com os documentos** (no alto da lista e na seleção): **PDF completo** (relação, depois ficha e folha de cada aprendiz), **Word completo** e **Excel completo** (ZIP com o arquivo, a pasta `anexos/` e um LEIA-ME; links para abrir cada original). O ZIP por turma continua. "Só a lista" continua em Excel, Word e PDF.
