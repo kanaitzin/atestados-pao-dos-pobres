@@ -2,6 +2,7 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { emDemonstracao } from "./demo";
+import { comNovaTentativa } from "./nova-tentativa";
 
 /**
  * Camada fina sobre SQL puro, igual para os dois bancos:
@@ -129,5 +130,7 @@ function db(): Promise<Db> {
   return globalDb.__db;
 }
 
-export const query: Q = async (sql, params) => (await db()).query(sql, params);
-export const transacao = async <T,>(fn: (q: Q) => Promise<T>) => (await db()).tx(fn);
+export const query: Q = (sql, params) => comNovaTentativa(async () => (await db()).query(sql, params));
+// A transação só é repetida se falhou antes de começar (ao pegar a conexão), nunca no meio.
+export const transacao = <T,>(fn: (q: Q) => Promise<T>) =>
+  comNovaTentativa(async (comecou) => (await db()).tx((q) => { comecou(); return fn(q); }));

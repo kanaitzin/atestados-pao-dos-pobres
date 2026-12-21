@@ -57,6 +57,17 @@ const local: Driver = {
 };
 
 // ---------- supabase ----------
+/** Repete uma operação do Storage que falhou (até 3 vezes, com pausas curtas). Ler e enviar o mesmo arquivo de novo não tem efeito colateral. */
+async function tentarDeNovo<T>(fn: () => Promise<T>, vezes = 3): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (erro) {
+      if (i >= vezes) throw erro;
+      await new Promise((r) => setTimeout(r, 300 * i));
+    }
+  }
+}
 const BUCKET = process.env.SUPABASE_BUCKET || "atestados";
 let cliente: Promise<SupabaseClient> | undefined;
 function supa() {
@@ -77,9 +88,12 @@ const supabase: Driver = {
     if (error) throw new Error(`Storage: ${error.message}`);
   },
   async ler(storagePath) {
-    const { data, error } = await (await supa()).storage.from(BUCKET).download(validar(storagePath));
-    if (error || !data) throw new Error(`Storage: ${error?.message ?? "arquivo não encontrado"}`);
-    return Buffer.from(await data.arrayBuffer());
+    // Com muitos arquivos de uma vez (relatórios com os documentos), uma leitura pode falhar por um instante
+    return tentarDeNovo(async () => {
+      const { data, error } = await (await supa()).storage.from(BUCKET).download(validar(storagePath));
+      if (error || !data) throw new Error(`Storage: ${error?.message ?? "arquivo não encontrado"}`);
+      return Buffer.from(await data.arrayBuffer());
+    });
   },
   async apagar(paths) {
     if (!paths.length) return;
@@ -120,18 +134,22 @@ export const exportacaoPorLink = () => armazenamento.nome === "supabase";
 
 export async function guardarExportacao(bytes: Uint8Array, nome: string): Promise<string> {
   const s = (await supa()).storage;
-  const caminho = `${crypto.randomUUID()}.bin`;
-  const enviar = () => s.from(BUCKET_EXPORTACOES).upload(caminho, bytes, { contentType: "application/octet-stream", upsert: false });
-  let { error } = await enviar();
-  if (error && /bucket not found|not found/i.test(error.message)) {
-    // Primeira exportação: cria o bucket privado (até 50 MB por arquivo, o máximo do plano gratuito)
-    const criado = await s.createBucket(BUCKET_EXPORTACOES, { public: false, fileSizeLimit: 50 * 1024 * 1024 });
-    if (criado.error && !/already exists/i.test(criado.error.message)) throw new Error(`Storage: ${criado.error.message}`);
-    ({ error } = await enviar());
-  }
-  if (error) throw new Error(`Storage: ${error.message}`);
-  const { data, error: e2 } = await s.from(BUCKET_EXPORTACOES).createSignedUrl(caminho, VALIDADE_LINK_S);
-  if (e2 || !data) throw new Error(`Storage: ${e2?.message}`);
+  // Cada tentativa usa um caminho novo: se a anterior subiu mas a resposta se perdeu, não há conflito
+  const data = await tentarDeNovo(async () => {
+    const caminho = `${crypto.randomUUID()}.bin`;
+    const enviar = () => s.from(BUCKET_EXPORTACOES).upload(caminho, bytes, { contentType: "application/octet-stream", upsert: false });
+    let { error } = await enviar();
+    if (error && /bucket not found|not found/i.test(error.message)) {
+      // Primeira exportação: cria o bucket privado (até 50 MB por arquivo, o máximo do plano gratuito)
+      const criado = await s.createBucket(BUCKET_EXPORTACOES, { public: false, fileSizeLimit: 50 * 1024 * 1024 });
+      if (criado.error && !/already exists/i.test(criado.error.message)) throw new Error(`Storage: ${criado.error.message}`);
+      ({ error } = await enviar());
+    }
+    if (error) throw new Error(`Storage: ${error.message}`);
+    const assinado = await s.from(BUCKET_EXPORTACOES).createSignedUrl(caminho, VALIDADE_LINK_S);
+    if (assinado.error || !assinado.data) throw new Error(`Storage: ${assinado.error?.message}`);
+    return assinado.data;
+  });
   await limparExportacoes().catch(() => {});
   // O nome vai aqui, e não na opção "download": a biblioteca codifica duas vezes e "Clínica" chegaria como "Cl%C3%ADnica"
   return `${data.signedUrl}&download=${encodeURIComponent(nome)}`;

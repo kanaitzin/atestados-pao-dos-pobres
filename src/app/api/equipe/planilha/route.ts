@@ -10,7 +10,7 @@ import { relatorioDocx } from "@/lib/documentos/docx";
 import { relatorioPdf } from "@/lib/documentos/pdf";
 import { linhaCsv } from "./csv";
 import { ehCompleto, gerarCompleto } from "@/lib/documentos/pacote";
-import { entregar } from "@/lib/documentos/entrega";
+import { entregar, falhaAoGerar } from "@/lib/documentos/entrega";
 
 // Relatórios com os documentos levam alguns segundos a mais
 export const maxDuration = 120;
@@ -85,6 +85,14 @@ function csv(nomeArquivo: string, linhas: LinhaEnvio[]) {
  * ?formato=xlsx | docx | pdf (só a lista), pdf_completo | docx_completo | xlsx_completo (com os documentos) ou csv.
  */
 export async function GET(req: Request) {
+  try {
+    return await gerar(req);
+  } catch (erro) {
+    return falhaAoGerar(erro, "texto");
+  }
+}
+
+async function gerar(req: Request) {
   const u = await equipeAtual();
   if (!u) return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });
   const p = Object.fromEntries(new URL(req.url).searchParams) as Filtros & { visao?: string; formato?: string };

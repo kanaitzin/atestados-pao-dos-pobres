@@ -6,6 +6,7 @@ autorização do usuário, e está no ar.
 
 A branch `conexao-transaction-pooler` também foi juntada na `main` em 21/12/2026, com autorização do usuário.
 A branch `conexoes-fecham-sozinhas` também foi juntada na `main` em 21/12/2026, com autorização do usuário.
+A branch `relatorios-resistentes` foi enviada e **ainda não está na `main`** (falta o usuário autorizar).
 **Aguardando o usuário:** trocar o `DATABASE_URL` na Vercel pelo endereço do Transaction pooler (porta 6543) e publicar de novo
 (veja "Feito em 21/12/2026"). Depois disso, conferir o site no ar.
 
@@ -15,6 +16,15 @@ A branch `conexoes-fecham-sozinhas` também foi juntada na `main` em 21/12/2026,
 - **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`, `conexao-transaction-pooler`, `conexoes-fecham-sozinhas`): já estão na `main`; podem ser apagadas.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
+
+## Feito em 21/12/2026 (branch `relatorios-resistentes`)
+- Teste de carga no site no ar (3 pessoas ao mesmo tempo, abrindo listas e baixando relatórios com documentos): o login e as listas
+  aguentaram depois de `conexoes-fecham-sozinhas`, mas alguns relatórios com documentos deram erro 500 (intermitente; sozinhos, funcionam).
+- **Banco** (`src/lib/nova-tentativa.ts`, usado por `query` e `transacao` em `db.ts`): quando falta vaga no pooler ou a conexão demora,
+  tenta de novo até 4 vezes (pausas de 0,4 s, 0,8 s e 1,6 s). Só repete falhas ao conectar; uma transação que já começou nunca é repetida.
+- **Storage:** a leitura de cada documento e o envio do arquivo pronto são repetidos até 3 vezes se falharem.
+- **Relatórios:** se mesmo assim falhar, a tela mostra "Não foi possível preparar o arquivo agora. Espere alguns segundos e tente de novo",
+  com o motivo técnico curto (e no log da função), em vez da tela genérica de erro. Isso também ajuda a achar a causa, sem acesso aos logs da Vercel.
 
 ## Feito em 21/12/2026 (branch `conexoes-fecham-sozinhas`, na `main` desde 21/12/2026)
 - O site caiu de novo (login com "Algo deu errado") e voltou sozinho minutos depois: confirma vagas do banco esgotadas, não endereço errado.

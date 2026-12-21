@@ -9,7 +9,7 @@ import { diasEntre, formatarData, TURNOS } from "@/lib/regras";
 import { linhaCsv } from "../planilha/csv";
 import { montarRelatorio } from "@/lib/documentos/relatorio";
 import { ehCompleto, gerarCompleto, type ArquivoGerado } from "@/lib/documentos/pacote";
-import { entregar } from "@/lib/documentos/entrega";
+import { entregar, falhaAoGerar } from "@/lib/documentos/entrega";
 
 export const maxDuration = 120;
 
@@ -20,6 +20,14 @@ export const maxDuration = 120;
  * Com mover=true, marca como retirado na mesma operação: o que foi pego vai para o Arquivo.
  */
 export async function POST(req: Request) {
+  try {
+    return await gerar(req);
+  } catch (erro) {
+    return falhaAoGerar(erro, "json");
+  }
+}
+
+async function gerar(req: Request) {
   const u = await equipeAtual();
   if (!u) return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });
   const { ids, mover, formato, ordem, de, ate } = (await req.json()) as { ids: string[]; mover?: boolean; formato?: string; ordem?: string; de?: string; ate?: string };
