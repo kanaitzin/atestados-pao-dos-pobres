@@ -17,7 +17,7 @@ Depois da aprovação, o site de verdade usa contas **da Fundação** (ver `PUBL
 4. Pegue a ligação com o banco:
    1. Clique em **Connect** no topo.
    2. Escolha **Transaction pooler** e copie o endereço. Ele começa com `postgresql://postgres.` e tem `pooler.supabase.com:6543`.
-      Se colar o do **Session pooler** (porta 5432), o sistema troca sozinho para a porta 6543 ao conectar (veja `src/lib/endereco-banco.ts`).
+      Não use o **Session pooler** (porta 5432): no plano gratuito ele tem poucas vagas, e o site às vezes responde "Algo deu errado" por alguns minutos.
    3. Troque `[YOUR-PASSWORD]` pela senha do passo 2.
 
    Isso é o `DATABASE_URL`.
