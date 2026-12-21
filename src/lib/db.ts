@@ -28,14 +28,26 @@ async function criarPglite(): Promise<Db> {
   };
 }
 
+/** Pooler em modo transação: no Supabase, é o endereço com a porta 6543. */
+export function modoTransacao(url: string) {
+  try {
+    return new URL(url).port === "6543";
+  } catch {
+    return false;
+  }
+}
+
 async function criarPostgres(url: string): Promise<Db> {
   const { default: postgres } = await import("postgres");
   // SSL obrigatório, exceto num Postgres na própria máquina (testes).
   const local = /@(localhost|127\.0\.0\.1)(:\d+)?\//.test(url);
   const sql = postgres(url, {
     ssl: local ? false : "require",
-    // Na Vercel cada instância abre as suas conexões, e o pooler do Supabase (modo sessão) tem poucas
-    // vagas no plano gratuito: poucas por instância, e devolvidas quando ficam paradas.
+    // Na Vercel cada instância abre as suas conexões. O endereço recomendado é o "Transaction pooler"
+    // do Supabase (porta 6543), que divide poucas conexões do banco entre muitas instâncias; nele não
+    // existem comandos preparados. O "Session pooler" (5432) também funciona, mas esgota as vagas do
+    // plano gratuito quando a Vercel abre várias instâncias juntas (o site responde "Algo deu errado").
+    prepare: !modoTransacao(url),
     max: process.env.VERCEL ? 2 : 5,
     idle_timeout: process.env.VERCEL ? 20 : undefined,
     types: { date: { to: DATE_OID, from: [DATE_OID], serialize: (x: string) => x, parse: (x: string) => x } },

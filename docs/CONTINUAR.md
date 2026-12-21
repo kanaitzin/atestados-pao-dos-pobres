@@ -1,8 +1,11 @@
 # Para continuar daqui
 
 Anotado em 20/12/2026. O trabalho é dividido entre duas contas do Claude: **esta anotação é a passagem de bastão**.
-Quem continuar deve ler esta página primeiro. Tudo está na `main` (a branch `documentos-nos-relatorios` foi juntada em 21/12/2026,
-com autorização do usuário), e o site no ar já tem a última versão.
+Quem continuar deve ler esta página primeiro. A branch `documentos-nos-relatorios` foi juntada na `main` em 21/12/2026, com
+autorização do usuário, e está no ar.
+
+**Aguardando o usuário:** a branch `conexao-transaction-pooler` (veja "Feito em 21/12/2026") foi enviada e **ainda não está na `main`**.
+Depois de juntar, o usuário precisa trocar o `DATABASE_URL` na Vercel pelo endereço do Transaction pooler (porta 6543) e publicar de novo.
 
 ## Estado atual
 - **`main` = site no ar:** https://atestados-pao-dos-pobres.vercel.app (demonstração, dados fictícios). A Vercel publica sozinha a cada push na `main`.
@@ -10,6 +13,18 @@ com autorização do usuário), e o site no ar já tem a última versão.
 - **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`): já estão na `main`; podem ser apagadas.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
+
+## Feito em 21/12/2026 (branch `conexao-transaction-pooler`)
+- **Problema achado no site no ar:** depois de vários downloads pesados seguidos, o login e os relatórios responderam "Algo deu errado"
+  por alguns minutos e depois voltaram sozinhos. Causa provável: o `DATABASE_URL` usa o **Session pooler** do Supabase (porta 5432), que
+  tem poucas vagas no plano gratuito; cada cópia do site aberta pela Vercel segura as suas conexões. Sem acesso aos registros da Vercel, não deu para confirmar.
+- **Correção:** `src/lib/db.ts` aceita o **Transaction pooler** (porta 6543), que divide poucas conexões entre muitas cópias. Nele, os
+  comandos preparados ficam desligados (`prepare: false`), como o Supabase pede. O Session pooler continua funcionando.
+- **Testado** com um PgBouncer em modo transação (3 vagas) na frente do Postgres de teste: todos os testes no navegador, nos modos
+  normal e demonstração, passaram por ele.
+- **Falta o usuário:** na Vercel, em Settings > Environment Variables, trocar o `DATABASE_URL` pelo endereço do Transaction pooler
+  (Supabase, botão Connect; mesmo usuário e senha, porta 6543) e publicar de novo (Deployments > Redeploy).
+- `docs/DEMONSTRACAO.md`, `docs/PUBLICAR.md` e `.env.example` agora indicam o Transaction pooler.
 
 ## Feito em 20/12/2026 (branch `documentos-nos-relatorios`, na `main` desde 21/12/2026)
 Pedido do usuário: "o cerne do sistema é a documentação que os jovens enviam": ver o documento em todas as listas e mandar ao RH das empresas relatórios **com os documentos junto**.
