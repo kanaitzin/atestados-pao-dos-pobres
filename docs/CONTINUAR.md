@@ -8,7 +8,7 @@ A branch `conexao-transaction-pooler` também foi juntada na `main` em 21/12/202
 A branch `conexoes-fecham-sozinhas` também foi juntada na `main` em 21/12/2026, com autorização do usuário.
 A branch `relatorios-resistentes` também foi juntada na `main` em 21/12/2026, com autorização do usuário.
 Depois, com a permissão do usuário para testar e publicar: `pooler-automatico` (publicada e **desfeita**, derrubou o login),
-`diagnostico-banco`, `diagnostico-conexoes` e `uma-conexao-por-copia`.
+`diagnostico-banco`, `diagnostico-conexoes`, `uma-conexao-por-copia` e `recomecar-demonstracao` (pedido do usuário).
 
 **Não trocar o `DATABASE_URL` para a porta 6543 por enquanto:** pelo Transaction pooler, a conexão trava (veja "Feito em 21/12/2026, à tarde").
 O site fica no Session pooler (5432), que é o que está configurado na Vercel.
@@ -19,6 +19,14 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`, `conexao-transaction-pooler`, `conexoes-fecham-sozinhas`, `relatorios-resistentes`, `pooler-automatico`, `diagnostico-banco`, `diagnostico-conexoes`): já estão na `main`; podem ser apagadas.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
+
+## Feito em 21/12/2026, fim da tarde (dados da demonstração recomeçados)
+- Pedido do usuário: recomeçar os dados da demonstração com as fotos novas. Sem acesso ao Supabase, o recomeço ficou no próprio sistema:
+  tabela `demonstracao` guarda a versão dos dados fictícios; se for menor que `VERSAO_DADOS_DEMONSTRACAO` (`db.ts`, hoje 2), o site de
+  demonstração esvazia o bucket `atestados`, apaga as tabelas (`truncate`), reinicia os protocolos e semeia de novo, uma vez só.
+  Só com `DEMONSTRACAO=true`. Sem botão nem endereço: ninguém consegue disparar de fora.
+- Testado com Postgres e Storage simulado: banco vazio cria; dados antigos são trocados (140 arquivos, não 280); na versão nova, nada muda.
+- Login e sessões abertas no site caem depois do recomeço (os usuários de teste são recriados): é só entrar de novo.
 
 ## Feito em 21/12/2026, à tarde (diagnóstico e uma conexão por cópia)
 - **Troca automática para a porta 6543 (`pooler-automatico`): desfeita.** Publicada, o login da equipe parou por cerca de 15 minutos;
@@ -73,7 +81,7 @@ Pedido do usuário: "o cerne do sistema é a documentação que os jovens enviam
 6. **Junção com o trabalho da outra conta (menu lateral, nomes dos arquivos):** os relatórios usam os nomes de `nome-arquivo.ts` (ex.: `Atestados - Arquivo - novembro de 2026 - com documentos.pdf`). Achado e corrigido: a biblioteca do Supabase codificava duas vezes o nome do download ("Clínica" chegava como "Cl%C3%ADnica"); agora o nome vai no link pelo nosso código (`storage.ts`). Os testes no navegador usam idioma UTF-8 (sem isso, o Chromium troca nomes com acento por "download").
 7. **Testes:** 41 de unidade; navegador nos modos local, Supabase simulado, Postgres e demonstração: tudo passou, acessibilidade sem problemas.
 
-Para o site de demonstração mostrar as fotos fictícias novas, é preciso recomeçar os dados (`DEMONSTRACAO.md`, "Recomeçar do zero") depois de juntar na `main`.
+As fotos fictícias novas já estão no site de demonstração desde 21/12/2026 (recomeço automático, veja acima).
 
 ## Feito em 18 e 19/12/2026
 1. Menu lateral, nomes dos arquivos baixados e faixa de demonstração discreta (detalhes mais abaixo).

@@ -102,6 +102,29 @@ const supabase: Driver = {
   },
 };
 
+/**
+ * Só no site de demonstração: apaga todos os arquivos do bucket de atestados, para recomeçar os dados fictícios.
+ * Nunca roda no site de verdade.
+ */
+export async function esvaziarBucketDaDemonstracao(): Promise<number> {
+  if (process.env.DEMONSTRACAO !== "true") throw new Error("Só no site de demonstração.");
+  if (armazenamento.nome !== "supabase") return 0;
+  const s = (await supa()).storage.from(BUCKET);
+  let total = 0;
+  for (let volta = 0; volta < 50; volta++) {
+    const { data, error } = await s.list("", { limit: 1000 });
+    if (error) throw new Error(`Storage: ${error.message}`);
+    const nomes = (data ?? []).filter((o) => o.id).map((o) => o.name); // pastas vêm sem id
+    if (!nomes.length) break;
+    for (let i = 0; i < nomes.length; i += 100) {
+      const r = await s.remove(nomes.slice(i, i + 100));
+      if (r.error) throw new Error(`Storage: ${r.error.message}`);
+    }
+    total += nomes.length;
+  }
+  return total;
+}
+
 /** Site de demonstração: cria o bucket privado se ainda não existir (o mesmo de supabase/setup-storage.sql). */
 export async function prepararBucket() {
   if (armazenamento.nome !== "supabase") return;

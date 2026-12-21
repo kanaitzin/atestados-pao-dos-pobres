@@ -14,6 +14,12 @@ export type Q = <T = Record<string, unknown>>(sql: string, params?: unknown[]) =
 type Db = { query: Q; tx: <T>(fn: (q: Q) => Promise<T>) => Promise<T> };
 
 const DATE_OID = 1082;
+/**
+ * Versão dos dados fictícios do site de demonstração. Aumente quando mudar os exemplos em seed.ts:
+ * na próxima visita, o site de demonstração apaga tudo e recomeça com os novos (só com DEMONSTRACAO=true).
+ * 2 = fotos de celular, frente e verso e PDFs (20/12/2026).
+ */
+export const VERSAO_DADOS_DEMONSTRACAO = 2;
 const globalDb = globalThis as unknown as { __db?: Promise<Db> };
 
 async function criarPglite(): Promise<Db> {
@@ -87,12 +93,27 @@ async function iniciar(): Promise<Db> {
     await db.tx(async (q) => {
       await q("select pg_advisory_xact_lock(2026121501)");
       await aplicarMigrations(q);
+      // Versão dos dados fictícios: quando os exemplos mudam (VERSAO_DADOS_DEMONSTRACAO), o site recomeça sozinho
+      // com os novos, uma vez só. Tabela só do site de demonstração, sem acesso pela API do Supabase (RLS ligado).
+      await q("create table if not exists demonstracao (versao int not null)");
+      await q("alter table demonstracao enable row level security");
+      const [v] = await q<{ versao: number }>("select max(versao)::int as versao from demonstracao");
       const [{ n }] = await q<{ n: number }>("select count(*)::int as n from cursos");
-      if (n === 0) {
-        const { prepararBucket } = await import("./storage");
+      if (n === 0 || (v?.versao ?? 0) < VERSAO_DADOS_DEMONSTRACAO) {
+        const { prepararBucket, esvaziarBucketDaDemonstracao } = await import("./storage");
+        if (n > 0) {
+          console.info("[demonstração] recomeçando com os dados fictícios novos");
+          await esvaziarBucketDaDemonstracao();
+          const [{ tabelas }] = await q<{ tabelas: string | null }>(
+            "select string_agg(format('%I.%I', schemaname, tablename), ', ') as tabelas from pg_tables where schemaname = 'public' and tablename <> 'demonstracao'");
+          if (tabelas) await q(`truncate ${tabelas} restart identity cascade`);
+          await q("alter sequence if exists envios_protocolo_seq restart");
+        }
         await prepararBucket();
         const { semear } = await import("./seed");
         await semear(q);
+        await q("delete from demonstracao");
+        await q("insert into demonstracao (versao) values ($1)", [VERSAO_DADOS_DEMONSTRACAO]);
       }
     });
   } else if (url && process.env.SEMEAR_DEMO === "true" && process.env.VERCEL_ENV !== "production") {

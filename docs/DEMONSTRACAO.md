@@ -74,7 +74,10 @@ Roteiro sugerido para a apresentação:
 - **E-mails:** sem conta no Resend, os e-mails de comprovante não são enviados. Na demonstração isso não atrapalha, porque o comprovante aparece na tela.
 - **Login com Google:** fica de fora da demonstração, porque precisa da conta Google da Fundação.
 - **Projeto parado:** o Supabase gratuito pausa o projeto depois de uma semana sem uso. Para voltar, clique em **Restore** no painel do Supabase.
-- **Recomeçar do zero com os dados fictícios:**
+- **Recomeçar com dados fictícios novos:** quando os exemplos de `src/lib/seed.ts` mudam, aumente `VERSAO_DADOS_DEMONSTRACAO`
+  em `src/lib/db.ts` e publique. Na primeira visita depois disso (leva cerca de 1 minuto), o site de demonstração apaga os dados e os
+  arquivos e cria os exemplos novos, uma vez só. Só funciona com `DEMONSTRACAO=true`; o site de verdade nunca faz isso.
+- **Recomeçar do zero à mão** (se o automático não bastar):
   1. No Supabase, em **SQL Editor**, rode `drop schema public cascade; create schema public;`.
   2. Em **Storage**, esvazie o bucket `atestados`.
   3. Abra o site de novo.
