@@ -4,17 +4,18 @@ Anotado em 20/12/2026. O trabalho é dividido entre duas contas do Claude: **est
 Quem continuar deve ler esta página primeiro. A branch `documentos-nos-relatorios` foi juntada na `main` em 21/12/2026, com
 autorização do usuário, e está no ar.
 
-**Aguardando o usuário:** a branch `conexao-transaction-pooler` (veja "Feito em 21/12/2026") foi enviada e **ainda não está na `main`**.
-Depois de juntar, o usuário precisa trocar o `DATABASE_URL` na Vercel pelo endereço do Transaction pooler (porta 6543) e publicar de novo.
+A branch `conexao-transaction-pooler` também foi juntada na `main` em 21/12/2026, com autorização do usuário.
+**Aguardando o usuário:** trocar o `DATABASE_URL` na Vercel pelo endereço do Transaction pooler (porta 6543) e publicar de novo
+(veja "Feito em 21/12/2026"). Depois disso, conferir o site no ar.
 
 ## Estado atual
 - **`main` = site no ar:** https://atestados-pao-dos-pobres.vercel.app (demonstração, dados fictícios). A Vercel publica sozinha a cada push na `main`.
 - **Testes:** todos passam na `main` (GitHub Actions: tipos, unidade, build, Postgres, navegador, primeiro dia, demonstração).
-- **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`): já estão na `main`; podem ser apagadas.
+- **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`, `conexao-transaction-pooler`): já estão na `main`; podem ser apagadas.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
-## Feito em 21/12/2026 (branch `conexao-transaction-pooler`)
+## Feito em 21/12/2026 (branch `conexao-transaction-pooler`, na `main` desde 21/12/2026)
 - **Problema achado no site no ar:** depois de vários downloads pesados seguidos, o login e os relatórios responderam "Algo deu errado"
   por alguns minutos e depois voltaram sozinhos. Causa provável: o `DATABASE_URL` usa o **Session pooler** do Supabase (porta 5432), que
   tem poucas vagas no plano gratuito; cada cópia do site aberta pela Vercel segura as suas conexões. Sem acesso aos registros da Vercel, não deu para confirmar.
