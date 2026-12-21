@@ -7,15 +7,22 @@ autorização do usuário, e está no ar.
 A branch `conexao-transaction-pooler` também foi juntada na `main` em 21/12/2026, com autorização do usuário.
 A branch `conexoes-fecham-sozinhas` também foi juntada na `main` em 21/12/2026, com autorização do usuário.
 A branch `relatorios-resistentes` também foi juntada na `main` em 21/12/2026, com autorização do usuário.
-**Aguardando o usuário:** trocar o `DATABASE_URL` na Vercel pelo endereço do Transaction pooler (porta 6543) e publicar de novo
-(veja "Feito em 21/12/2026"). Depois disso, conferir o site no ar.
+A branch `pooler-automatico` foi juntada na `main` em 21/12/2026: o usuário deu permissão para testar e publicar as atualizações.
+Trocar o `DATABASE_URL` na Vercel **não é mais necessário**: o sistema passa sozinho do Session pooler (5432) para o Transaction pooler (6543).
 
 ## Estado atual
 - **`main` = site no ar:** https://atestados-pao-dos-pobres.vercel.app (demonstração, dados fictícios). A Vercel publica sozinha a cada push na `main`.
 - **Testes:** todos passam na `main` (GitHub Actions: tipos, unidade, build, Postgres, navegador, primeiro dia, demonstração).
-- **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`, `conexao-transaction-pooler`, `conexoes-fecham-sozinhas`, `relatorios-resistentes`): já estão na `main`; podem ser apagadas.
+- **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`, `conexao-transaction-pooler`, `conexoes-fecham-sozinhas`, `relatorios-resistentes`, `pooler-automatico`): já estão na `main`; podem ser apagadas.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
+
+## Feito em 21/12/2026 (branch `pooler-automatico`, na `main` desde 21/12/2026)
+- Com a mensagem nova de erro, a causa apareceu: `(EMAXCONNSESSION) max clients reached in session mode - max clients are limited to pool_size: 15`.
+  O site no ar continuava no Session pooler, mesmo depois de o usuário trocar o `DATABASE_URL` na Vercel (a troca não chegou ao site).
+- **Correção** (`src/lib/endereco-banco.ts`, usado em `db.ts`): endereço `*.pooler.supabase.com:5432` vira `:6543` ao conectar
+  (mesmo servidor, outra porta), sem remontar o endereço (a senha fica como está). Desliga com `BANCO_MODO_SESSAO=true`.
+  O sistema não usa nada que exija o modo sessão (só `pg_advisory_xact_lock`, que vale dentro da transação).
 
 ## Feito em 21/12/2026 (branch `relatorios-resistentes`, na `main` desde 21/12/2026)
 - Teste de carga no site no ar (3 pessoas ao mesmo tempo, abrindo listas e baixando relatórios com documentos): o login e as listas
