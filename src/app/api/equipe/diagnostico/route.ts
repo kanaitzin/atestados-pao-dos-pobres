@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { equipeAtual } from "@/lib/sessao";
 import { enderecoDoBanco, modoTransacao } from "@/lib/endereco-banco";
+import { query } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,7 @@ const porta = (url: string) => url.match(/@[^/?]+:(\d+)(?=[/?]|$)/)?.[1] ?? "pad
  * GET: em que porta o site está ligado agora.
  * GET ?testar=transacao: abre uma ligação à parte pelo Transaction pooler (porta 6543), roda as consultas
  * que o login usa e fecha. Não muda a ligação que o site usa.
+ * GET ?conexoes=1: quantas conexões estão abertas no banco, por programa, situação e tempo parada (sem dados de ninguém).
  */
 export async function GET(req: Request) {
   const u = await equipeAtual();
@@ -18,7 +20,20 @@ export async function GET(req: Request) {
   const url = process.env.DATABASE_URL;
   if (!url) return NextResponse.json({ banco: "local (PGlite)" });
   const atual = { porta: porta(url), modo: modoTransacao(url) ? "transação" : "sessão" };
-  if (new URL(req.url).searchParams.get("testar") !== "transacao") return NextResponse.json({ atual });
+  const params = new URL(req.url).searchParams;
+  if (params.get("conexoes") === "1") {
+    const conexoes = await query(`
+      select coalesce(nullif(application_name, ''), '(sem nome)') as programa, usename as usuario, coalesce(state, '-') as situacao,
+             count(*)::int as quantas,
+             max(extract(epoch from now() - state_change))::int as parada_ha_s,
+             max(extract(epoch from now() - backend_start))::int as aberta_ha_s
+        from pg_stat_activity
+       where backend_type = 'client backend'
+       group by 1, 2, 3 order by quantas desc`);
+    const [lim] = await query<{ max: string; idle: string }>(`select current_setting('max_connections') as max, current_setting('idle_session_timeout') as idle`);
+    return NextResponse.json({ atual, limite_do_banco: lim, conexoes });
+  }
+  if (params.get("testar") !== "transacao") return NextResponse.json({ atual });
 
   const alvo = enderecoDoBanco(url, false);
   if (alvo === url && !modoTransacao(url)) return NextResponse.json({ atual, teste: "endereço não é do pooler do Supabase" });
