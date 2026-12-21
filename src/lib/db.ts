@@ -49,7 +49,8 @@ async function criarPostgres(url: string): Promise<Db> {
     // existem comandos preparados. O "Session pooler" (5432) também funciona, mas esgota as vagas do
     // plano gratuito quando a Vercel abre várias instâncias juntas (o site responde "Algo deu errado").
     prepare: !modoTransacao(url),
-    max: process.env.VERCEL ? 2 : 5,
+    // Uma conexão por cópia do site: o Session pooler gratuito tem 15 vagas para todas as cópias juntas.
+    max: Number(process.env.BANCO_MAX_CONEXOES) || (process.env.VERCEL ? 1 : 5),
     // Conexão parada por 5 segundos é fechada e devolve a vaga ao pooler.
     idle_timeout: process.env.VERCEL ? 5 : undefined,
     types: { date: { to: DATE_OID, from: [DATE_OID], serialize: (x: string) => x, parse: (x: string) => x } },

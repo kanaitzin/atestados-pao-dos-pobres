@@ -15,8 +15,8 @@ O Supabase (banco e Storage) também já rodou de verdade no site de demonstraç
    insert into usuarios_equipe (nome, email, senha_hash, papel) values ('Nome', 'email@...', 'HASH', 'admin');
    ```
    As demais pessoas da equipe a administradora cadastra pela tela **Cadastros > Equipe**.
-4. Anote: a URL do projeto, a chave `service_role` e a string de conexão do **Transaction pooler** (botão **Connect**, endereço com a porta `6543`).
-   O Session pooler (porta 5432) também funciona, mas tem poucas vagas e pode deixar o site fora do ar por alguns minutos quando a Vercel abre várias cópias ao mesmo tempo.
+4. Anote: a URL do projeto, a chave `service_role` e a string de conexão do **Session pooler** (botão **Connect**, endereço com a porta `5432`).
+   O Transaction pooler (6543) travou no site de demonstração; veja `docs/CONTINUAR.md` antes de usá-lo.
 
 ## 2. Resend (e-mail)
 1. Crie a conta e verifique o domínio de envio (registros DNS).

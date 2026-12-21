@@ -17,6 +17,9 @@ describe("comNovaTentativa", () => {
     let n = 0;
     await expect(comNovaTentativa(async () => { n++; throw semVaga(); }, 4, 1)).rejects.toThrow(/max clients/);
     expect(n).toBe(4);
+    n = 0;
+    await expect(comNovaTentativa(async () => { n++; throw semVaga(); }, undefined, 1)).rejects.toThrow(/max clients/);
+    expect(n).toBe(6); // padrão: 6 tentativas
   });
 
   it("não repete outros erros (ex.: SQL errado)", async () => {

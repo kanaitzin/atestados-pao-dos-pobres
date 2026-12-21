@@ -7,21 +7,37 @@ autorização do usuário, e está no ar.
 A branch `conexao-transaction-pooler` também foi juntada na `main` em 21/12/2026, com autorização do usuário.
 A branch `conexoes-fecham-sozinhas` também foi juntada na `main` em 21/12/2026, com autorização do usuário.
 A branch `relatorios-resistentes` também foi juntada na `main` em 21/12/2026, com autorização do usuário.
-**Aguardando o usuário:** trocar o `DATABASE_URL` na Vercel pelo endereço do Transaction pooler (porta 6543) e publicar de novo
-(veja "Feito em 21/12/2026"). Depois disso, conferir o site no ar.
+Depois, com a permissão do usuário para testar e publicar: `pooler-automatico` (publicada e **desfeita**, derrubou o login),
+`diagnostico-banco`, `diagnostico-conexoes` e `uma-conexao-por-copia`.
+
+**Não trocar o `DATABASE_URL` para a porta 6543 por enquanto:** pelo Transaction pooler, a conexão trava (veja "Feito em 21/12/2026, à tarde").
+O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 
 ## Estado atual
 - **`main` = site no ar:** https://atestados-pao-dos-pobres.vercel.app (demonstração, dados fictícios). A Vercel publica sozinha a cada push na `main`.
 - **Testes:** todos passam na `main` (GitHub Actions: tipos, unidade, build, Postgres, navegador, primeiro dia, demonstração).
-- **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`, `conexao-transaction-pooler`, `conexoes-fecham-sozinhas`, `relatorios-resistentes`): já estão na `main`; podem ser apagadas.
+- **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`, `conexao-transaction-pooler`, `conexoes-fecham-sozinhas`, `relatorios-resistentes`, `pooler-automatico`, `diagnostico-banco`, `diagnostico-conexoes`): já estão na `main`; podem ser apagadas.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
+
+## Feito em 21/12/2026, à tarde (diagnóstico e uma conexão por cópia)
+- **Troca automática para a porta 6543 (`pooler-automatico`): desfeita.** Publicada, o login da equipe parou por cerca de 15 minutos;
+  voltou com o commit "Desfaz: troca automática para o Transaction pooler". `src/lib/endereco-banco.ts` ficou só para o diagnóstico.
+- **Diagnóstico** `/api/equipe/diagnostico` (só com a equipe logada; nunca mostra endereço nem senha):
+  - sem parâmetro: porta e modo em que o site está ligado (no ar: 5432, sessão; a troca que o usuário fez na Vercel não chegou ao site);
+  - `?conexoes=1`: conexões abertas no banco por programa e situação. No ar havia só ~9 do Supavisor, todas novas: **não há conexões presas**;
+    as 15 vagas só acabam nos picos, quando várias cópias do site conectam juntas;
+  - `?testar=transacao`: abre uma ligação à parte pela porta 6543 e roda as consultas do login. **No ar, trava sem resposta** (mais de 170 s).
+    Causa ainda desconhecida. Para investigar: logs da Vercel e do Supabase (Logs > Pooler) durante esse teste.
+- **Uma conexão por cópia do site** (`max: 1` na Vercel; `BANCO_MAX_CONEXOES` muda): as 15 vagas do Session pooler rendem o dobro.
+  Testado com Postgres e no modo demonstração com 1 conexão: nenhuma parte do código consulta por fora de uma transação aberta.
+- **Espera maior por vaga:** `nova-tentativa.ts` tenta até 6 vezes (cerca de 9 s no total) antes de mostrar "tente de novo".
 
 ## Feito em 21/12/2026 (branch `relatorios-resistentes`, na `main` desde 21/12/2026)
 - Teste de carga no site no ar (3 pessoas ao mesmo tempo, abrindo listas e baixando relatórios com documentos): o login e as listas
   aguentaram depois de `conexoes-fecham-sozinhas`, mas alguns relatórios com documentos deram erro 500 (intermitente; sozinhos, funcionam).
 - **Banco** (`src/lib/nova-tentativa.ts`, usado por `query` e `transacao` em `db.ts`): quando falta vaga no pooler ou a conexão demora,
-  tenta de novo até 4 vezes (pausas de 0,4 s, 0,8 s e 1,6 s). Só repete falhas ao conectar; uma transação que já começou nunca é repetida.
+  tenta de novo (hoje até 6 vezes, cerca de 9 s). Só repete falhas ao conectar; uma transação que já começou nunca é repetida.
 - **Storage:** a leitura de cada documento e o envio do arquivo pronto são repetidos até 3 vezes se falharem.
 - **Relatórios:** se mesmo assim falhar, a tela mostra "Não foi possível preparar o arquivo agora. Espere alguns segundos e tente de novo",
   com o motivo técnico curto (e no log da função), em vez da tela genérica de erro. Isso também ajuda a achar a causa, sem acesso aos logs da Vercel.
