@@ -1,7 +1,7 @@
 // Leitura de planilhas (CSV ou XLSX) e interpretação das linhas de aprendizes.
 // Puro: sem banco. A importação em si fica em cadastros.ts.
 import JSZip from "jszip";
-import { ERRO_NASCIMENTO, cpfValido, nascimentoPossivel, soDigitos } from "./regras";
+import { ERRO_NASCIMENTO, cpfValido, hojeEmPortoAlegre, nascimentoPossivel, soDigitos } from "./regras";
 
 export type Celula = string;
 
@@ -113,7 +113,7 @@ export function lerData(v: string): string | null {
   if (m) [a, mes, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
   else if ((m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/))) {
     [d, mes, a] = [Number(m[1]), Number(m[2]), Number(m[3])];
-    if (a < 100) a += a > 40 ? 1900 : 2000;
+    if (a < 100) a += 2000 + a > Number(hojeEmPortoAlegre().slice(0, 4)) ? 1900 : 2000; // "60" é 1960
   } else if (/^\d{4,5}(\.\d+)?$/.test(s)) {
     const base = Date.UTC(1899, 11, 30);
     const dt = new Date(base + Math.floor(Number(s)) * 86_400_000);

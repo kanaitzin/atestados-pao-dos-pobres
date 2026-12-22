@@ -1,5 +1,5 @@
 "use client";
-import { plural } from "@/lib/regras";
+import { formatarData, plural } from "@/lib/regras";
 import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import { mensagemDaAcao } from "@/components/falhas";
@@ -20,7 +20,7 @@ export function Importador() {
       return { previa: antes.previa, erroGeral: mensagemDaAcao(e) }; // a prévia continua na tela para tentar de novo
     }
   }, {});
-  const [filtro, setFiltro] = useState<"todos" | "erro">("todos");
+  const [filtro, setFiltro] = useState<"todos" | "erro" | "idade">("todos");
   // O arquivo fica guardado aqui: o React limpa o formulário depois de cada ação.
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [previaDe, setPreviaDe] = useState<File | null>(null);
@@ -36,6 +36,7 @@ export function Importador() {
   const previa = previaAtual ? estado.previa ?? [] : [];
   const conta = (a: string) => previa.filter((p) => p.acao === a).length;
   const aplicaveis = conta("novo") + conta("atualizar");
+  const idades = previa.filter((p) => p.idade).length;
 
   if (estado.aplicado) {
     return (
@@ -69,6 +70,12 @@ export function Importador() {
             {(["novo", "atualizar", "igual", "erro"] as const).map((a) => (
               <span key={a} className={`rounded-full px-3 py-1 font-bold ${ACAO[a].cor}`}>{conta(a)} {ACAO[a].rotulo.toLowerCase()}</span>
             ))}
+            {idades > 0 && <span className="rounded-full bg-aviso-fundo px-3 py-1 font-bold text-aviso">{plural(idades, "idade", "idades")} para conferir</span>}
+            {idades > 0 && (
+              <label className="ml-auto flex items-center gap-2">
+                <input type="checkbox" checked={filtro === "idade"} onChange={(e) => setFiltro(e.target.checked ? "idade" : "todos")} className="size-4 accent-azul" /> Mostrar só idades para conferir
+              </label>
+            )}
             {conta("erro") > 0 && (
               <label className="ml-auto flex items-center gap-2">
                 <input type="checkbox" checked={filtro === "erro"} onChange={(e) => setFiltro(e.target.checked ? "erro" : "todos")} className="size-4 accent-azul" /> Mostrar só erros
@@ -81,18 +88,24 @@ export function Importador() {
                 <tr><th className="px-3 py-2">Linha</th><th className="px-3 py-2">Situação</th><th className="px-3 py-2">Nome</th><th className="px-3 py-2">Turma</th><th className="px-3 py-2">Detalhe</th></tr>
               </thead>
               <tbody className="divide-y divide-linha/70">
-                {previa.filter((p) => filtro === "todos" || p.acao === "erro").map((p) => (
+                {previa.filter((p) => filtro === "todos" || (filtro === "erro" ? p.acao === "erro" : p.idade)).map((p) => (
                   <tr key={p.linha}>
                     <td className="px-3 py-2 tabular-nums text-suave">{p.linha}</td>
                     <td className="px-3 py-2"><span className={`rounded-full px-2 py-0.5 text-xs font-bold ${ACAO[p.acao].cor}`}>{ACAO[p.acao].rotulo}</span></td>
                     <td className="px-3 py-2">{p.nome || <span className="text-suave">(vazio)</span>}</td>
                     <td className="px-3 py-2">{p.turma}</td>
-                    <td className="px-3 py-2 text-suave">{p.acao === "erro" ? <span className="text-erro">{p.erros.join(" · ")}</span> : p.mudancas.length ? `Muda: ${p.mudancas.join(", ")}` : ""}</td>
+                    <td className="px-3 py-2 text-suave">{p.acao === "erro" ? <span className="text-erro">{p.erros.join(" · ")}</span> : p.mudancas.length ? `Muda: ${p.mudancas.join(", ")}` : ""}
+                      {p.idade && <span className="block font-bold text-aviso">{p.idade} (nascimento em {formatarData(p.nascimento!)}): confira a data</span>}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          {idades > 0 && (
+            <p className="mt-4 rounded-xl bg-aviso-fundo px-4 py-3 text-aviso">
+              {idades === 1 ? "1 pessoa tem" : `${idades} pessoas têm`} idade fora de 14 a 24 anos. Se as datas estiverem certas, é só importar.
+            </p>
+          )}
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button type="button" onClick={() => rodar(true)} disabled={processando || aplicaveis === 0} className="botao-primario">
               {processando ? "Importando…" : `Importar ${plural(aplicaveis, "aprendiz", "aprendizes")}`}

@@ -86,14 +86,46 @@ const NOME = 'Aluno Fictício de Teste', CPF = '111.444.777-35'; // CPF de exemp
   const outro = await novoCelular();
   ok(!(await entrar(outro, '15032009')) && (await entrar(outro, '16032009')), 'nascimento corrigido: o errado para de entrar e o certo entra');
 
-  // 4. Datas que não podem passar, e as que precisam passar
+  // 4. Qualquer idade entra, com um aviso para conferir; só a data impossível é recusada
+  const data = s.getByLabel('Data de nascimento');
+  const salvarBotao = s.getByRole('button', { name: 'Salvar aprendiz' });
   await abrirFicha();
-  await s.getByLabel('Data de nascimento').fill('2024-03-16');
-  await salvar();
-  ok(await s.getByText('Confira o ano de nascimento').isVisible(), 'ano de nascimento digitado errado (2024) é recusado');
-  await s.getByLabel('Data de nascimento').fill('1985-03-16');
-  await s.getByRole('button', { name: 'Salvar aprendiz' }).click();
-  ok(await s.waitForURL('**?ok=**', { timeout: 10000 }).then(() => true, () => false), 'aprendiz com deficiência pode ter mais de 24 anos: 1985 é aceito');
+  await data.fill('2090-03-16');
+  await salvarBotao.click();
+  await s.getByText('essa data não é possível').waitFor();
+  ok(true, 'data no futuro é recusada');
+  await data.fill('2024-03-16');
+  await salvarBotao.click();
+  await s.getByText(/esta pessoa tem \d+ anos?\./).waitFor();
+  ok(!/ok=/.test(s.url()), 'ano digitado errado (2024): avisa e pergunta, sem salvar');
+  await s.screenshot({ path: tela('idade-aviso'), fullPage: true });
+  await data.press('Enter');
+  await s.waitForTimeout(1500);
+  ok(!/ok=/.test(s.url()), 'a tecla Enter não confirma a idade sem querer');
+  await s.getByText(/esta pessoa tem \d+ anos?\./).waitFor();
+  await s.getByRole('button', { name: 'Corrigir a data' }).click();
+  ok(await data.evaluate((e) => e === document.activeElement), '"Corrigir a data" leva ao campo');
+  await data.fill('1985-03-16');
+  await s.getByRole('button', { name: 'Sim, salvar assim' }).click();
+  await s.getByText('Nascimento em 16/03/1985').waitFor();
+  ok(!/ok=/.test(s.url()), 'confirmar uma data não vale para outra: pergunta de novo');
+  await s.getByRole('button', { name: 'Sim, salvar assim' }).click();
+  ok(await s.waitForURL('**?ok=**', { timeout: 10000 }).then(() => true, () => false), 'confirmada, qualquer idade é salva (1985)');
+  await abrirFicha();
+  await salvarBotao.click();
+  ok(await s.waitForURL('**?ok=**', { timeout: 10000 }).then(() => true, () => false), 'data já conferida não pergunta de novo');
+  ok(await entrar(await novoCelular(), '16031985'), 'e a pessoa entra no sistema');
+
+  // Pela planilha: a mesma pessoa, com outra data
+  await s.goto(B + '/equipe/cadastros/importar');
+  await s.getByLabel('Planilha').setInputFiles({ name: 'idade.csv', mimeType: 'text/csv', buffer: Buffer.from(`Nome completo;CPF;Data de nascimento;Turma\n${NOME};${CPF};10/05/1960;Gastronomia · tarde\n`) });
+  await s.getByRole('button', { name: 'Ver prévia' }).click();
+  await s.getByText(/\d+ anos \(nascimento em 10\/05\/1960\): confira a data/).waitFor();
+  ok(await s.getByText('1 pessoa tem idade fora de 14 a 24 anos.').isVisible(), 'a planilha avisa da idade na prévia');
+  await s.screenshot({ path: tela('idade-planilha'), fullPage: true });
+  await s.getByRole('button', { name: 'Importar 1 aprendiz' }).click();
+  await s.getByText('Importação concluída').waitFor();
+  ok(true, 'e importa mesmo assim');
 
   // 5. Saiu do programa
   await abrirFicha();

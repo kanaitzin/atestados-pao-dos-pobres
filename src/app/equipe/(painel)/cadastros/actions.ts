@@ -4,11 +4,12 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { transacao } from "@/lib/db";
 import { exigirAdmin, exigirEquipe } from "@/lib/sessao";
-import { aplicarImportacao, preverImportacao, salvarAprendiz, type PreviaLinha } from "@/lib/cadastros";
+import { aplicarImportacao, preverImportacao, salvarAprendiz, validarAprendiz, type DadosAprendiz, type PreviaLinha } from "@/lib/cadastros";
 import { interpretarAprendizes, lerPlanilha } from "@/lib/planilha";
 import { diferencas, foto, registrar, type Registro } from "@/lib/auditoria";
 import { TITULOS, foraDoPdf, normalizarDias, validarHorario, type TipoDeclaracao } from "@/lib/declaracao";
 import { pedirAssinatura } from "@/lib/declaracao-servidor";
+import { idadeParaConferir } from "@/lib/regras";
 import { googleConfigurado } from "@/lib/google";
 
 const txt = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -41,10 +42,12 @@ async function gravar(usuarioId: string, tabela: Tabela, entidade: Registro["ent
 }
 
 // ---------- Aprendiz ----------
-export async function salvarAprendizAction(_: { erro?: string }, f: FormData): Promise<{ erro?: string }> {
+export type EstadoAprendiz = { erro?: string; conferir?: { data: string; idade: string } };
+
+export async function salvarAprendizAction(_: EstadoAprendiz, f: FormData): Promise<EstadoAprendiz> {
   const u = await exigirEquipe();
   const id = uuidOuNulo(txt(f, "id")) ?? undefined;
-  const r = await salvarAprendiz({
+  const dados: DadosAprendiz = {
     id,
     nome_completo: txt(f, "nome_completo"),
     nome_social: txt(f, "nome_social"),
@@ -55,7 +58,13 @@ export async function salvarAprendizAction(_: { erro?: string }, f: FormData): P
     turma_id: uuidOuNulo(txt(f, "turma_id")),
     empresa_id: uuidOuNulo(txt(f, "empresa_id")),
     ativo: f.get("ativo") === "on",
-  }, undefined, { usuarioId: u.id });
+  };
+  const erro = validarAprendiz(dados);
+  if (erro) return { erro };
+  // Idade fora do comum: pergunta uma vez por data. "data_conferida" traz a data já cadastrada e a que a pessoa confirmou.
+  const idade = idadeParaConferir(dados.data_nascimento);
+  if (idade && !f.getAll("data_conferida").includes(dados.data_nascimento)) return { conferir: { data: dados.data_nascimento, idade } };
+  const r = await salvarAprendiz(dados, undefined, { usuarioId: u.id });
   if ("erro" in r) return { erro: r.erro };
   revalidatePath("/equipe", "layout");
   voltar("/equipe/cadastros/aprendizes", { ok: id ? "Aprendiz atualizado." : `Aprendiz cadastrado. ${f.get("ativo") !== "on" ? "Está inativo: ainda não consegue entrar." : `Já pode entrar no site com o CPF e a data de nascimento.${txt(f, "turma_id") ? "" : " Falta escolher a turma: sem ela, a declaração de matrícula não sai."}`}` });

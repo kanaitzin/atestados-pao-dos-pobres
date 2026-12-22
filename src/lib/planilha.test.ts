@@ -48,8 +48,9 @@ describe("linhas de aprendizes", () => {
     expect(linhas[0].cpf).toBe("01234567890");
   });
   it("avisa colunas obrigatórias faltando", () => {
-    const anos = interpretarAprendizes([cab, ["Ana Souza", "12345678909", "10/05/2025", "", "T", ""], ["Bia Souza", "11144477735", "10/05/1985", "", "T", ""]]).linhas;
-    expect(anos.map((l) => l.erros)).toEqual([["Confira o ano de nascimento."], []]);
+    const anos = interpretarAprendizes([cab, ["Ana Souza", "12345678909", "10/05/2090", "", "T", ""], ["Bia Souza", "11144477735", "10/05/60", "", "T", ""]]).linhas;
+    expect(anos.map((l) => l.erros)).toEqual([["Confira o ano de nascimento: essa data não é possível."], []]);
+    expect(anos[1].nascimento).toBe("1960-05-10");
     expect(interpretarAprendizes([["Nome", "Turma"], ["a", "b"]]).erroGeral).toMatch(/cpf, nascimento/);
   });
 });

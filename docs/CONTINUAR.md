@@ -20,14 +20,20 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
-## Feito em 22/12/2026 (branch `assinatura`; **esperando o usuário autorizar a junção na `main`**)
+## Feito em 22/12/2026 (branch `idade`; **esperando o usuário autorizar a junção na `main`**)
+Pedido do usuário: permitir cadastrar qualquer idade, só com um alerta. Há uma turma que aceita qualquer idade, e não só para pessoas com deficiência.
+- Fora de 14 a 24 anos, o cadastro mostra a idade e pergunta se a data está certa: "Sim, salvar assim" ou "Corrigir a data". Data já conferida não pergunta de novo.
+- Na planilha, a prévia marca as idades para conferir e deixa importar.
+- Só é recusada a data impossível: no futuro ou de mais de 120 anos. Regras em `idadeParaConferir` e `nascimentoPossivel` (`src/lib/regras.ts`).
+
+## Feito em 22/12/2026 (branch `assinatura`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: assinatura eletrônica da coordenadora da aprendizagem, Lisiane Botelho, nas declarações; e conferir se o cadastro de alunos novos funciona.
 - **Assinatura eletrônica:** o aprendiz ou a secretaria toca em "Pedir assinatura" numa folha já feita. Quem foi autorizado vê o menu Assinaturas, confere e assina com o próprio login. A folha, com o mesmo código, passa a sair com nome, cargo, data e hora; `/conferir` mostra quem assinou. Fica na auditoria.
 - **Quem assina:** a administradora preenche "Assina declarações como" (o cargo) em Cadastros › Equipe. O nome vem do cadastro da pessoa. Ninguém assina por outra pessoa, e o sistema não carimba sozinho.
 - **Sem assinatura eletrônica:** a folha traz a linha para assinar à mão, com "Lisiane Botelho, Coordenadora da Aprendizagem" (`RESPONSAVEL`, em `src/lib/declaracao.ts`).
 - **Na demonstração** quem assina é a "Administradora (demonstração)" (`admin@exemplo.org`), de propósito: os logins são públicos e ninguém pode assinar com o nome de uma pessoa de verdade.
 - **Tipo de assinatura:** é a eletrônica simples (Lei 14.063/2020), pelo login. Não é gov.br nem certificado ICP-Brasil. A Fundação precisa confirmar se basta.
-- **Cadastro de aluno novo:** testado do começo ao fim, aqui e no site no ar (`testes/e2e/aluno-novo.js`). Corrigido: ano de nascimento digitado errado (ex.: 2024) era aceito; quem nasceu antes de 1990 era recusado, mas aprendiz com deficiência não tem limite de idade; na planilha, uma pessoa assim derrubava a importação inteira.
+- **Cadastro de aluno novo:** testado do começo ao fim, aqui e no site no ar (`testes/e2e/aluno-novo.js`). Corrigido: quem nasceu antes de 1990 era recusado e, na planilha, uma pessoa assim derrubava a importação inteira. A regra de idade atual está na seção acima.
 - **No lançamento:** rodar a `0009`, cadastrar a coordenadora na Equipe com o e-mail dela e preencher o cargo.
 
 ## Feito em 22/12/2026 (branch `pedidos`, na `main` desde 22/12/2026, com autorização do usuário)

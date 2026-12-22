@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularPrazo, cpfValido, detectarMime, diasEntre, diasPorMes, slugArquivo, subtrairMeses, validarPeriodo, dataValida, mascaraData, plural } from "./regras";
+import { calcularPrazo, cpfValido, detectarMime, diasEntre, diasPorMes, slugArquivo, subtrairMeses, validarPeriodo, dataValida, idadeParaConferir, mascaraData, nascimentoPossivel, plural } from "./regras";
 
 describe("cpf", () => {
   it("aceita CPF válido com ou sem máscara", () => {
@@ -88,5 +88,20 @@ describe("datas digitadas", () => {
     expect(plural(1, "documento", "documentos")).toBe("1 documento");
     expect(plural(0, "documento", "documentos")).toBe("0 documentos");
     expect(plural(1200, "documento", "documentos")).toBe("1.200 documentos");
+  });
+});
+
+describe("idade no cadastro", () => {
+  const h = "2026-12-22";
+  it("de 14 a 24 anos não pergunta nada, contando o dia do aniversário", () => {
+    expect(["2012-12-22", "2009-03-15", "2001-12-23"].map((d) => idadeParaConferir(d, h))).toEqual([null, null, null]);
+  });
+  it("fora disso pergunta, sem recusar", () => {
+    expect(["2012-12-23", "2001-12-22", "1960-01-01", "2025-12-01", "2026-12-01"].map((d) => idadeParaConferir(d, h)))
+      .toEqual(["13 anos", "25 anos", "66 anos", "1 ano", "menos de 1 ano"]);
+    expect(["1960-01-01", "2026-12-22"].every((d) => nascimentoPossivel(d, h))).toBe(true);
+  });
+  it("só recusa a data impossível", () => {
+    expect(["2026-12-23", "0009-03-15", "1899-01-01"].map((d) => nascimentoPossivel(d, h))).toEqual([false, false, false]);
   });
 });

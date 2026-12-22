@@ -1,6 +1,6 @@
 import "server-only";
 import { query, transacao, type Q } from "./db";
-import { ERRO_NASCIMENTO, HOJE_SQL, cpfValido, dataValida, nascimentoPossivel, soDigitos } from "./regras";
+import { ERRO_NASCIMENTO, HOJE_SQL, cpfValido, dataValida, idadeParaConferir, nascimentoPossivel, soDigitos } from "./regras";
 import { normalizar, type LinhaAprendiz } from "./planilha";
 import { diferencas, registrar } from "./auditoria";
 
@@ -79,7 +79,7 @@ export async function salvarAprendiz(
 }
 
 // ---------------- Importação ----------------
-export type PreviaLinha = LinhaAprendiz & { acao: "novo" | "atualizar" | "igual" | "erro"; turma_id: string | null; empresa_id: string | null; mudancas: string[] };
+export type PreviaLinha = LinhaAprendiz & { acao: "novo" | "atualizar" | "igual" | "erro"; turma_id: string | null; empresa_id: string | null; mudancas: string[]; /** "52 anos": fora do comum, para conferir antes de importar */ idade: string | null };
 
 export async function preverImportacao(linhas: LinhaAprendiz[]): Promise<PreviaLinha[]> {
   const [turmas, empresas, existentes] = await Promise.all([
@@ -103,10 +103,10 @@ export async function preverImportacao(linhas: LinhaAprendiz[]): Promise<PreviaL
     if (l.empresa && !empresa) erros.push(`Empresa “${l.empresa}” não cadastrada`);
     const turma_id = turma?.id ?? null;
     const empresa_id = empresa?.id ?? turma?.empresa_id ?? null;
-    const base = { ...l, erros, turma_id, empresa_id };
+    const base = { ...l, erros, turma_id, empresa_id, idade: null };
     if (erros.length) return { ...base, acao: "erro" as const, mudancas: [] };
     const atual = porCpf.get(l.cpf);
-    if (!atual) return { ...base, acao: "novo" as const, mudancas: [] };
+    if (!atual) return { ...base, acao: "novo" as const, mudancas: [], idade: idadeParaConferir(l.nascimento!) };
     const mudancas: string[] = [];
     if (atual.nome_completo !== l.nome) mudancas.push("nome");
     if ((atual.nome_social ?? "") !== l.nome_social && l.nome_social) mudancas.push("nome social");
@@ -116,7 +116,7 @@ export async function preverImportacao(linhas: LinhaAprendiz[]): Promise<PreviaL
     if (atual.turma_id !== turma_id) mudancas.push("turma");
     if (empresa_id && atual.empresa_id !== empresa_id) mudancas.push("empresa");
     if (!atual.ativo) mudancas.push("reativar");
-    return { ...base, acao: mudancas.length ? ("atualizar" as const) : ("igual" as const), mudancas };
+    return { ...base, acao: mudancas.length ? ("atualizar" as const) : ("igual" as const), mudancas, idade: mudancas.includes("nascimento") ? idadeParaConferir(l.nascimento!) : null };
   });
 }
 

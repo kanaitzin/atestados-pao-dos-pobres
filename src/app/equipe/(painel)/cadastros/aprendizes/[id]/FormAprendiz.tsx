@@ -1,17 +1,20 @@
 "use client";
 import { useAcao } from "@/components/useAcao";
 import { useState } from "react";
-import { salvarAprendizAction } from "../../actions";
+import { formatarData } from "@/lib/regras";
+import { salvarAprendizAction, type EstadoAprendiz } from "../../actions";
 
 export type ValoresAprendiz = {
   id: string; nome_completo: string; nome_social: string | null; cpf: string; data_nascimento: string;
   email: string | null; telefone: string | null; ativo: boolean; turma_id: string | null; empresa_id: string | null;
 };
 
+const mostrar = (e: HTMLElement | null) => e?.scrollIntoView({ block: "nearest" });
+
 export function FormAprendiz({ valores: v, turmas, empresas }: {
   valores: ValoresAprendiz | null; turmas: { id: string; nome: string; empresa_id: string | null }[]; empresas: { id: string; nome: string }[];
 }) {
-  const [estado, aoEnviar, salvando] = useAcao(salvarAprendizAction, {});
+  const [estado, aoEnviar, salvando] = useAcao<EstadoAprendiz>(salvarAprendizAction, {});
   const [empresa, setEmpresa] = useState(v?.empresa_id ?? "");
   const campo = (nome: keyof ValoresAprendiz, rotulo: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div>
@@ -22,6 +25,7 @@ export function FormAprendiz({ valores: v, turmas, empresas }: {
   return (
     <form onSubmit={aoEnviar} className="mt-6 grid gap-4 cartao p-5 sm:grid-cols-2">
       <input type="hidden" name="id" value={v?.id ?? ""} />
+      <input type="hidden" name="data_conferida" value={v?.data_nascimento ?? ""} />
       <div className="sm:col-span-2">{campo("nome_completo", "Nome completo", { required: true, autoComplete: "off" })}</div>
       {campo("nome_social", "Nome social (opcional)")}
       {campo("cpf", "CPF", { required: true, inputMode: "numeric" })}
@@ -50,6 +54,17 @@ export function FormAprendiz({ valores: v, turmas, empresas }: {
       <p className="text-sm text-suave sm:col-span-2">Trocar a turma ou a empresa guarda a anterior no histórico. Os documentos já enviados continuam com a turma da época.</p>
       {estado.erro && <p role="alert" className="rounded-xl bg-erro-fundo px-4 py-3 text-erro sm:col-span-2">{estado.erro}</p>}
       <div className="sm:col-span-2"><button disabled={salvando} className="botao-primario">{salvando ? "Salvando…" : "Salvar aprendiz"}</button></div>
+      {/* Depois do botão Salvar de propósito: a tecla Enter usa o primeiro botão, e não pode confirmar a idade sem querer. */}
+      {estado.conferir && !salvando && (
+        <div role="alert" ref={mostrar} className="rounded-xl bg-aviso-fundo px-4 py-3 text-aviso sm:col-span-2">
+          <p className="font-bold">Confira a data de nascimento</p>
+          <p>Nascimento em {formatarData(estado.conferir.data)}: esta pessoa tem {estado.conferir.idade}. O mais comum é de 14 a 24 anos. A data está certa?</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button name="data_conferida" value={estado.conferir.data} className="botao-secundario min-h-11 px-4">Sim, salvar assim</button>
+            <button type="button" onClick={() => document.getElementById("data_nascimento")?.focus()} className="botao-secundario min-h-11 px-4">Corrigir a data</button>
+          </div>
+        </div>
+      )}
     </form>
   );
 }
