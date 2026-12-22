@@ -16,11 +16,11 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 ## Estado atual
 - **`main` = site no ar:** https://atestados-pao-dos-pobres.vercel.app (demonstração, dados fictícios). A Vercel publica sozinha a cada push na `main`.
 - **Testes:** todos passam na `main` (GitHub Actions: tipos, unidade, build, Postgres, navegador, primeiro dia, demonstração).
-- **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`, `conexao-transaction-pooler`, `conexoes-fecham-sozinhas`, `relatorios-resistentes`, `pooler-automatico`, `diagnostico-banco`, `diagnostico-conexoes`): já estão na `main`; podem ser apagadas.
+- **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`, `conexao-transaction-pooler`, `conexoes-fecham-sozinhas`, `relatorios-resistentes`, `pooler-automatico`, `diagnostico-banco`, `diagnostico-conexoes`, `relatorio-mensal`, `nomes-das-etapas`, `prazo-da-correcao`): já estão na `main`; podem ser apagadas.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
-## Feito em 22/12/2026 (branch `nomes-das-etapas`, esperando autorização para juntar na `main`)
+## Feito em 22/12/2026 (branch `nomes-das-etapas`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: nomes que mostrem o fluxo, para a secretaria não se perder.
 - **Para retirar** virou **Aceitos**; **Arquivo** virou **Enviados** no menu e **Enviados à empresa** no título, na situação, nos relatórios e nos nomes dos arquivos.
 - Os nomes ficam em `ETAPAS` e `ENVIADO_A_EMPRESA` (`src/lib/regras.ts`). Os endereços (`/equipe/retirada`, `/equipe/arquivo`) e o banco (`retirado_em`, eventos `retirado` e `devolvido`) não mudaram.
@@ -30,7 +30,7 @@ Pedido do usuário: nomes que mostrem o fluxo, para a secretaria não se perder.
   título no centro (`src/components/Cabecalho.tsx`, usado em todas as telas da equipe); colunas curtas das tabelas no centro; conteúdo com no máximo 1440 px.
   Estilos novos em `globals.css`: `cartao` (cartão branco com sombra leve), `chip` e `chip-ativo` (opções redondas). Usar estes nas telas novas.
 
-## Feito em 22/12/2026 (branch `prazo-da-correcao`, parte da `nomes-das-etapas`; esperando autorização para juntar na `main`)
+## Feito em 22/12/2026 (branch `prazo-da-correcao`, na `main` desde 22/12/2026, com autorização do usuário)
 Os 4 achados da conferência de 22/12, corrigidos. Os testes novos falham na versão antiga e passam nesta (banco embutido e Storage simulado).
 - **Prazo de 48h na correção:** o reenvio usa a data do primeiro envio (`criado_em`). Antes, quem mandou no prazo virava "fora do prazo" só porque a secretaria pediu outra foto.
   O aviso "Já passaram mais de 48 horas" no formulário do aprendiz segue a mesma regra.
