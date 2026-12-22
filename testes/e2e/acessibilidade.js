@@ -6,6 +6,8 @@ const B = 'http://localhost:3100';
 async function auditar(p, nome) {
   // O título chega um instante depois da tela; se não chegar, o teste falha aqui
   await p.waitForFunction(() => document.title.trim() !== '');
+  // Botão que acabou de ser liberado ainda está mudando de cor: mede só depois que as transições terminam
+  await p.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
   await p.addScriptTag({ path: AXE });
   const r = await p.evaluate(async () => {
     // eslint-disable-next-line no-undef
