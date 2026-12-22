@@ -16,11 +16,11 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 ## Estado atual
 - **`main` = site no ar:** https://atestados-pao-dos-pobres.vercel.app (demonstração, dados fictícios). A Vercel publica sozinha a cada push na `main`.
 - **Testes:** todos passam na `main` (GitHub Actions: tipos, unidade, build, Postgres, navegador, primeiro dia, demonstração).
-- **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`, `conexao-transaction-pooler`, `conexoes-fecham-sozinhas`, `relatorios-resistentes`, `pooler-automatico`, `diagnostico-banco`, `diagnostico-conexoes`, `relatorio-mensal`, `nomes-das-etapas`, `prazo-da-correcao`, `telas-de-erro`): já estão na `main`; podem ser apagadas.
+- **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`, `conexao-transaction-pooler`, `conexoes-fecham-sozinhas`, `relatorios-resistentes`, `pooler-automatico`, `diagnostico-banco`, `diagnostico-conexoes`, `relatorio-mensal`, `nomes-das-etapas`, `prazo-da-correcao`, `telas-de-erro`, `aparencia`): já estão na `main`; podem ser apagadas.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
-## Feito em 22/12/2026 (branch `aparencia`, **esperando o usuário autorizar a junção na `main`**)
+## Feito em 22/12/2026 (branch `aparencia`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: cores no sistema inteiro, trocadas por um botão **Aparência** no alto, como nos outros projetos.
 - **13 opções:** Pão dos Pobres (padrão), Rio Grande do Sul, Brasil, Roxo vibrante, Azul elétrico, Rosa-choque, Vermelho cereja, Laranja, Amarelo sol, Verde-limão, Turquesa, Arco-íris e Noite neon (escuro).
 - O botão está em todas as telas: painel da equipe, celular (só o ícone), aprendiz, entrada, privacidade e página não encontrada. A escolha fica guardada no aparelho (`localStorage`); nada vai para o servidor nem para o banco.
