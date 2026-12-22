@@ -20,7 +20,7 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
-## Feito em 22/12/2026 (branch `declaracoes`, feita em cima da `sem-faixa-demonstracao`; **esperando o usuário autorizar a junção na `main`**)
+## Feito em 22/12/2026 (branch `declaracoes`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: o sistema gerar, para o aluno, um documento dizendo que está matriculado, com o curso, o turno e os dias; e pensar em outros documentos que os alunos pedem.
 - **Turma** ganhou dias de aula e horário (Cadastros › Turmas; a lista mostra "Falta preencher"). Sem eles a declaração não sai, para ninguém levar uma folha incompleta.
 - **Declaração de matrícula em PDF:** o aprendiz baixa sozinho em "Meus envios" › "Baixar declaração de matrícula"; a equipe, na ficha do aprendiz (fica na auditoria).
@@ -39,7 +39,7 @@ Pedido do usuário: o sistema gerar, para o aluno, um documento dizendo que est�
 | Declaração de conclusão ou certificado | emprego, currículo | carga horária do curso e regra de aprovação |
 | Outro pedido | o que não estiver na lista | tela de pedidos: o aluno escreve, a secretaria responde |
 
-## Feito em 22/12/2026 (branch `sem-faixa-demonstracao`; **esperando o usuário autorizar a junção na `main`**)
+## Feito em 22/12/2026 (branch `sem-faixa-demonstracao`, na `main` desde 22/12/2026, com autorização do usuário)
 - Pedido do usuário: a faixa "Ambiente de demonstração · Não envie documentos reais" saiu de todas as telas. Não recolocar.
 - A frase "O aprendiz envia pelo celular e a secretaria recebe…" saiu da tela inicial, também a pedido.
 - Continuam só nas telas de entrada os quadros "Acesso de demonstração", com os logins de teste (somem sem `DEMONSTRACAO` e `DEMO_MODE`).
