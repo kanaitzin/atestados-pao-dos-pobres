@@ -54,6 +54,15 @@ async function auditar(p, nome) {
   const det = await s.locator('tbody a').first().getAttribute('href');
   if (det) { await s.goto(B + det); total += await auditar(s, 'detalhe do envio'); }
   await s.goto(B + '/equipe/divulgacao'); total += await auditar(s, 'divulgação');
+  await s.goto(B + '/equipe/relatorio');
+  await s.getByRole('link', { name: 'Mês passado' }).click();
+  await s.waitForURL('**mes=**');
+  await s.getByRole('button', { name: 'Baixar relatório' }).click();
+  total += await auditar(s, 'relatório mensal (menu de baixar aberto)');
+  await s.keyboard.press('Escape');
+  await s.locator('tbody a').first().click();
+  await s.waitForURL('**empresa=**');
+  total += await auditar(s, 'relatório de uma empresa');
   for (const c of ['aprendizes', 'aprendizes/novo', 'turmas', 'turmas/nova', 'empresas', 'cursos', 'tipos', 'importar', 'equipe', 'equipe/nova', 'auditoria', 'retencao']) {
     await s.goto(B + '/equipe/cadastros/' + c); total += await auditar(s, 'cadastros/' + c);
   }

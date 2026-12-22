@@ -81,6 +81,24 @@ Tudo que já foi retirado. Dá para baixar de novo em qualquer formato (marque e
 ### 4. Com o aprendiz
 Correções pedidas que o aprendiz ainda não reenviou, e documentos recusados. Serve para cobrar quem está pendente.
 
+## Relatório mensal: fechar o mês com as empresas
+Em **Relatório mensal**, no menu, está a soma do mês por empresa: aprendizes, documentos, dias e envios fora do prazo. Escolha o mês (**Este mês** e **Mês passado** são atalhos) e, se quiser, uma empresa. Clique no nome da empresa para ver aprendiz por aprendiz.
+
+**Antes de baixar, olhe o aviso amarelo.** Ele mostra os documentos do mês que ainda estão na Triagem ou com o aprendiz. Eles só entram na conta depois de aceitos.
+
+Em **Baixar relatório**:
+- **Um arquivo por empresa**: um ZIP com um arquivo para cada empresa. É o que vai para o RH: cada arquivo tem só os aprendizes daquela empresa. Mande a cada uma só o arquivo dela, nunca o ZIP inteiro.
+- **Resumo de todas as empresas**: só os totais, sem nomes de aprendizes, para uso interno.
+
+Para uma empresa só, use os botões **PDF** e **Excel** na linha dela.
+
+Como é contado:
+- só documentos **aceitos** (os que já foram para o Arquivo também);
+- dias corridos dentro do mês, com fim de semana. Um atestado de 30/10 a 02/11 conta 2 dias em outubro e 2 em novembro;
+- se o mesmo aprendiz tem dois documentos no mesmo dia, o dia conta uma vez só;
+- a empresa é a que o aprendiz tinha quando enviou;
+- **faltas sem documento não aparecem**, porque o sistema só conhece o que foi enviado.
+
 ## Cadastros
 - **Aprendizes**: novo aprendiz, troca de turma ou empresa, desativar quem saiu do programa. Quem está desativado não consegue entrar.
 - **Importar planilha**: para cadastrar ou atualizar muitos de uma vez (.xlsx ou .csv). Use o modelo da própria tela. O sistema mostra uma prévia linha a linha antes de gravar.

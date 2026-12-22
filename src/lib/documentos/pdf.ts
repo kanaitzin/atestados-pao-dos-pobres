@@ -1,7 +1,7 @@
 import "server-only";
 import { PDFDocument, PDFFont, PDFPage, StandardFonts, rgb } from "pdf-lib";
 import { LOGO_PNG_BASE64, LOGO_PROPORCAO } from "./logo";
-import { INSTITUICAO, SETOR, fichaDoEnvio, semTravessao, tituloDoAnexo, type Relatorio } from "./relatorio";
+import { INSTITUICAO, SEM_LINHAS, SETOR, fichaDoEnvio, semTravessao, tituloDoAnexo, type Relatorio } from "./relatorio";
 import type { EnvioComAnexos } from "./anexos";
 
 const CM = 72 / 2.54;
@@ -24,7 +24,7 @@ const winAnsi = (t: string) =>
 
 function quebrar(texto: string, fonte: PDFFont, tamanho: number, largura: number): string[] {
   const linhas: string[] = [];
-  for (const paragrafo of winAnsi(texto).split("\n")) {
+  for (const paragrafo of texto.split("\n").map(winAnsi)) {
     let atual = "";
     for (const palavra of paragrafo.split(" ")) {
       const tentativa = atual ? `${atual} ${palavra}` : palavra;
@@ -127,8 +127,13 @@ async function tabela(doc: PDFDocument, f: Fontes, r: Relatorio, primeira: PDFPa
     desenhar(l);
   }
   if (!r.linhas.length) {
-    p.drawText("Nenhum documento com esses filtros.", { x: M.esquerda + PAD, y: y - 14, size: 10, font: f.normal, color: TINTA });
+    p.drawText(winAnsi(r.vazio ?? SEM_LINHAS), { x: M.esquerda + PAD, y: y - 14, size: 10, font: f.normal, color: TINTA });
     y -= 20;
+  }
+  if (r.total) {
+    const l = linhaTabela(r.total, f.negrito, BLOCO);
+    if (y - l.altura < M.baixo + 30) { p = doc.addPage(PAISAGEM); y = h - M.cima; desenhar(topo); }
+    desenhar(l);
   }
   if (y < M.baixo + 20) { p = doc.addPage(PAISAGEM); y = h - M.cima; }
   p.drawText(winAnsi(r.fonte), { x: M.esquerda, y: y - 14, size: 10, font: f.normal, color: TINTA });

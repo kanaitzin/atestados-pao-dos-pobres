@@ -5,15 +5,15 @@ import {
 } from "docx";
 import type { EnvioComAnexos } from "./anexos";
 import { LOGO_PNG_BASE64, LOGO_PROPORCAO } from "./logo";
-import { INSTITUICAO, SETOR, fichaDoEnvio, tituloDoAnexo, type Relatorio } from "./relatorio";
+import { INSTITUICAO, SEM_LINHAS, SETOR, fichaDoEnvio, tituloDoAnexo, type Relatorio } from "./relatorio";
 
 const CM = 567; // twips por centímetro
 const FONTE = "Times New Roman";
 const ENTRELINHA_15 = 360; // 1,5 linha
 const BORDA = { style: BorderStyle.SINGLE, size: 4, color: "D6E0EB" };
 
-const texto = (t: string, extra: { bold?: boolean; size?: number; color?: string } = {}) =>
-  new TextRun({ text: t, font: FONTE, size: (extra.size ?? 12) * 2, bold: extra.bold, color: extra.color ?? "1B2A3D" });
+const texto = (t: string, extra: { bold?: boolean; size?: number; color?: string; break?: number } = {}) =>
+  new TextRun({ text: t, break: extra.break, font: FONTE, size: (extra.size ?? 12) * 2, bold: extra.bold, color: extra.color ?? "1B2A3D" });
 
 // Margens ABNT: 3 cm em cima e à esquerda, 2 cm embaixo e à direita
 const MARGENS = { top: 3 * CM, left: 3 * CM, bottom: 2 * CM, right: 2 * CM, header: 2 * CM };
@@ -40,15 +40,15 @@ function secaoRelacao(r: Relatorio): ISectionOptions {
   const somaPesos = r.colunas.reduce((s, c) => s + c.peso, 0);
   const larguras = r.colunas.map((c) => Math.round((c.peso / somaPesos) * larguraUtil));
 
-  const celula = (t: string, i: number, topo = false) =>
+  const celula = (t: string, i: number, topo = false, fundo = topo ? "E3EEF7" : undefined) =>
     new TableCell({
       width: { size: larguras[i], type: WidthType.DXA },
-      shading: topo ? { type: ShadingType.CLEAR, fill: "E3EEF7", color: "auto" } : undefined,
+      shading: fundo ? { type: ShadingType.CLEAR, fill: fundo, color: "auto" } : undefined,
       margins: { top: 40, bottom: 40, left: 60, right: 60 },
       borders: { top: BORDA, bottom: BORDA, left: BORDA, right: BORDA },
       children: [new Paragraph({
         alignment: r.colunas[i].direita ? AlignmentType.RIGHT : AlignmentType.LEFT,
-        children: [texto(t, { size: 10, bold: topo })],
+        children: t.split("\n").map((parte, k) => texto(parte, { size: 10, bold: topo, break: k ? 1 : undefined })),
       })],
     });
 
@@ -96,7 +96,8 @@ function secaoRelacao(r: Relatorio): ISectionOptions {
                 ...(blocoEm.has(k) ? [linhaBloco(blocoEm.get(k)!)] : []),
                 new TableRow({ cantSplit: true, children: l.map((t, i) => celula(t, i)) }),
               ])
-              : [new TableRow({ children: [new TableCell({ columnSpan: r.colunas.length, children: [new Paragraph({ children: [texto("Nenhum documento com esses filtros.", { size: 10 })] })] })] })]),
+              : [new TableRow({ children: [new TableCell({ columnSpan: r.colunas.length, children: [new Paragraph({ children: [texto(r.vazio ?? SEM_LINHAS, { size: 10 })] })] })] })]),
+            ...(r.total ? [new TableRow({ cantSplit: true, children: r.total.map((t, i) => celula(t, i, true, "CCDDEF")) })] : []),
           ],
         }),
         new Paragraph({ spacing: { before: 80 }, children: [texto(r.fonte, { size: 10 })] }),

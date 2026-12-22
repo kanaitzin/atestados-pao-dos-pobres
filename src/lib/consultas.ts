@@ -1,6 +1,7 @@
 import "server-only";
 import { query } from "./db";
 import { dataValida } from "./regras";
+import { limitesDoMes, type EnvioDoMes } from "./relatorio-mensal";
 
 export type Visao = "triagem" | "retirada" | "arquivo" | "aprendiz";
 
@@ -198,6 +199,28 @@ export async function contarEnvios(visao: Visao, f: Filtros) {
   const [{ n }] = await query<{ n: number }>(
     `select count(*)::int as n from envios e join aprendizes a on a.id = e.aprendiz_id left join turmas t on t.id = e.turma_id ${where}`, params);
   return n;
+}
+
+/** Envios com algum dia no mês, para o relatório por empresa. Recusados ficam de fora. */
+export async function listarDoMes(mes: string) {
+  const { de, ate } = limitesDoMes(mes);
+  return query<EnvioDoMes>(
+    `select e.id, e.protocolo, e.status, e.no_prazo, e.data_inicio, e.data_fim, td.nome as tipo, e.descricao_outros,
+            e.aprendiz_id, coalesce(a.nome_social, a.nome_completo) as nome, t.nome as turma, e.empresa_id, emp.nome as empresa
+       from envios e
+       join aprendizes a on a.id = e.aprendiz_id
+       join tipos_documento td on td.id = e.tipo_id
+       left join turmas t on t.id = e.turma_id
+       left join empresas emp on emp.id = e.empresa_id
+      where e.status in ('aceito', 'enviado', 'correcao') and e.data_fim >= $1 and e.data_inicio <= $2`, [de, ate]);
+}
+
+/** Empresas para escolher no relatório mensal e o primeiro mês que tem documento. */
+export async function opcoesDoRelatorio() {
+  const [r] = await query<{ primeiro: string | null; empresas: Opcao[] | string }>(
+    `select (select to_char(min(data_inicio), 'YYYY-MM') from envios) as primeiro,
+            (select coalesce(json_agg(json_build_object('id', id, 'nome', nome) order by nome), '[]'::json) from empresas where ativo) as empresas`);
+  return { primeiro: r.primeiro, empresas: typeof r.empresas === "string" ? (JSON.parse(r.empresas) as Opcao[]) : r.empresas };
 }
 
 /** Outros envios do mesmo aprendiz, para comparar na hora de decidir. */

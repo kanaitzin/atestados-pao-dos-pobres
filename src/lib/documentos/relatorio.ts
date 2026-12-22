@@ -16,6 +16,10 @@ export type Relatorio = {
   detalhes: string[];
   colunas: Coluna[];
   linhas: string[][];
+  /** Última linha, em destaque, com as somas. */
+  total?: string[];
+  /** O que escrever quando não há nenhuma linha. */
+  vazio?: string;
   /** Blocos por empresa: cada um começa na linha `inicio`. Vazio quando a lista não é separada. */
   blocos: { titulo: string; inicio: number }[];
   fonte: string;
@@ -44,6 +48,10 @@ const COLUNAS: Coluna[] = [
 const quando = (d: Date) =>
   new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })
     .format(d).replace(",", " às");
+
+export const SEM_LINHAS = "Nenhum documento com esses filtros.";
+export const emitidoEm = (geradoPor: string, agora = new Date()) => `Emitido em ${quando(agora)} por ${geradoPor}.`;
+export const fonteDoSistema = (agora = new Date()) => `Fonte: Sistema de Atestados da Fundação Pão dos Pobres, ${agora.getFullYear()}.`;
 
 /** Tira travessões e traços usados como pontuação: os documentos não usam nenhum. */
 export const semTravessao = (t: string) => t.replace(/\s*[—–]\s*/g, ", ").replace(/\s+-\s+/g, ", ");
@@ -86,12 +94,12 @@ export function montarRelatorio(opcoes: {
       `Lista: ${opcoes.lista}. Total: ${total} ${total === 1 ? "documento" : "documentos"}, somando ${dias} ${dias === 1 ? "dia" : "dias"} de afastamento.`,
       opcoes.filtros.length ? `Filtros aplicados: ${opcoes.filtros.join("; ")}.` : "Sem filtros: todos os documentos da lista.",
       `Organizado em ${opcoes.ordem}.`,
-      `Emitido em ${quando(agora)} por ${opcoes.geradoPor}.`,
+      emitidoEm(opcoes.geradoPor, agora),
     ].map(semTravessao),
     colunas: COLUNAS,
     linhas: opcoes.linhas.map(linhaDoRelatorio),
     blocos: opcoes.porEmpresa ? blocosPorEmpresa(opcoes.linhas) : [],
-    fonte: `Fonte: Sistema de Atestados da Fundação Pão dos Pobres, ${agora.getFullYear()}.`,
+    fonte: fonteDoSistema(agora),
     nomeArquivo: opcoes.nomeArquivo,
     porMes: (() => {
       const pm = opcoes.linhas.map((l) => diasPorMes(l.data_inicio, l.data_fim));

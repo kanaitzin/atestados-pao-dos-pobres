@@ -2,10 +2,10 @@ import "server-only";
 import JSZip from "jszip";
 import type { LinhaEnvio } from "@/lib/consultas";
 import { carregarAnexos } from "./anexos";
-import { dossieDocx } from "./docx";
-import { dossiePdf } from "./pdf";
+import { dossieDocx, relatorioDocx } from "./docx";
+import { dossiePdf, relatorioPdf } from "./pdf";
 import type { Relatorio } from "./relatorio";
-import { dossieXlsx } from "./xlsx";
+import { dossieXlsx, relatorioXlsx } from "./xlsx";
 
 /** Formatos que levam os próprios documentos junto, prontos para mandar ao RH da empresa. */
 export const FORMATOS_COMPLETOS = ["pdf_completo", "docx_completo", "xlsx_completo"] as const;
@@ -13,6 +13,19 @@ export type FormatoCompleto = (typeof FORMATOS_COMPLETOS)[number];
 export const ehCompleto = (f?: string | null): f is FormatoCompleto => FORMATOS_COMPLETOS.includes(f as FormatoCompleto);
 
 export type ArquivoGerado = { bytes: Uint8Array; mime: string; nome: string };
+
+/** Só o relatório, sem os documentos. */
+const SIMPLES = {
+  xlsx: { mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", gerar: relatorioXlsx },
+  docx: { mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", gerar: relatorioDocx },
+  pdf: { mime: "application/pdf", gerar: relatorioPdf },
+} as const;
+export type FormatoSimples = keyof typeof SIMPLES;
+export const ehSimples = (f?: string | null): f is FormatoSimples => !!f && Object.hasOwn(SIMPLES, f);
+
+export async function gerarSimples(r: Relatorio, formato: FormatoSimples): Promise<ArquivoGerado> {
+  return { bytes: await SIMPLES[formato].gerar(r), mime: SIMPLES[formato].mime, nome: `${r.nomeArquivo}.${formato}` };
+}
 
 const LEIA_ME = (principal: string) => `Como usar este pacote
 =====================

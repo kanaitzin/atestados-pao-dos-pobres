@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Prazo, Status } from "@/components/Status";
 import { diasEntre, plural } from "@/lib/regras";
-import { baixarResposta, mensagemDeErro } from "./baixar";
+import { baixarResposta, mensagemDeErro } from "../baixar";
 import { JanelaPrevia, Olhinho } from "./PreviaEnvio";
 
 type Linha = {

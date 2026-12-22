@@ -1,7 +1,7 @@
 import "server-only";
 import JSZip from "jszip";
 import { LOGO_PNG_BASE64, LOGO_PROPORCAO } from "./logo";
-import { INSTITUICAO, SETOR, fichaDoEnvio, tituloDoAnexo, type Relatorio } from "./relatorio";
+import { INSTITUICAO, SEM_LINHAS, SETOR, fichaDoEnvio, tituloDoAnexo, type Relatorio } from "./relatorio";
 import type { EnvioComAnexos } from "./anexos";
 
 /**
@@ -79,8 +79,8 @@ class Aba {
   txt(c: number, v: string, s: number) {
     return `<c r="${coluna(c)}${this.n + 1}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
   }
-  num(c: number, v: number) {
-    return `<c r="${coluna(c)}${this.n + 1}" s="${S.numero}"><v>${v}</v></c>`;
+  num(c: number, v: number, s = S.numero) {
+    return `<c r="${coluna(c)}${this.n + 1}" s="${s}"><v>${v}</v></c>`;
   }
   /** Célula com link; a referência vale para a próxima linha criada. */
   link(c: number, rotulo: string, destino: { local?: string; externo?: string }) {
@@ -191,8 +191,9 @@ async function montarXlsx(r: Relatorio, itens: EnvioComAnexos[] | null): Promise
       ...r.porMes.valores[k].map((v, j) => rel.num(r.colunas.length + extras.length + j, v)),
     ].join(""));
   });
-  if (!r.linhas.length) rel.linha(rel.txt(0, "Nenhum documento com esses filtros.", S.celula));
+  if (!r.linhas.length) rel.linha(rel.txt(0, r.vazio ?? SEM_LINHAS, S.info));
   const fim = rel.n;
+  if (r.total) rel.linha(r.total.map((v, i) => (r.colunas[i].direita && /^\d+$/.test(v) ? rel.num(i, Number(v), S.bloco) : rel.txt(i, v, S.bloco))).join(""), 18);
   rel.linha("");
   rel.linha(rel.txt(0, r.fonte, S.fonte));
 

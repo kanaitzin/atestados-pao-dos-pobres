@@ -13,6 +13,11 @@ export async function entregar(a: ArquivoGerado): Promise<Response> {
     const url = await guardarExportacao(a.bytes, a.nome);
     return NextResponse.json({ url, nome: a.nome });
   }
+  return direto(a);
+}
+
+/** Na própria resposta: para arquivos pequenos, sem os documentos dentro. */
+export function direto(a: ArquivoGerado): Response {
   return new Response(a.bytes as BodyInit, {
     headers: {
       "Content-Type": a.mime,

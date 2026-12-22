@@ -20,6 +20,16 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
+## Feito em 22/12/2026 (branch `relatorio-mensal`, ESPERANDO o ok do usuário para juntar na `main`)
+
+Tela nova **Relatório mensal** (`/equipe/relatorio`), para a secretaria e a administração.
+- Contas em `src/lib/relatorio-mensal.ts`, sem banco nem tela, com testes: só aceitos, dias corridos dentro do mês, dia repetido do mesmo aprendiz conta uma vez.
+- Documentos em `src/lib/documentos/mensal.ts`, nos mesmos geradores de Excel, Word e PDF (ganharam linha de total e quebra de linha na célula). Download em `/api/equipe/relatorio`.
+- Um arquivo por empresa (ZIP), para nenhuma receber aprendiz de outra, e um resumo sem nomes para uso interno.
+- `MenuBaixar.tsx` é o menu de baixar compartilhado entre as listas e o relatório.
+- Teste de ponta a ponta: `testes/e2e/relatorio.js`.
+- Sem mudança no banco.
+
 ## Feito em 22/12/2026 (branch `revisao-geral`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: avaliar o sistema inteiro e melhorar tudo antes de continuar.
 
@@ -133,7 +143,7 @@ As fotos fictícias novas já estão no site de demonstração desde 21/12/2026 
 
 **Próxima fase (código, precisa de decisões do usuário):**
 - [ ] Lembrete por e-mail para quem não reenviou a correção (depois de quantos dias?).
-- [ ] Relatório por mês e por empresa com totais (faltas, prazo de 48h). Já existe a ordem por empresa com blocos e total de dias por empresa.
+- [x] Relatório por mês e por empresa com totais (22/12/2026, branch `relatorio-mensal`).
 - [ ] Visão do educador (só as faltas da própria turma, sem ver os atestados).
 - [ ] Migrar o histórico de atestados antigos.
 

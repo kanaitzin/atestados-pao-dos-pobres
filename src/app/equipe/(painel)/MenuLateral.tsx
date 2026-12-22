@@ -11,6 +11,7 @@ const ICONES: Record<string, string> = {
   retirada: "M12 4v11m0 0 4-4m-4 4-4-4M5 20h14",
   arquivo: "M4 5h16v4H4zM5 9v10h14V9M10 13h4",
   aprendiz: "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3",
+  relatorio: "M4 20h16M7 16v-5M12 16V5M17 16V9",
   aprendizes: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
   turmas: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a6 6 0 0 1 3 6",
   empresas: "M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3",
@@ -46,6 +47,7 @@ const ATESTADOS = [
   { chave: "retirada", rotulo: "Para retirar", href: "/equipe/retirada" },
   { chave: "arquivo", rotulo: "Arquivo", href: "/equipe/arquivo" },
   { chave: "aprendiz", rotulo: "Com o aprendiz", href: "/equipe/aprendiz" },
+  { chave: "relatorio", rotulo: "Relatório mensal", href: "/equipe/relatorio" },
 ];
 
 /**

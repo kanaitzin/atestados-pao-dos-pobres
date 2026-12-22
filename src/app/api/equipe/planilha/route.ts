@@ -5,23 +5,14 @@ import { equipeAtual } from "@/lib/sessao";
 import { anexo, montarNome, periodoNoNome } from "@/lib/nome-arquivo";
 import { STATUS, TURNOS, dataValida, diasEntre, diasPorMes, formatarData, hojeEmPortoAlegre } from "@/lib/regras";
 import { montarRelatorio } from "@/lib/documentos/relatorio";
-import { relatorioXlsx } from "@/lib/documentos/xlsx";
-import { relatorioDocx } from "@/lib/documentos/docx";
-import { relatorioPdf } from "@/lib/documentos/pdf";
 import { linhaCsv } from "./csv";
-import { ehCompleto, gerarCompleto } from "@/lib/documentos/pacote";
-import { entregar, falhaAoGerar } from "@/lib/documentos/entrega";
+import { ehCompleto, ehSimples, gerarCompleto, gerarSimples } from "@/lib/documentos/pacote";
+import { direto, entregar, falhaAoGerar } from "@/lib/documentos/entrega";
 
 // Relatórios com os documentos levam alguns segundos a mais
 export const maxDuration = 120;
 /** Acima disso, o relatório com os documentos fica pesado demais para um e-mail: melhor filtrar. */
 export const MAX_COMPLETO = 300;
-
-const TIPOS = {
-  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  pdf: "application/pdf",
-} as const;
 
 type Opcoes = Awaited<ReturnType<typeof opcoesFiltro>>;
 const nome = (lista: { id: string; nome: string }[], id?: string) => lista.find((x) => x.id === id)?.nome;
@@ -103,7 +94,7 @@ async function gerar(req: Request) {
   const nomeArquivo = nomeDaLista(visao, p, opcoes);
   const formato = p.formato ?? "csv";
   const completo = ehCompleto(formato);
-  if (!(formato in TIPOS) && !completo) return csv(nomeArquivo, linhas);
+  if (!completo && !ehSimples(formato)) return csv(nomeArquivo, linhas);
   if (completo && linhas.length > MAX_COMPLETO) {
     return NextResponse.json({ erro: `São ${linhas.length} documentos. Com os documentos junto, o limite é ${MAX_COMPLETO} por vez: filtre por período, empresa ou turma e baixe de novo.` }, { status: 413 });
   }
@@ -117,20 +108,12 @@ async function gerar(req: Request) {
     nomeArquivo,
     porEmpresa: porEmpresa(p.ordem),
   });
-  if (completo) {
+  if (ehCompleto(formato)) {
     const gerado = await gerarCompleto(formato, r, linhas);
     // Cada documento que sai num relatório fica registrado, como uma abertura
     const ids = linhas.flatMap((l) => l.arquivos.map((a) => a.id));
     if (ids.length) await query("insert into log_acesso (usuario_id, arquivo_id, acao) select $1, unnest($2::uuid[]), $3", [u.id, ids, `baixar_${formato}`]);
     return entregar(gerado);
   }
-  const f = formato as keyof typeof TIPOS;
-  const bytes = f === "xlsx" ? await relatorioXlsx(r) : f === "docx" ? await relatorioDocx(r) : await relatorioPdf(r);
-  return new Response(bytes as BodyInit, {
-    headers: {
-      "Content-Type": TIPOS[f],
-      "Content-Disposition": anexo(`${r.nomeArquivo}.${f}`),
-      "Cache-Control": "no-store",
-    },
-  });
+  return direto(await gerarSimples(r, formato));
 }
