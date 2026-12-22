@@ -20,14 +20,14 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
-## Feito em 22/12/2026 (branch `design-natural`, inclui a `aparencia-ajustes`; **esperando o usuário autorizar a junção na `main`**)
+## Feito em 22/12/2026 (branch `design-natural`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: deixar a visão mais natural e profissional, e fazer a logo virar parte da tela (parecia colada).
 - **Uma área de cor forte por tela:** o menu (no celular e no portal do aprendiz, o topo; nas telas públicas, a `Capa`). Fundo, cartões e textos são quase neutros, no tom do tema. A cor viva fica no menu, nos botões e no que está ativo.
 - **Logo sem caixa branca:** pintada direto na área colorida, na cor do tema (`public/brand/marca.svg`, componente `Logo`, variáveis `--logo-a` e `--logo-b`). O coração dela aparece bem de leve no fundo (`Coracao`). Relatórios, e-mails e cartaz continuam com a logo nas cores originais.
 - Menu solto, com cantos redondos; data do dia no alto do painel; RS e Brasil com a fita da bandeira no canto do título.
 - **Regra para telas novas:** o título vem do `Cabecalho` (a classe `banner` não existe mais). Página pública nova usa `Capa`, e o que fica por cima dela leva `na-cor-forte`.
 
-## Feito em 22/12/2026 (branch `aparencia-ajustes`, **esperando o usuário autorizar a junção na `main`**)
+## Feito em 22/12/2026 (branch `aparencia-ajustes`, na `main` desde 22/12/2026, junto com a `design-natural`)
 Pedido do usuário: conferir se as cores ficaram boas e se alunos e colaboradores conseguem escolher. No site no ar, os cinco perfis testados
 (aluno e secretaria, no celular e no computador, e administradora) escolheram as 13 cores, e a cor continuou ao trocar de tela e ao sair e entrar.
 Ajustes achados olhando 17 situações nas 13 cores:
