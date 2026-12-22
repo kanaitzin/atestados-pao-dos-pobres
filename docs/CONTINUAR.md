@@ -20,7 +20,7 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
-## Feito em 22/12/2026 (branch `pedidos`; **esperando o usuário autorizar a junção na `main`**)
+## Feito em 22/12/2026 (branch `pedidos`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: "Fazer tela de pedidos", para o que o sistema ainda não gera sozinho.
 - **Aprendiz** ("Pedidos à secretaria"): escolhe o tipo, explica e acompanha. Pode cancelar enquanto está "Enviado". Até 5 esperando ao mesmo tempo. A resposta aparece como aviso em "Meus envios" até ser lida.
 - **Secretaria** (menu Comunicação › Pedidos, com o número de novos): responde "Estamos fazendo", "Está pronto" ou "Não foi possível". As duas últimas exigem mensagem. Dá para reabrir. Se duas pessoas mexem no mesmo pedido, a segunda é avisada.
