@@ -67,7 +67,14 @@ export async function salvarAprendizAction(_: EstadoAprendiz, f: FormData): Prom
   const r = await salvarAprendiz(dados, undefined, { usuarioId: u.id });
   if ("erro" in r) return { erro: r.erro };
   revalidatePath("/equipe", "layout");
-  voltar("/equipe/cadastros/aprendizes", { ok: id ? "Aprendiz atualizado." : `Aprendiz cadastrado. ${f.get("ativo") !== "on" ? "Está inativo: ainda não consegue entrar." : `Já pode entrar no site com o CPF e a data de nascimento.${txt(f, "turma_id") ? "" : " Falta escolher a turma: sem ela, a declaração de matrícula não sai."}`}` });
+  if (id) voltar("/equipe/cadastros/aprendizes", { ok: "Aprendiz atualizado." });
+  const avisos = [
+    dados.ativo ? "Já pode entrar no site com o CPF e a data de nascimento." : "Está inativo: ainda não consegue entrar.",
+    dados.turma_id ? "" : "Falta escolher a turma: sem ela, a declaração de matrícula não sai.",
+    dados.email ? "" : "Sem e-mail, não recebe os avisos.",
+  ];
+  // Quem acabou de entrar abre na ficha, com a mensagem de boas-vindas pronta para mandar
+  voltar(`/equipe/cadastros/aprendizes/${r.id}`, { ok: ["Aprendiz cadastrado.", ...avisos].filter(Boolean).join(" ") });
   return {};
 }
 

@@ -117,6 +117,9 @@ const ok = (cond, msg) => { console.log((cond ? 'OK   ' : 'FALHA') + ' ' + msg);
   ok((await s.getByLabel('Empresa').inputValue()) !== '', 'empresa preenchida pela turma');
   await s.getByRole('button', { name: 'Salvar aprendiz' }).click();
   await s.getByText('Aprendiz cadastrado.').waitFor();
+  ok(await s.getByText('Sem e-mail, não recebe os avisos.').isVisible() && !(await s.getByRole('link', { name: 'Abrir no WhatsApp' }).count()), 'sem e-mail e sem celular: avisa, e não oferece o WhatsApp');
+  await s.getByRole('link', { name: 'Voltar para aprendizes' }).click();
+  await s.waitForURL('**/cadastros/aprendizes');
   ok(await s.getByRole('link', { name: 'Carlos Novo Cadastro' }).isVisible(), 'aprendiz aparece na lista');
   await s.screenshot({ path: tela('cadastro-aprendizes', '7-cadastro-aprendizes.png') });
 

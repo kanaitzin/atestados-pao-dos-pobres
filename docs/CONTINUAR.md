@@ -20,6 +20,11 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
+## Feito em 22/12/2026 (branch `boas-vindas`; **esperando o usuário autorizar a junção na `main`**)
+- **Mensagem de boas-vindas:** depois de cadastrar, a secretaria cai na ficha da pessoa (antes voltava para a lista), com um texto pronto para copiar ou abrir no WhatsApp. Nas outras visitas fica recolhida, e serve para quem veio pela planilha.
+- O texto não leva CPF, nascimento nem turma, porque sai do sistema. O sistema não manda nada sozinho: o botão só abre o WhatsApp de quem está usando. Texto e regras em `src/lib/boas-vindas.ts`.
+- O aviso de cadastro também diz quando faltou a turma ou o e-mail.
+
 ## Feito em 22/12/2026 (branch `idade`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: permitir cadastrar qualquer idade, só com um alerta. Há uma turma que aceita qualquer idade, e não só para pessoas com deficiência.
 - Fora de 14 a 24 anos, o cadastro mostra a idade e pergunta se a data está certa: "Sim, salvar assim" ou "Corrigir a data". Data já conferida não pergunta de novo.

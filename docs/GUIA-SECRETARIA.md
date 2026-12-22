@@ -116,6 +116,7 @@ No menu, em **Pedidos**. O número mostra quantos são novos. A resposta aparece
 
 ## Cadastros
 - **Aprendizes**: novo aprendiz, troca de turma ou empresa, desativar quem saiu do programa. Quem está desativado não consegue entrar.
+  - **Mensagem de boas-vindas**: depois de cadastrar, a ficha abre com um texto pronto que explica como entrar no site. Copie, ou clique em **Abrir no WhatsApp** se o cadastro tiver o celular com DDD. Ela continua na ficha para mandar de novo.
 - **Turmas**: preencha os **dias de aula e o horário**. Eles saem na declaração de matrícula; onde faltar, a lista mostra “Falta preencher”.
 - **Declarações**: ficam na ficha do aprendiz. Quem receber a folha confere pelo QR code se ela é verdadeira.
   - **Matrícula** e **faltas justificadas**: o aprendiz também baixa sozinho pelo celular. A de faltas mostra só os documentos aceitos, sem o motivo.

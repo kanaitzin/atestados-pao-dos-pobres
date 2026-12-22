@@ -43,7 +43,8 @@ export function Importador() {
       <div className="mt-6 rounded-2xl bg-ok-fundo p-5 text-ok">
         <p className="text-lg font-bold">Importação concluída</p>
         <p>{plural(estado.aplicado.novos, "novo", "novos")} e {plural(estado.aplicado.atualizados, "atualizado", "atualizados")}.</p>
-        <div className="mt-4 flex gap-2">
+        <p className="mt-1">Para avisar a turma toda, use a mensagem pronta em <Link href="/equipe/divulgacao" className="font-bold underline underline-offset-2">Divulgação</Link>.</p>
+        <div className="mt-4 flex flex-wrap gap-2">
           <Link href="/equipe/cadastros/aprendizes" className="botao-primario min-h-10 text-sm">Ver aprendizes</Link>
           <a href="/equipe/cadastros/importar" className="botao-secundario min-h-10 text-sm">Importar outra planilha</a>
         </div>

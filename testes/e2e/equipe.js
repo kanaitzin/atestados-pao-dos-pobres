@@ -120,7 +120,7 @@ async function entrarSenha(ctx, email, senha = 'atestados2026') {
   await a.goto(B + '/equipe/cadastros/aprendizes?busca=Ana Demonstra');
   await a.locator('tbody a').first().click();
   await a.getByText(/Alterações no cadastro \(\d+\)/).waitFor();
-  ok(/E-mail:[\s\S]*ana\.nova@exemplo\.com/.test(await a.locator('details').textContent()), 'cadastro da aprendiz mostra a troca de e-mail pela importação');
+  ok(/E-mail:[\s\S]*ana\.nova@exemplo\.com/.test(await a.locator('details', { hasText: 'Alterações no cadastro' }).textContent()), 'cadastro da aprendiz mostra a troca de e-mail pela importação');
 
   // ===== Retenção (RETENCAO_MESES=1 neste servidor de teste)
   await a.goto(B + '/equipe/cadastros/retencao');
