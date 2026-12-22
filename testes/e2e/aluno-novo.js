@@ -1,7 +1,7 @@
 // Aluno novo, do começo ao fim: a secretaria cadastra, a pessoa entra e usa tudo, os dados são corrigidos e, no fim, ela sai do programa.
 // Também roda no site de demonstração publicado: BASE_URL=https://... node testes/e2e/aluno-novo.js (a pessoa fictícia fica desativada no fim).
 const { chromium, devices } = require('playwright');
-const { B, arq, dias, tela, ok, fim, quebrou } = require('./comum');
+const { B, dias, tela, ok, fim, quebrou } = require('./comum');
 
 const NOME = 'Aluno Fictício de Teste', CPF = '111.444.777-35'; // CPF de exemplo, usado em manuais
 (async () => {
@@ -60,7 +60,10 @@ const NOME = 'Aluno Fictício de Teste', CPF = '111.444.777-35'; // CPF de exemp
   await celular.getByText('Atestado médico').click();
   await celular.getByLabel('Primeiro dia').fill(dias(-1));
   await celular.getByLabel('Último dia').fill(dias(-1));
-  await celular.locator('input[name="arquivo-galeria"]').setInputFiles(arq('foto2.jpg'));
+  // Foto diferente a cada rodada: o sistema recusa o mesmo arquivo duas vezes, e no site publicado a pessoa já existe
+  const papel = await b.newPage();
+  await papel.setContent(`<h1>Atestado fictício ${Date.now()}</h1><p>${Math.random()}</p>`);
+  await celular.locator('input[name="arquivo-galeria"]').setInputFiles({ name: 'atestado.png', mimeType: 'image/png', buffer: await papel.screenshot() });
   await celular.getByText('KB').first().waitFor();
   await celular.getByLabel(/Confirmo que o documento/).check();
   await celular.getByRole('button', { name: 'Enviar para a secretaria' }).click();
