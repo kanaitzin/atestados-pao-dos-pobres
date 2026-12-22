@@ -61,7 +61,7 @@ export function ListaAuditoria({ linhas, mostrarEntidade = true }: { linhas: Lin
         const nome = (l.depois?.nome_completo ?? l.depois?.nome ?? l.antes?.nome_completo ?? l.antes?.nome ?? l.depois?.arquivo) as string | undefined;
         const link = l.entidade_id && LINKS[l.entidade] ? `/equipe/cadastros/${LINKS[l.entidade]}/${l.entidade_id}` : null;
         return (
-          <li key={l.id} className="grid gap-1 px-4 py-3 text-sm sm:grid-cols-[11rem_1fr]">
+          <li key={l.id} className="grid gap-x-6 gap-y-1 px-4 py-3 text-sm sm:grid-cols-[12rem_1fr]">
             <div>
               <time className="tabular-nums text-suave">{quando(l.em)}</time>
               <p className="font-bold text-marinho">{l.usuario ?? "Sistema"} {ACOES[l.acao] ?? l.acao}</p>

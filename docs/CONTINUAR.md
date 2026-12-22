@@ -38,6 +38,8 @@ Os 4 achados da conferência de 22/12, corrigidos. Os testes novos falham na ver
   Sem ninguém usando o site, ficam até a limpeza do dia; o link já não funciona desde os 10 minutos.
 - **Auditoria de downloads:** quem baixa o relatório mensal (por empresa ou o ZIP) ou uma lista sem documentos fica em Cadastros > Auditoria, filtro "Downloads de listas". O resumo mensal, sem nomes, não é registrado.
 - **Notas antigas desta página** sobre a porta 6543: marcadas como superadas.
+- **Acabamento do visual:** tabelas cabem inteiras a partir de 1280 px de largura (abaixo disso rolam para o lado); filtro da Auditoria no centro; `docs/telas/` refeita com o menu novo
+  (as imagens 6 a 11 e a 13 saem com `ATUALIZAR_TELAS=1 npm run e2e`; as outras foram tiradas à mão).
 - Dados fictícios: o 2º envio da Ana agora é sempre uma correção pedida, mandada no prazo há 5 dias (serve ao teste).
 
 ## Feito em 22/12/2026 (branch `relatorio-mensal`, na `main` desde 22/12/2026, com autorização do usuário)

@@ -28,7 +28,7 @@ const FEITO: Record<string, string> = { aceito: "aceito", correcao: "com correç
 const documentos = (n: number) => plural(n, "documento", "documentos");
 const quando = (iso: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(iso));
 const CAIXA = "size-5 accent-azul";
-const SO_COMPUTADOR = "hidden px-3 py-2.5 md:table-cell";
+const SO_COMPUTADOR = "hidden px-2 py-2.5 md:table-cell min-[1360px]:px-3";
 /** Colunas curtas (datas, dias, situação) ficam no centro; nomes e textos, à esquerda, para ler de cima a baixo. */
 const CENTRO = `${SO_COMPUTADOR} text-center`;
 

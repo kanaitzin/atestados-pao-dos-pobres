@@ -21,7 +21,7 @@ export default async function Auditoria({ searchParams }: { searchParams: Promis
         Quem mudou o quê nos cadastros, com o valor de antes e o de depois, e quem baixou listas e relatórios. Serve para conferir correções e responder
         a pedidos de titulares (LGPD). As decisões sobre atestados ficam no histórico de cada envio.
       </p>
-      <form className="mt-4 flex flex-wrap items-end gap-2">
+      <form className="mt-4 flex flex-wrap items-end justify-center gap-2">
         <div>
           <label htmlFor="entidade" className="rotulo">Mostrar</label>
           <select id="entidade" name="entidade" defaultValue={valida} className="campo min-w-56">
