@@ -20,6 +20,11 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
+## Feito em 22/12/2026 (branch `sem-faixa-demonstracao`; **esperando o usuário autorizar a junção na `main`**)
+- Pedido do usuário: a faixa "Ambiente de demonstração · Não envie documentos reais" saiu de todas as telas. Não recolocar.
+- A frase "O aprendiz envia pelo celular e a secretaria recebe…" saiu da tela inicial, também a pedido.
+- Continuam só nas telas de entrada os quadros "Acesso de demonstração", com os logins de teste (somem sem `DEMONSTRACAO` e `DEMO_MODE`).
+
 ## Feito em 22/12/2026 (branch `design-natural`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: deixar a visão mais natural e profissional, e fazer a logo virar parte da tela (parecia colada).
 - **Uma área de cor forte por tela:** o menu (no celular e no portal do aprendiz, o topo; nas telas públicas, a `Capa`). Fundo, cartões e textos são quase neutros, no tom do tema. A cor viva fica no menu, nos botões e no que está ativo.
@@ -234,7 +239,7 @@ Os testes automáticos do GitHub passaram (tipos, unidade, build, navegador e ac
 
 ## O que foi feito
 
-### Barra de aviso
+### Barra de aviso (retirada em 22/12/2026)
 - A faixa amarela virou uma faixa azul-clara discreta: "Ambiente de demonstração · Não envie documentos reais".
 - Nas telas de entrada, "Ambiente de teste com dados fictícios" virou "Acesso de demonstração".
 - O aviso só aparece com `DEMONSTRACAO=true`. No site de verdade, sem essa variável, ele some sozinho.

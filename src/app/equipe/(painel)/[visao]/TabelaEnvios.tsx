@@ -194,7 +194,7 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
       </div>
 
       {selecionados.length > 0 && (
-        <div role="region" aria-label="Documentos selecionados" className="sticky top-[calc(var(--faixa,0px)+4.5rem)] z-10 mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl md:top-[calc(var(--faixa,0px)+.5rem)] bg-noite px-3 py-2 text-white shadow-folha">
+        <div role="region" aria-label="Documentos selecionados" className="sticky top-[4.5rem] z-10 mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl md:top-2 bg-noite px-3 py-2 text-white shadow-folha">
           <span className="px-1 text-sm font-bold" aria-live="polite">{plural(selecionados.length, "selecionado", "selecionados")}</span>
           {/* No celular, os botões ficam numa linha que rola para o lado: a barra não cobre a lista */}
           <div className="order-2 -mx-3 flex w-[calc(100%+1.5rem)] gap-2 overflow-x-auto px-3 py-1 lg:order-none lg:m-0 lg:w-auto lg:overflow-visible lg:p-0">

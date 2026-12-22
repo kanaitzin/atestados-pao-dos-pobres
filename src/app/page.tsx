@@ -14,15 +14,12 @@ function Seta() {
 export default function Inicio() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-4xl flex-col px-6 pb-10 pt-10 sm:pt-12">
-      <Aparencia curto="celular" noForte className="absolute right-4 top-[calc(var(--faixa,0px)+.875rem)] z-20" />
-      <Capa className="h-[33rem] sm:h-[27rem]" />
+      <Aparencia curto="celular" noForte className="absolute right-4 top-3.5 z-20" />
+      <Capa className="h-[26rem] sm:h-[22.5rem]" />
       <header className="flex flex-col items-center text-center na-cor-forte">
         <Logo largura={150} />
         <p className="mt-6 text-sm font-bold uppercase tracking-widest">Programa Jovem Aprendiz</p>
         <h1 className="mt-3 text-4xl font-extrabold text-lat sm:text-5xl">Atestados e documentos</h1>
-        <p className="mt-4 max-w-xl text-lg text-lat-suave">
-          O aprendiz envia pelo celular e a secretaria recebe, confere e arquiva. Sem papel e sem passar de mão em mão.
-        </p>
       </header>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2">

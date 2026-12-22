@@ -34,7 +34,7 @@ O botão só deixa entrar quem estiver cadastrado e ativo em **Cadastros > Equip
 
 ## 4. Vercel
 1. Importe o repositório. A região `gru1` (São Paulo) já está no `vercel.json`.
-2. Preencha as variáveis do `.env.example`, com `DEMO_MODE` e `DEMONSTRACAO` **vazios** (com elas, o site mostra dados fictícios e a faixa de demonstração). `SESSION_SECRET` é obrigatória: gere com `openssl rand -hex 32`. Sem ela o sistema não sobe.
+2. Preencha as variáveis do `.env.example`, com `DEMO_MODE` e `DEMONSTRACAO` **vazios** (com elas, o site mostra dados fictícios e os acessos de teste nas telas de entrada). `SESSION_SECRET` é obrigatória: gere com `openssl rand -hex 32`. Sem ela o sistema não sobe.
 3. Depois do deploy, entre como administradora: confira cursos e turmas, cadastre as empresas e a equipe e importe a planilha dos aprendizes.
 
 ## 5. Retenção e aviso de privacidade (depois de decidir com o DPO)

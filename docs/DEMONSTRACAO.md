@@ -1,7 +1,7 @@
 # Site de demonstração (dados fictícios)
 
 Serve para apresentar o sistema e conseguir a aprovação. Não serve para receber atestados de verdade.
-Tudo nele é inventado: aprendizes, empresas e atestados. Cada tela mostra, no alto, uma faixa azul-clara dizendo isso.
+Tudo nele é inventado: aprendizes, empresas e atestados. As telas **não** avisam isso (a faixa do alto saiu em 22/12/2026, a pedido do usuário): quem apresentar precisa dizer para não mandar documentos reais.
 
 São duas contas gratuitas e cerca de 15 minutos. Dá para entrar nas duas com a conta do GitHub.
 Depois da aprovação, o site de verdade usa contas **da Fundação** (ver `PUBLICAR.md`), e este pode ser apagado.

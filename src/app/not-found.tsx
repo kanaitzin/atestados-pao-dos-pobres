@@ -7,7 +7,7 @@ export default function NaoEncontrada() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center px-6 pb-10 pt-12 text-center sm:pt-16">
       <Capa className="h-80 sm:h-[22rem]" />
-      <Aparencia curto="celular" noForte className="absolute right-4 top-[calc(var(--faixa,0px)+.875rem)] z-20" />
+      <Aparencia curto="celular" noForte className="absolute right-4 top-3.5 z-20" />
       <Link href="/" aria-label="Voltar para o início" className="na-cor-forte rounded-lg focus-visible:outline-lat"><Logo largura={140} /></Link>
       <div className="mt-8 w-full rounded-2xl border border-linha bg-superficie p-6 shadow-folha sm:p-8">
       <p className="text-sm font-bold uppercase tracking-widest text-azul">Erro 404</p>

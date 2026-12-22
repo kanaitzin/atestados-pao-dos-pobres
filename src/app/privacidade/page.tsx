@@ -17,7 +17,7 @@ export default function Privacidade() {
   return (
     <main className="mx-auto max-w-2xl px-6 pb-10 pt-7">
       <Capa className="h-32" />
-      <Aparencia curto="celular" noForte className="absolute right-4 top-[calc(var(--faixa,0px)+.875rem)] z-20" />
+      <Aparencia curto="celular" noForte className="absolute right-4 top-3.5 z-20" />
       <Link href="/" aria-label="Voltar para o início" className="na-cor-forte inline-block rounded-lg focus-visible:outline-lat"><Logo largura={120} /></Link>
       <p className="mt-14 text-sm font-bold uppercase tracking-widest text-azul">Seus dados</p>
       <h1 className="mt-2 text-3xl font-extrabold">Como cuidamos dos seus documentos</h1>

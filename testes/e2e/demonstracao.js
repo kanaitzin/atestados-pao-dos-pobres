@@ -1,5 +1,5 @@
 // Site de demonstração (DEMONSTRACAO=true, como na Vercel): banco vazio montado sozinho,
-// bucket criado, aviso fixo e logins de teste na tela.
+// bucket criado e logins de teste na tela.
 const { chromium } = require('playwright');
 const { B, ok, fim, quebrou } = require('./comum');
 
@@ -7,7 +7,7 @@ const { B, ok, fim, quebrou } = require('./comum');
   const b = await chromium.launch();
   const p = await (await b.newContext()).newPage();
   await p.goto(B + '/entrar');
-  ok(await p.getByRole('complementary', { name: 'Aviso de demonstração' }).isVisible(), 'aviso de demonstração no topo');
+  ok(!(await p.getByText('Não envie documentos reais').count()), 'sem faixa de aviso no alto (pedido do usuário)');
   ok((await p.getByText('123.456.789-09').count()) > 0, 'login de teste do aprendiz na tela');
   await p.goto(B + '/equipe/entrar');
   ok((await p.getByText('atestados2026').count()) > 0, 'login de teste da secretaria na tela');

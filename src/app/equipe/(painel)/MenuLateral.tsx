@@ -91,7 +91,7 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
 
   return (
     <>
-      <header className="sticky top-[var(--faixa,0px)] z-30 flex items-center justify-between gap-3 px-3 py-2 cor-forte shadow-folha md:hidden print:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 px-3 py-2 cor-forte shadow-folha md:hidden print:hidden">
         <button ref={botaoAbrir} type="button" aria-expanded={aberto} aria-controls="menu-lateral" onClick={() => setAberto(true)}
           className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-bold hover:bg-lat-passar focus-visible:outline-lat">
           <Icone nome="menu" /> Menu
@@ -103,7 +103,7 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
       {aberto && <div aria-hidden onClick={fechar} className="fixed inset-0 z-40 bg-black/50 md:hidden" />}
 
       <aside id="menu-lateral" aria-label="Menu da secretaria"
-        className={`${aberto ? "flex" : "hidden"} fixed inset-y-0 left-0 z-50 w-72 flex-col overflow-hidden cor-forte md:sticky md:top-[calc(var(--faixa,0px)+.75rem)] md:bottom-auto md:z-auto md:my-3 md:ml-3 md:flex md:h-[calc(100dvh-var(--faixa,0px)-1.5rem)] md:w-auto md:rounded-3xl md:shadow-folha print:hidden`}>
+        className={`${aberto ? "flex" : "hidden"} fixed inset-y-0 left-0 z-50 w-72 flex-col overflow-hidden cor-forte md:sticky md:top-3 md:bottom-auto md:z-auto md:my-3 md:ml-3 md:flex md:h-[calc(100dvh-1.5rem)] md:w-auto md:rounded-3xl md:shadow-folha print:hidden`}>
         <Coracao className="-bottom-6 -right-16 w-72 opacity-[.07]" />
         <div className="relative flex flex-col items-center px-5 pb-1 pt-6 text-center baixa:pt-4">
           <Logo largura={128} className="h-auto w-32 baixa:w-24" />
