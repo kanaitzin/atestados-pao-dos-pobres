@@ -20,7 +20,7 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
-## Feito em 22/12/2026 (branch `idade`; **esperando o usuário autorizar a junção na `main`**)
+## Feito em 22/12/2026 (branch `idade`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: permitir cadastrar qualquer idade, só com um alerta. Há uma turma que aceita qualquer idade, e não só para pessoas com deficiência.
 - Fora de 14 a 24 anos, o cadastro mostra a idade e pergunta se a data está certa: "Sim, salvar assim" ou "Corrigir a data". Data já conferida não pergunta de novo.
 - Na planilha, a prévia marca as idades para conferir e deixa importar.
