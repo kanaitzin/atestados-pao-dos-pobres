@@ -69,13 +69,13 @@ export function Navegacao() {
   return (
     <div role="status" className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center p-4 print:hidden">
       {semRede ? (
-        <p className="rounded-2xl bg-tinta px-5 py-3 text-center text-sm font-bold text-white shadow-lg">
+        <p className="rounded-2xl bg-noite px-5 py-3 text-center text-sm font-bold text-white shadow-lg">
           {semRede === "tentou" ? "Sem internet: a outra tela não abre agora. Esta continua como está." : "Sem internet. O que está na tela continua aqui."}
         </p>
       ) : indo && (
         <>
           <span aria-hidden className="fixed inset-x-0 top-0 h-1 overflow-hidden bg-azul-claro [animation:aparecer_.2s_.25s_both]"><span className="block h-full w-1/3 bg-azul [animation:correr_1.1s_ease-in-out_infinite]" /></span>
-          <p className="pointer-events-auto flex items-center gap-3 rounded-2xl bg-marinho px-5 py-3 text-sm font-bold text-white shadow-lg [animation:aparecer_.2s_.4s_both]">
+          <p className="pointer-events-auto flex items-center gap-3 rounded-2xl bg-noite px-5 py-3 text-sm font-bold text-white shadow-lg [animation:aparecer_.2s_.4s_both]">
             <span aria-hidden className="size-4 shrink-0 rounded-full border-2 border-white/35 border-t-white [animation:girar_.8s_linear_infinite]" />
             {indo.demora ? "Está demorando mais que o normal." : "Carregando…"}
             {indo.demora && indo.para && <button type="button" onClick={() => location.assign(indo.para)} className="underline underline-offset-2">Tentar de novo</button>}

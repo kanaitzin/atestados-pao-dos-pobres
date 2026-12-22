@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible, Bricolage_Grotesque } from "next/font/google";
 import { Suspense } from "react";
+import { SCRIPT_DO_TEMA, TEMA_PADRAO } from "@/lib/temas";
 import "./globals.css";
 import { Navegacao } from "@/components/Navegacao";
 import { emDemonstracao } from "@/lib/demo";
@@ -20,7 +21,8 @@ export const viewport: Viewport = { themeColor: "#003262", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${atkinson.variable} ${bricolage.variable}`}>
+    <html lang="pt-BR" data-tema={TEMA_PADRAO} suppressHydrationWarning className={`${atkinson.variable} ${bricolage.variable}`}>
+      <head><script dangerouslySetInnerHTML={{ __html: SCRIPT_DO_TEMA }} /></head>
       <body className={emDemonstracao() ? "min-h-dvh [--faixa:2.0625rem]" : "min-h-dvh"}>
         {emDemonstracao() && (
           <aside aria-label="Aviso de demonstração" className="sticky top-0 z-40 h-[var(--faixa)] truncate border-b border-linha bg-azul-claro px-4 py-1.5 text-center text-sm leading-5 text-marinho print:hidden">

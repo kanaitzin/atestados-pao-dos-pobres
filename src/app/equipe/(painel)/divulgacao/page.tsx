@@ -44,15 +44,15 @@ export default async function Divulgacao() {
         </Cabecalho>
       </div>
 
-      {/* Cartaz A4 */}
-      <article className="mx-auto mt-6 flex aspect-[210/297] w-full max-w-[680px] flex-col rounded-2xl bg-white p-[6%] shadow-[0_1px_0_#d6e0eb,0_18px_40px_-24px_rgba(0,50,98,.45)] print:mt-0 print:h-[273mm] print:max-w-none print:rounded-none print:p-0 print:shadow-none">
+      {/* Cartaz A4: sempre nas cores da Fundação, qualquer que seja a cor da tela */}
+      <article data-tema="institucional" className="text-tinta mx-auto mt-6 flex aspect-[210/297] w-full max-w-[680px] flex-col rounded-2xl bg-superficie p-[6%] shadow-folha print:mt-0 print:h-[273mm] print:max-w-none print:rounded-none print:p-0 print:shadow-none">
         <Logo largura={150} />
         <h2 className="mt-[7%] text-[2.6rem] font-extrabold leading-[1.05] text-marinho sm:text-5xl print:text-[50pt]!">
           Faltou? Mande seu atestado pelo celular.
         </h2>
         <p className="mt-4 text-xl text-tinta print:text-[19pt]!">Direto para a secretaria do Jovem Aprendiz. Leva dois minutos.</p>
 
-        <div className="mt-[5%] rounded-2xl bg-marinho px-6 py-4 text-white print:px-8 print:py-6 print:text-[17pt]!">
+        <div className="mt-[5%] rounded-2xl bg-noite px-6 py-4 text-white print:px-8 print:py-6 print:text-[17pt]!">
           <p className="text-2xl font-extrabold print:text-[30pt]!">Prazo: até 48 horas</p>
           <p className="text-white/85">depois da data do atestado. Fora do prazo? Mande mesmo assim.</p>
         </div>
@@ -61,7 +61,7 @@ export default async function Divulgacao() {
           <ol className="space-y-3 text-lg print:space-y-5 print:text-[18pt]!">
             {["Entre com CPF e data de nascimento", "Escolha o tipo e as datas", "Tire uma foto nítida ou anexe o PDF", "Guarde o número do protocolo"].map((t, i) => (
               <li key={t} className="flex items-center gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-azul font-titulo font-bold text-white print:size-12">{i + 1}</span>
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-principal font-titulo font-bold text-sobre print:size-12">{i + 1}</span>
                 <span className="font-bold text-marinho">{t}</span>
               </li>
             ))}

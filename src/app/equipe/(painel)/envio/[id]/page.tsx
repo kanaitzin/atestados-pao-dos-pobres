@@ -44,7 +44,7 @@ export default async function DetalheEnvio({ params, searchParams }: { params: P
         {arquivos.length ? (
           <Visualizador arquivos={arquivos.filter((a) => a.versao === ultimaVersao).concat(arquivos.filter((a) => a.versao !== ultimaVersao))} />
         ) : (
-          <div className="grid min-h-64 place-items-center rounded-2xl border border-dashed border-linha bg-white p-8 text-center">
+          <div className="grid min-h-64 place-items-center rounded-2xl border border-dashed border-linha bg-superficie p-8 text-center">
             <div>
               <p className="text-lg font-bold text-marinho">Arquivo apagado pela política de retenção</p>
               <p className="mt-1 text-sm text-suave">

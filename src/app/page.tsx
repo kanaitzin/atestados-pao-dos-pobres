@@ -1,7 +1,6 @@
 import Link from "next/link";
+import { Aparencia } from "@/components/Aparencia";
 import { Logo } from "@/components/Logo";
-
-const SOMBRA = "shadow-[0_1px_0_#d6e0eb,0_18px_40px_-24px_rgba(0,50,98,.45)]";
 
 function Seta() {
   return (
@@ -14,23 +13,26 @@ function Seta() {
 export default function Inicio() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-4xl flex-col px-6 pb-10 pt-10 sm:pt-14">
+      <Aparencia className="absolute right-4 top-[calc(var(--faixa,0px)+.875rem)] z-20" />
       <header className="flex flex-col items-center text-center">
         <Logo largura={150} />
-        <p className="mt-8 text-sm font-bold uppercase tracking-widest text-azul">Programa Jovem Aprendiz</p>
+        <div className="banner mt-8 flex w-full flex-col items-center">
+        <p className="text-sm font-bold uppercase tracking-widest">Programa Jovem Aprendiz</p>
         <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">Atestados e documentos</h1>
-        <p className="mt-4 max-w-xl text-lg text-suave">
+        <p className="mt-4 max-w-xl text-lg sob-titulo">
           O aprendiz envia pelo celular e a secretaria recebe, confere e arquiva. Sem papel e sem passar de mão em mão.
         </p>
+        </div>
       </header>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
         <Link
           href="/entrar"
-          className={`group flex flex-col rounded-2xl bg-azul p-6 text-white transition-colors hover:bg-marinho sm:p-8 ${SOMBRA}`}
+          className="group flex flex-col rounded-2xl bg-principal p-6 text-sobre transition [background-image:linear-gradient(120deg,var(--cor-principal),var(--cor-principal2))] hover:-translate-y-0.5 hover:brightness-95 sm:p-8 shadow-folha"
         >
-          <span className="text-sm font-bold uppercase tracking-widest text-white/80">Sou aprendiz</span>
+          <span className="text-sm font-bold uppercase tracking-widest text-sobre">Sou aprendiz</span>
           <span className="mt-2 font-titulo text-2xl font-extrabold">Entrar como aluno</span>
-          <span className="mt-2 text-white/90">Enviar atestado, declaração ou documento e acompanhar os meus envios.</span>
+          <span className="mt-2 text-sobre">Enviar atestado, declaração ou documento e acompanhar os meus envios.</span>
           <span className="mt-6 inline-flex items-center gap-2 font-bold">
             Entrar com CPF e nascimento <Seta />
           </span>
@@ -38,7 +40,7 @@ export default function Inicio() {
 
         <Link
           href="/equipe/entrar"
-          className={`group flex flex-col rounded-2xl border border-linha bg-white p-6 transition-colors hover:border-azul sm:p-8 ${SOMBRA}`}
+          className="group flex flex-col rounded-2xl border border-linha bg-superficie p-6 transition hover:-translate-y-0.5 hover:border-azul sm:p-8 shadow-folha"
         >
           <span className="text-sm font-bold uppercase tracking-widest text-suave">Sou da equipe</span>
           <span className="mt-2 font-titulo text-2xl font-extrabold text-marinho">Entrar como colaborador</span>
@@ -61,8 +63,8 @@ export default function Inicio() {
             ["Escolha o tipo e as datas", "Atestado médico, declaração, escolar e outros."],
             ["Tire uma foto ou anexe o PDF", "Dá para mandar frente e verso. Você recebe um comprovante na hora."],
           ].map(([titulo, texto], i) => (
-            <li key={titulo} className="flex items-start gap-4 rounded-2xl border border-linha bg-white p-5 sm:flex-col sm:items-center sm:gap-0 sm:text-center">
-              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-marinho font-titulo text-lg font-bold text-white">
+            <li key={titulo} className="flex items-start gap-4 rounded-2xl border border-linha bg-superficie p-5 sm:flex-col sm:items-center sm:gap-0 sm:text-center">
+              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-principal font-titulo text-lg font-bold text-sobre">
                 {i + 1}
               </span>
               <div className="sm:mt-3">

@@ -41,14 +41,14 @@ export function Olhinho({ nome, arquivos, abrir }: { nome: string; arquivos: Dad
       ) : (
         <span data-rotulo={rotuloTipo(primeiro.mime)} className="grid size-full place-items-center text-xs font-bold text-marinho after:content-[attr(data-rotulo)]" />
       )}
-      <span className="absolute bottom-0 left-0 grid size-5 place-items-center rounded-tr-md bg-azul text-white"><Olho /></span>
-      {primeiro.mime === "application/pdf" && <span data-rotulo="PDF" className="absolute right-0 top-0 rounded-bl-md bg-marinho px-1 text-[10px] font-bold text-white after:content-[attr(data-rotulo)]" />}
-      {n > 1 && <span data-rotulo={n} className="absolute bottom-0 right-0 rounded-tl-md bg-marinho px-1 text-[10px] font-bold text-white after:content-[attr(data-rotulo)]" />}
+      <span className="absolute bottom-0 left-0 grid size-5 place-items-center rounded-tr-md bg-principal text-sobre"><Olho /></span>
+      {primeiro.mime === "application/pdf" && <span data-rotulo="PDF" className="absolute right-0 top-0 rounded-bl-md bg-noite px-1 text-[10px] font-bold text-white after:content-[attr(data-rotulo)]" />}
+      {n > 1 && <span data-rotulo={n} className="absolute bottom-0 right-0 rounded-tl-md bg-noite px-1 text-[10px] font-bold text-white after:content-[attr(data-rotulo)]" />}
     </button>
   );
 }
 
-const BOTAO_REDONDO = "grid size-11 shrink-0 place-items-center rounded-full border border-linha bg-white text-lg font-bold text-marinho hover:border-azul disabled:opacity-40";
+const BOTAO_REDONDO = "grid size-11 shrink-0 place-items-center rounded-full border border-linha bg-superficie text-lg font-bold text-marinho hover:border-azul disabled:opacity-40";
 
 /**
  * Janela com todos os arquivos do envio (frente, verso, PDF), sem sair da lista. Anterior e Próximo
@@ -84,7 +84,7 @@ export function JanelaPrevia({ d, lugar, temAnterior, temProximo, triagem, segui
       onKeyDown={tecla}
       aria-label={`Documento de ${d.nome}`}
       onClick={(e) => { if (e.target === janela.current) janela.current?.close(); }}
-      className="m-auto w-[min(80rem,calc(100vw-1rem))] max-w-none max-h-[calc(100dvh-1rem)] overflow-hidden rounded-2xl border border-linha bg-white p-0 text-tinta outline-none backdrop:bg-marinho/60 sm:w-[min(80rem,calc(100vw-2rem))]"
+      className="m-auto w-[min(80rem,calc(100vw-1rem))] max-w-none max-h-[calc(100dvh-1rem)] overflow-hidden rounded-2xl border border-linha bg-superficie p-0 text-tinta outline-none backdrop:bg-black/55 sm:w-[min(80rem,calc(100vw-2rem))]"
     >
       <div className="flex items-center gap-2 border-b border-linha px-3 py-2 sm:px-4">
         <div className="min-w-0 flex-1">
@@ -96,7 +96,7 @@ export function JanelaPrevia({ d, lugar, temAnterior, temProximo, triagem, segui
         <button type="button" onClick={() => janela.current?.close()} aria-label="Fechar prévia" className={BOTAO_REDONDO}><span aria-hidden>✕</span></button>
       </div>
       <div ref={rolagem} className="grid max-h-[calc(100dvh-5.25rem)] overflow-y-auto lg:h-[calc(100dvh-6.25rem)] lg:grid-cols-[1fr_22rem] lg:overflow-hidden">
-        <div className="space-y-4 bg-[#eef2f7] p-2 sm:p-3 lg:overflow-y-auto">
+        <div className="space-y-4 bg-superficie2 p-2 sm:p-3 lg:overflow-y-auto">
           {n === 0 && <p className="p-10 text-center text-suave">Este envio não tem mais arquivo guardado.</p>}
           {d.arquivos.map((a, i) => {
             const url = `/api/arquivos/${a.id}`;
@@ -108,7 +108,7 @@ export function JanelaPrevia({ d, lugar, temAnterior, temProximo, triagem, segui
               </>
             );
             return (
-              <figure key={a.id} className="overflow-hidden rounded-xl bg-white">
+              <figure key={a.id} className="overflow-hidden rounded-xl bg-superficie">
                 {ehImagem(a.mime) ? (
                   <Foto src={url} alt={`Arquivo ${i + 1} do documento enviado por ${d.nome}`} altura={0.72}>{cabecalho}</Foto>
                 ) : (

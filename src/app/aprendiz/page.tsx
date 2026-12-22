@@ -23,8 +23,10 @@ export default async function MeusEnvios() {
 
   return (
     <main>
-      <h1 className="text-3xl font-extrabold">Meus envios</h1>
-      <p className="mt-1 text-suave">{a.turma ?? "Sem turma ativa"}{a.empresa ? ` · ${a.empresa}` : ""}</p>
+      <div className="banner">
+        <h1 className="text-3xl font-extrabold">Meus envios</h1>
+        <p className="sob-titulo mt-1">{a.turma ?? "Sem turma ativa"}{a.empresa ? ` · ${a.empresa}` : ""}</p>
+      </div>
 
       {pendentes.map((e) => (
         <div key={e.id} role="alert" className="mt-6 rounded-2xl border border-aviso/30 bg-aviso-fundo p-5">
@@ -37,11 +39,11 @@ export default async function MeusEnvios() {
       <Link href="/aprendiz/enviar" className="botao-primario mt-6 w-full min-h-14 text-lg">Enviar novo documento</Link>
 
       {envios.length === 0 ? (
-        <p className="mt-10 rounded-2xl bg-white p-6 text-center text-suave">
+        <p className="mt-10 rounded-2xl bg-superficie p-6 text-center text-suave">
           Você ainda não enviou nenhum documento. Quando enviar, ele aparece aqui com o status da secretaria.
         </p>
       ) : (
-        <ul className="mt-8 divide-y divide-linha rounded-2xl border border-linha bg-white">
+        <ul className="mt-8 divide-y divide-linha rounded-2xl border border-linha bg-superficie">
           {envios.map((e) => (
             <li key={e.id}>
               <Link href={`/aprendiz/comprovante/${e.id}`} className="flex items-start justify-between gap-3 px-5 py-4 hover:bg-azul-claro/40">
@@ -58,7 +60,7 @@ export default async function MeusEnvios() {
           ))}
         </ul>
       )}
-      <p className="mt-10 rounded-2xl border border-linha bg-white p-4 text-sm text-suave">
+      <p className="mt-10 rounded-2xl border border-linha bg-superficie p-4 text-sm text-suave">
         <strong className="text-marinho">Dica:</strong> deixe o atalho na tela do celular. No Android, toque em ⋮ e depois em
         “Adicionar à tela inicial”. No iPhone, toque em Compartilhar e depois em “Adicionar à Tela de Início”.
       </p>

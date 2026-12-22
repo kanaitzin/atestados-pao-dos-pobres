@@ -1,0 +1,85 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { SCRIPT_DO_TEMA, TEMAS, TEMA_PADRAO } from "./temas";
+
+const css = fs.readFileSync("src/app/temas.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+/** Variáveis de cada tema, lidas do próprio CSS. */
+const cores = Object.fromEntries(
+  [...css.matchAll(/\[data-tema="([\w-]+)"\]\s*\{([^}]*)\}/g)].map(([, id, corpo]) => [
+    id, Object.fromEntries([...corpo.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, k, v]) => [k, v.trim()])),
+  ]),
+) as Record<string, Record<string, string>>;
+
+const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const luz = (h: string) => {
+  const [r, g, b] = rgb(h).map((x) => x / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contraste = (a: string, b: string) => { const [x, y] = [luz(a), luz(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+/** t de `a` por cima de `b` */
+const misturar = (a: string, b: string, t: number) => { const [x, y] = [rgb(a), rgb(b)]; return "#" + x.map((v, i) => Math.round(v * t + y[i] * (1 - t)).toString(16).padStart(2, "0")).join(""); };
+/** Cores de um degradê, com o meio do caminho. A fita da bandeira (depois do calc) fica fora: nenhum texto passa por cima dela. */
+const degrade = (g: string) => {
+  const c = g.split("calc(")[0].match(/#[0-9a-f]{6}/gi)!;
+  return c.flatMap((x, i) => (i + 1 < c.length ? Array.from({ length: 9 }, (_, k) => misturar(c[i + 1], x, k / 8)) : [x]));
+};
+
+describe("temas de Aparência", () => {
+  it("todo tema da lista tem as mesmas variáveis no CSS, e vice-versa", () => {
+    expect(Object.keys(cores).sort()).toEqual(TEMAS.map((t) => t.id).sort());
+    const base = Object.keys(cores[TEMA_PADRAO]).filter((v) => !["lat-pe", "lat-fio"].includes(v)); // enfeite só de RS e Brasil
+    for (const t of TEMAS) for (const v of base) expect(cores[t.id], `${t.id} sem --${v}`).toHaveProperty(v);
+  });
+
+  it.each(TEMAS.map((t) => t.id))("%s: todo texto continua legível (contraste AA)", (id) => {
+    const c = { "lat-pe": "transparent", ...cores[id] } as Record<string, string>;
+    const cor = (n: string) => c[`cor-${n}`];
+    const ruins: string[] = [];
+    const conferir = (nome: string, texto: string, fundos: string[], minimo = 4.5) => {
+      const pior = Math.min(...fundos.map((f) => contraste(texto, f)));
+      if (pior < minimo) ruins.push(`${nome}: ${pior.toFixed(2)}`);
+    };
+    const pagina = [cor("superficie"), cor("superficie2"), cor("azul-claro"), ...degrade(c.tela)];
+    for (const n of ["marinho", "azul", "suave", "tinta"]) conferir(n, cor(n), pagina);
+    for (const n of ["ok", "aviso", "erro"]) conferir(n, cor(n), [cor("superficie"), cor(`${n}-fundo`)]);
+    conferir("tinta nos avisos", cor("tinta"), ["ok", "aviso", "erro"].map((n) => cor(`${n}-fundo`)));
+    conferir("enviado à empresa", cor("suave"), [misturar(cor("linha"), cor("superficie"), 0.6)]);
+    conferir("botão cheio", cor("sobre"), [...degrade(`${cor("principal")}, ${cor("principal2")}`), cor("principal-forte")]);
+    conferir("botão de aceitar", cor("sobre-ok"), [cor("ok")]);
+    conferir("faixa escura", "#ffffff", [cor("noite")]);
+    if (c.banner !== "none") for (const n of ["banner-texto", "banner-suave"]) conferir(n, c[n], degrade(c.banner));
+    const menu = degrade(c["lat-fundo"]);
+    const [r, g, b, a] = c["lat-passar"].match(/\d+/g)!.map(Number);
+    const passar = "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("");
+    const pe = c["lat-pe"] === "transparent" ? menu : [c["lat-pe"]];
+    conferir("menu", c["lat-texto"], [...menu, ...pe, ...[...menu, ...pe].map((x) => misturar(passar, x, a / 100))]);
+    conferir("menu suave", c["lat-suave"], menu);
+    conferir("menu ativo", c["lat-ativo-texto"], [c["lat-ativo"]]);
+    conferir("contagem da Triagem", c["lat-selo-texto"], [c["lat-selo"]]);
+    if (id !== TEMA_PADRAO) conferir("borda dos campos", cor("linha-forte"), [cor("superficie")], 3);
+    expect(ruins).toEqual([]);
+  });
+
+  it("nenhuma tela usa cor fixa: só nomes de cor, para o tema valer em todo lugar", () => {
+    // Cores que não mudam: o Google, o QR code e a barra do navegador; global-error não carrega o CSS
+    const livres = ["global-error.tsx", "layout.tsx:themeColor", "divulgacao/page.tsx:QRCode", "equipe/entrar/page.tsx:<path"];
+    const telas = (fs.readdirSync("src", { recursive: true }) as string[]).filter((f) => f.endsWith(".tsx")).map((f) => path.join("src", f));
+    const fixas = telas.flatMap((f) => fs.readFileSync(f, "utf8").split("\n").map((l, i) => [`${f}:${i + 1}`, f, l] as const))
+      .filter(([, f, l]) => /#[0-9a-f]{6}\b|rgba?\(\d/i.test(l) && !livres.some((x) => { const [a, t] = x.split(":"); return f.endsWith(a) && (!t || l.includes(t)); }))
+      .map(([onde]) => onde);
+    // Sombra do item ativo do menu: preta em qualquer tema
+    expect(fixas.filter((x) => !x.includes("MenuLateral.tsx"))).toEqual([]);
+  });
+
+  it("o script do <head> só aceita tema da lista", () => {
+    const rodar = (guardado: string | null) => {
+      const documento = { documentElement: { dataset: {} as Record<string, string> } };
+      new Function("localStorage", "document", SCRIPT_DO_TEMA)({ getItem: () => guardado }, documento);
+      return documento.documentElement.dataset.tema;
+    };
+    expect(rodar("rs")).toBe("rs");
+    expect(rodar("nao-existe")).toBeUndefined();
+    expect(rodar(null)).toBeUndefined();
+  });
+});

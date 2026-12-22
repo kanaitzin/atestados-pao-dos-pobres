@@ -43,7 +43,7 @@ export function Decisao({ id, aoDecidir }: { id: string; aoDecidir?: (decisao: s
       {estado.erro && <p role="alert" className="rounded-xl bg-erro-fundo px-4 py-3 text-sm text-erro">{estado.erro}</p>}
       {!modo ? (
         <div className="grid gap-2">
-          <button name="decisao" value="aceito" disabled={parado} className="botao w-full bg-ok text-white hover:bg-ok/90">
+          <button name="decisao" value="aceito" disabled={parado} className="botao w-full bg-ok text-sobre-ok hover:brightness-90">
             <span aria-hidden>✓</span> {enviando ? "Salvando…" : "Aceitar documento"}
           </button>
           <div className="grid grid-cols-2 gap-2">
@@ -58,7 +58,7 @@ export function Decisao({ id, aoDecidir }: { id: string; aoDecidir?: (decisao: s
           {modo === "correcao" && (
             <div className="flex flex-wrap gap-1.5">
               {SUGESTOES.map((s) => (
-                <button type="button" key={s} onClick={() => setMotivo(s)} className="rounded-xl border border-linha bg-white px-3 py-1.5 text-left text-sm text-marinho hover:border-azul">{s}</button>
+                <button type="button" key={s} onClick={() => setMotivo(s)} className="rounded-xl border border-linha bg-superficie px-3 py-1.5 text-left text-sm text-marinho hover:border-azul">{s}</button>
               ))}
             </div>
           )}

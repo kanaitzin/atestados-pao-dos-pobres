@@ -20,6 +20,16 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
+## Feito em 22/12/2026 (branch `aparencia`, **esperando o usuário autorizar a junção na `main`**)
+Pedido do usuário: cores no sistema inteiro, trocadas por um botão **Aparência** no alto, como nos outros projetos.
+- **13 opções:** Pão dos Pobres (padrão), Rio Grande do Sul, Brasil, Roxo vibrante, Azul elétrico, Rosa-choque, Vermelho cereja, Laranja, Amarelo sol, Verde-limão, Turquesa, Arco-íris e Noite neon (escuro).
+- O botão está em todas as telas: painel da equipe, celular (só o ícone), aprendiz, entrada, privacidade e página não encontrada. A escolha fica guardada no aparelho (`localStorage`); nada vai para o servidor nem para o banco.
+- **Sempre nas cores da Fundação:** relatórios, e-mails, cartaz da divulgação e tudo o que é impresso. Verde de aceito, amarelo de atenção e vermelho de erro têm o mesmo sentido em todos os temas.
+- **Onde fica:** cores em `src/app/temas.css`, lista em `src/lib/temas.ts`, botão e janela em `src/components/Aparencia.tsx`.
+- **Regra para telas novas:** usar só nomes de cor (`bg-superficie`, `bg-principal text-sobre`, `text-marinho`…), nunca hex nem `bg-white`. O título da tela leva `banner` (já vem no `Cabecalho`). Página pública nova precisa do botão `Aparencia`.
+- **Tema novo:** copiar um bloco de `temas.css` e acrescentar na lista de `temas.ts`. `temas.test.ts` avisa se algum texto ficar difícil de ler.
+- **Testes novos:** `src/lib/temas.test.ts` (contraste AA dos 13 temas) e `testes/e2e/temas.js` (25 telas em 13 cores).
+
 ## Feito em 22/12/2026 (branch `telas-de-erro`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: provocar erros para nenhuma tela quebrar ou ficar no nada, e melhorar os relatórios.
 - **Telas:** aviso "Carregando…" ao clicar (e "Está demorando mais que o normal" depois de 8 s); sem internet, a tela continua e avisa; falha ao salvar, aceitar ou entrar aparece no próprio formulário, sem perder o que foi digitado; endereço errado dentro do painel mantém o menu; aba aberta durante uma atualização do site se recarrega sozinha; endereços com caracteres estranhos não derrubam mais a lista. Download que passa de 2 min e meio e envio de arquivo parado por 1 min avisam.

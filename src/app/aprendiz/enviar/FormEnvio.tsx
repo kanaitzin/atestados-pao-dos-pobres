@@ -152,7 +152,7 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
         <legend className="rotulo text-lg">Que documento é?</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {tipos.map((t) => (
-            <label key={t.id} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border bg-white px-4 py-3 has-focus-visible:outline-3 has-focus-visible:outline-azul ${tipoId === t.id ? "border-azul ring-2 ring-azul/25" : "border-linha"}`}>
+            <label key={t.id} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border bg-superficie px-4 py-3 has-focus-visible:outline-3 has-focus-visible:outline-azul ${tipoId === t.id ? "border-azul ring-2 ring-azul/25" : "border-linha"}`}>
               <input type="radio" name="tipo_id" value={t.id} checked={tipoId === t.id} onChange={() => setTipoId(t.id)} className="size-5 accent-azul" />
               <span className="font-bold text-marinho">{t.nome}</span>
             </label>
@@ -202,7 +202,7 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
             <p className="mt-4 text-sm font-bold text-marinho">Confira antes de enviar. Toque na foto para ver maior, ou no ✕ para tirar.</p>
             <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {anexos.map((a, i) => (
-                <li key={a.id} className="relative overflow-hidden rounded-xl border border-linha bg-white">
+                <li key={a.id} className="relative overflow-hidden rounded-xl border border-linha bg-superficie">
                   <button type="button" onClick={() => setAmpliado(a)} aria-label={`Ver maior: ${a.arquivo.name}`} className="block aspect-[3/4] w-full bg-fundo">
                     {a.previa ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -215,7 +215,7 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
                     type="button"
                     onClick={() => setAnexos((l) => l.filter((x) => x.id !== a.id))}
                     aria-label={`Remover ${a.arquivo.name}`}
-                    className="absolute right-1.5 top-1.5 grid size-11 place-items-center rounded-full bg-white/95 text-lg font-bold text-erro shadow ring-1 ring-linha"
+                    className="absolute right-1.5 top-1.5 grid size-11 place-items-center rounded-full bg-superficie/95 text-lg font-bold text-erro shadow ring-1 ring-linha"
                   >
                     ✕
                   </button>
@@ -305,7 +305,7 @@ function Ampliar({ anexo, fechar }: { anexo: Anexo; fechar: () => void }) {
       aria-label={`Prévia: ${anexo.arquivo.name}`}
       onClose={fechar}
       onClick={(e) => { if (e.target === janela.current) janela.current?.close(); }}
-      className="m-auto w-[min(48rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-1.5rem)] overflow-hidden rounded-2xl border border-linha bg-white p-0 text-tinta backdrop:bg-marinho/60"
+      className="m-auto w-[min(48rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-1.5rem)] overflow-hidden rounded-2xl border border-linha bg-superficie p-0 text-tinta backdrop:bg-black/55"
     >
       <div className="flex items-center justify-between gap-3 border-b border-linha px-4 py-3">
         <p className="min-w-0 truncate font-bold text-marinho">{anexo.arquivo.name}</p>
@@ -314,12 +314,12 @@ function Ampliar({ anexo, fechar }: { anexo: Anexo; fechar: () => void }) {
           ✕
         </button>
       </div>
-      <div className="grid max-h-[calc(100dvh-6rem)] place-items-center overflow-auto bg-[#eef2f7] p-3">
+      <div className="grid max-h-[calc(100dvh-6rem)] place-items-center overflow-auto bg-superficie2 p-3">
         {anexo.previa ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={anexo.previa} alt="Prévia do documento escolhido" className="max-h-[78dvh] max-w-full object-contain" />
         ) : pdf ? (
-          <iframe src={pdf} title="Prévia do PDF escolhido" className="h-[78dvh] w-full bg-white" />
+          <iframe src={pdf} title="Prévia do PDF escolhido" className="h-[78dvh] w-full bg-superficie" />
         ) : (
           <p className="p-8 text-center text-suave">Este formato não tem prévia no navegador, mas pode ser enviado normalmente.</p>
         )}

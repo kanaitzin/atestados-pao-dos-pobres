@@ -26,7 +26,7 @@ export default async function Equipe({ searchParams }: { searchParams: Promise<{
       </div>
       <div className="mt-4 overflow-x-auto cartao">
         <table className="w-full min-w-[720px] text-left text-sm">
-          <thead className="border-b border-linha text-marinho">
+          <thead className="border-b border-linha bg-azul-claro text-marinho">
             <tr><th className="px-3 py-3">Nome</th><th className="px-3 py-3">E-mail</th><th className="px-3 py-3">Papel</th><th className="px-3 py-3">Entra com</th><th className="px-3 py-3">Último acesso</th></tr>
           </thead>
           <tbody className="divide-y divide-linha/70">

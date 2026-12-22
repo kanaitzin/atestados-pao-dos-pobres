@@ -81,7 +81,7 @@ export default async function RelatorioMensal({ searchParams }: { searchParams: 
       {chave && <Link href={endereco({})} className="mt-5 inline-flex min-h-9 items-center text-sm font-bold text-azul underline underline-offset-2">Voltar para todas as empresas</Link>}
       <h2 className={`${chave ? "mt-1" : "mt-6"} text-center text-xl font-bold`}>{chave ? `${nomeDaEmpresa}, ${nomeDoMes(mes)}` : maiuscula(nomeDoMes(mes))}</h2>
       {(chave ? !empresa : !todas.length) ? (
-        <p className="mt-3 rounded-2xl border border-dashed border-linha bg-white px-6 py-10 text-center text-suave">
+        <p className="mt-3 rounded-2xl border border-dashed border-linha bg-superficie px-6 py-10 text-center text-suave">
           Nenhum documento aceito {chave ? "desta empresa " : ""}em {nomeDoMes(mes)}.
         </p>
       ) : (
@@ -114,7 +114,7 @@ function Empresas({ empresas, mes, endereco }: { empresas: EmpresaDoMes[]; mes: 
   const t = totais(empresas);
   return (
     <table className="w-full text-left text-sm">
-      <thead className="border-b border-linha bg-fundo text-marinho">
+      <thead className="border-b border-linha bg-azul-claro text-marinho">
         <tr>
           <th className="px-3 py-3">Empresa</th>
           <th className={NUMERO}>Aprendizes</th><th className={NUMERO}>Documentos</th><th className={NUMERO}>Dias no mês</th><th className={NUMERO}>Fora do prazo</th>
@@ -166,7 +166,7 @@ function Documentos({ documentos }: { documentos: DocumentoDoMes[] }) {
 function Aprendizes({ empresa }: { empresa: EmpresaDoMes }) {
   return (
     <table className="w-full text-left text-sm">
-      <thead className="border-b border-linha bg-fundo text-marinho">
+      <thead className="border-b border-linha bg-azul-claro text-marinho">
         <tr>
           <th className="px-3 py-3">Aprendiz</th><th className={SO_COMPUTADOR}>Turma</th><th className={SO_COMPUTADOR}>Documentos do mês</th>
           <th className={NUMERO}>Dias no mês</th><th className={NUMERO}>Fora do prazo</th>

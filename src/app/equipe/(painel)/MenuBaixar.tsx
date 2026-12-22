@@ -54,12 +54,12 @@ export function MenuBaixar({ rotulo, destaque, desativado, espera, children }: {
         {preparando ? `Preparando ${preparando}…` : rotulo}
       </button>
       {aberto && (
-        <div id={id} className="absolute left-1/2 top-full -translate-x-1/2 z-20 mt-2 whitespace-normal w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-linha bg-white p-3 text-left shadow-[0_18px_40px_-16px_rgba(0,50,98,.45)] xl:left-auto xl:right-0 xl:translate-x-0">
+        <div id={id} className="absolute left-1/2 top-full -translate-x-1/2 z-20 mt-2 whitespace-normal w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-linha bg-superficie p-3 text-left text-tinta shadow-folha xl:left-auto xl:right-0 xl:translate-x-0">
           {children((...pedido) => { setAberto(false); baixar(...pedido); })}
         </div>
       )}
       <div aria-live="polite" className="max-w-md whitespace-normal text-sm">
-        {preparando && <p className="text-suave">{espera}</p>}
+        {preparando && <p>{espera}</p>}
         {erro && <p role="alert" className="rounded-xl bg-erro-fundo px-4 py-3 text-erro">{erro}</p>}
       </div>
     </div>

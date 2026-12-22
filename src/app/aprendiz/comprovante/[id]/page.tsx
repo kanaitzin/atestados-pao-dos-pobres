@@ -35,19 +35,17 @@ export default async function Comprovante({ params, searchParams }: { params: Pr
         </div>
       )}
 
-      <article className={`relative overflow-hidden rounded-3xl bg-white shadow-[0_1px_0_#d6e0eb,0_18px_40px_-24px_rgba(0,50,98,.45)] ${novo ? "animate-[sair-do-envelope_.7s_cubic-bezier(.2,.8,.2,1)_both]" : ""}`}>
-        <div className="bg-marinho px-6 pb-7 pt-6 text-white">
-          <p className="text-sm text-white/75">Protocolo</p>
+      <article className={`relative overflow-hidden rounded-3xl shadow-folha ${novo ? "animate-[sair-do-envelope_.7s_cubic-bezier(.2,.8,.2,1)_both]" : ""}`}>
+        <div className="picote-alto px-6 pb-7 pt-6 text-lat [background:var(--lat-fundo)]">
+          <p className="text-sm text-lat-suave">Protocolo</p>
           <p className="font-titulo whitespace-nowrap text-[clamp(1.5rem,8.2vw,2.25rem)] font-extrabold leading-none tracking-tight">{e.protocolo}</p>
-          <p className="mt-3 text-sm text-white/75">Enviado em {fmt(e.criado_em)}</p>
+          <p className="mt-3 text-sm text-lat-suave">Enviado em {fmt(e.criado_em)}</p>
         </div>
         {/* Picote do canhoto */}
-        <div aria-hidden className="relative h-5 bg-white">
-          <span className="absolute -left-3 top-0 size-6 -translate-y-1/2 rounded-full bg-fundo" />
-          <span className="absolute -right-3 top-0 size-6 -translate-y-1/2 rounded-full bg-fundo" />
+        <div aria-hidden className="picote-baixo relative h-5 bg-superficie">
           <span className="absolute inset-x-6 top-0 border-t-2 border-dashed border-linha" />
         </div>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-4 px-6 pb-6">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-4 bg-superficie px-6 pb-6">
           <div className="col-span-2">
             <dt className="text-sm text-suave">Aprendiz</dt>
             <dd className="font-bold text-marinho">{e.nome}</dd>
@@ -101,7 +99,7 @@ export default async function Comprovante({ params, searchParams }: { params: Pr
         <ol className="mt-3 border-l-2 border-linha pl-5">
           {historico.map((ev, i) => (
             <li key={i} className="relative pb-4">
-              <span aria-hidden className="absolute -left-[27px] top-1.5 size-3 rounded-full bg-azul ring-4 ring-fundo" />
+              <span aria-hidden className="absolute -left-[27px] top-1.5 size-3 rounded-full bg-azul ring-4 ring-azul-claro" />
               <p className="font-bold text-marinho">{ROTULO_EVENTO[ev.tipo] ?? ev.tipo}</p>
               <p className="text-sm text-suave">{fmt(ev.em)}</p>
             </li>

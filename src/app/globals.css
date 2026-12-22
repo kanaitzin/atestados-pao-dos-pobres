@@ -1,48 +1,92 @@
 @import "tailwindcss";
+@import "./temas.css";
 
 /* Computador com tela baixa (notebook de 768 px de altura): menu lateral mais compacto. */
 @custom-variant baixa (@media (min-width: 768px) and (max-height: 900px));
 
-@theme {
-  --color-marinho: #003262;
-  --color-azul: #005993;
-  --color-azul-claro: #e3eef7;
-  --color-fundo: #f5f8fc;
-  --color-tinta: #1b2a3d;
-  --color-suave: #5b6b80;
-  --color-linha: #d6e0eb;
-  --color-ok: #1d6f45;
-  --color-ok-fundo: #e5f3eb;
-  --color-aviso: #7f4d00;
-  --color-aviso-fundo: #fff2d6;
-  --color-erro: #a8231b;
-  --color-erro-fundo: #fbe6e4;
+@theme inline {
+  --color-marinho: var(--cor-marinho);
+  --color-azul: var(--cor-azul);
+  --color-azul-claro: var(--cor-azul-claro);
+  --color-principal: var(--cor-principal);
+  --color-principal2: var(--cor-principal2);
+  --color-principal-forte: var(--cor-principal-forte);
+  --color-sobre: var(--cor-sobre);
+  --color-sobre-ok: var(--cor-sobre-ok);
+  --color-noite: var(--cor-noite);
+  --color-fundo: var(--cor-fundo);
+  --color-superficie: var(--cor-superficie);
+  --color-superficie2: var(--cor-superficie2);
+  --color-tinta: var(--cor-tinta);
+  --color-suave: var(--cor-suave);
+  --color-linha: var(--cor-linha);
+  --color-linha-forte: var(--cor-linha-forte);
+  --color-ok: var(--cor-ok);
+  --color-ok-fundo: var(--cor-ok-fundo);
+  --color-aviso: var(--cor-aviso);
+  --color-aviso-fundo: var(--cor-aviso-fundo);
+  --color-erro: var(--cor-erro);
+  --color-erro-fundo: var(--cor-erro-fundo);
+  --color-lat: var(--lat-texto);
+  --color-lat-suave: var(--lat-suave);
+  --color-lat-passar: var(--lat-passar);
+  --color-lat-ativo: var(--lat-ativo);
+  --color-lat-ativo-texto: var(--lat-ativo-texto);
+  --color-lat-selo: var(--lat-selo);
+  --color-lat-selo-texto: var(--lat-selo-texto);
+  --color-lat-fio: var(--lat-fio);
+  --color-lat-pe: var(--lat-pe);
+  --shadow-folha: 0 1px 0 var(--cor-linha), 0 18px 40px -24px rgb(var(--sombra-cor) / .45);
   --font-titulo: var(--font-bricolage), system-ui, sans-serif;
   --font-texto: var(--font-atkinson), system-ui, sans-serif;
 }
 
-html { background: var(--color-fundo); color: var(--color-tinta); }
+/* Cores: src/app/temas.css. Aqui e nas telas, só nomes de cor (bg-superficie, text-marinho…), nunca hex. */
+html { background: var(--cor-fundo); color: var(--cor-tinta); }
+/* Fundo da página (degradê nos temas coloridos) e fio colorido no alto. Fixos por elemento próprio: background fixo falha no iPhone. */
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--tela); pointer-events: none; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: 4px; z-index: 60; background: var(--faixa-cor); pointer-events: none; }
 body { font-family: var(--font-texto); font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { font-family: var(--font-titulo); color: var(--color-marinho); line-height: 1.15; letter-spacing: -0.01em; }
+h1, h2, h3 { font-family: var(--font-titulo); color: var(--cor-marinho); line-height: 1.15; letter-spacing: -0.01em; }
 
-:focus-visible { outline: 3px solid var(--color-azul); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--cor-azul); outline-offset: 2px; border-radius: 4px; }
 
 @utility botao {
   @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 min-h-12 font-bold transition duration-150 active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0;
 }
-@utility botao-primario { @apply botao bg-azul text-white shadow-[0_1px_2px_rgba(0,50,98,.25),0_8px_16px_-10px_rgba(0,50,98,.7)] hover:bg-marinho; }
-@utility botao-secundario { @apply botao bg-white text-marinho border border-linha shadow-[0_1px_2px_rgba(0,50,98,.06)] hover:border-azul hover:bg-azul-claro/50; }
-@utility botao-perigo { @apply botao bg-white text-erro border border-erro/40 hover:bg-erro-fundo; }
-@utility campo {
-  @apply w-full rounded-xl border border-linha bg-white px-4 min-h-12 text-tinta placeholder:text-suave/70 focus:border-azul focus:outline-none focus:ring-3 focus:ring-azul/20;
+@utility botao-primario {
+  @apply botao bg-principal text-sobre shadow-[0_1px_2px_rgb(var(--sombra-cor)/.25),0_8px_16px_-10px_rgb(var(--sombra-cor)/.7)] hover:bg-principal-forte;
+  background-image: linear-gradient(100deg, var(--cor-principal), var(--cor-principal2));
+  &:hover { background-image: none; }
 }
-/* Cartão branco das telas da equipe: borda suave e sombra leve */
-@utility cartao { @apply rounded-2xl border border-linha/80 bg-white shadow-[0_1px_2px_rgba(0,50,98,.04),0_14px_30px_-22px_rgba(0,50,98,.35)]; }
+@utility botao-secundario { @apply botao bg-superficie text-marinho border border-linha shadow-[0_1px_2px_rgb(var(--sombra-cor)/.06)] hover:border-azul hover:bg-azul-claro; }
+@utility botao-perigo { @apply botao bg-superficie text-erro border border-erro/40 hover:bg-erro-fundo; }
+@utility campo {
+  @apply w-full rounded-xl border border-linha-forte bg-superficie px-4 min-h-12 text-tinta placeholder:text-suave/70 focus:border-azul focus:outline-none focus:ring-3 focus:ring-azul/20;
+}
+/* Cartão das telas da equipe: borda suave e sombra leve */
+@utility cartao { @apply rounded-2xl border border-linha/80 bg-superficie shadow-[0_1px_2px_rgb(var(--sombra-cor)/.04),0_14px_30px_-22px_rgb(var(--sombra-cor)/.35)]; }
 /* Opção curta e redonda: períodos rápidos e "Mais filtros" */
-@utility chip { @apply inline-flex min-h-9 items-center gap-2 rounded-full border border-linha bg-white px-3.5 font-bold text-marinho transition-colors hover:border-azul hover:bg-azul-claro/50; }
-@utility chip-ativo { @apply inline-flex min-h-9 items-center gap-2 rounded-full border border-azul bg-azul px-3.5 font-bold text-white; }
+@utility chip { @apply inline-flex min-h-9 items-center gap-2 rounded-full border border-linha bg-superficie px-3.5 font-bold text-marinho transition-colors hover:border-azul hover:bg-azul-claro; }
+@utility chip-ativo { @apply inline-flex min-h-9 items-center gap-2 rounded-full border border-principal bg-principal px-3.5 font-bold text-sobre; }
 @utility rotulo { @apply block font-bold text-marinho mb-1.5; }
 @utility ajuda { @apply text-sm text-suave mt-1; }
+
+/* Alto de cada tela: faixa colorida nos temas vivos; nas cores da Fundação, só o texto. */
+.banner { background: var(--banner); color: var(--banner-texto); padding: var(--banner-forma); border-radius: 1.5rem; }
+.banner h1, h1.banner { color: var(--banner-texto); }
+.banner .sob-titulo { color: var(--banner-suave); }
+.banner > div > :focus-visible { outline-color: var(--banner-texto); }
+/* Botão cheio em cima da faixa colorida sumiria: ali ele fica claro. */
+@media screen {
+  html:not([data-tema="institucional"]) .banner .botao-primario { background: var(--cor-superficie); color: var(--cor-marinho); }
+  html:not([data-tema="institucional"]) .banner .botao-primario:hover { background: var(--cor-azul-claro); }
+}
+/* A logo tem letras azuis: no tema escuro ela ganha uma placa branca. */
+.logo { background: var(--placa); box-shadow: 0 0 0 .5rem var(--placa); border-radius: .25rem; }
+/* Picote do comprovante: meio círculo recortado de cada lado */
+.picote-alto { mask: radial-gradient(circle 12px at 0 100%, #0000 96%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 100%, #0000 96%, #000) 100% 0 / 51% 100% no-repeat; }
+.picote-baixo { mask: radial-gradient(circle 12px at 0 0, #0000 96%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 0, #0000 96%, #000) 100% 0 / 51% 100% no-repeat; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -60,5 +104,6 @@ h1, h2, h3 { font-family: var(--font-titulo); color: var(--color-marinho); line-
 @media print {
   @page { size: A4; margin: 12mm; }
   html { background: white; }
+  body::before, body::after { display: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

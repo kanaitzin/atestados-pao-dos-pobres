@@ -169,7 +169,7 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
       <section className="mt-5">
         {previa}
         {mensagens}
-        <div className="rounded-2xl border border-dashed border-linha bg-white px-6 py-10 text-center text-suave">
+        <div className="rounded-2xl border border-dashed border-linha bg-superficie px-6 py-10 text-center text-suave">
           <svg aria-hidden viewBox="0 0 24 24" className="mx-auto mb-3 size-10 text-azul/60" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 13h4l2 3h4l2-3h4M4 13l3-8h10l3 8v6H4z" /></svg>
           <p>{vazio[visao]}</p>
           {consulta && <Link href={`/equipe/${visao}`} className="botao-secundario mt-4 min-h-10 text-sm">Limpar filtros</Link>}
@@ -194,12 +194,12 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
       </div>
 
       {selecionados.length > 0 && (
-        <div role="region" aria-label="Documentos selecionados" className="sticky top-[calc(var(--faixa,0px)+4.5rem)] z-10 mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl md:top-[calc(var(--faixa,0px)+.5rem)] bg-marinho px-3 py-2 text-white shadow-[0_12px_28px_-14px_rgba(0,50,98,.7)]">
+        <div role="region" aria-label="Documentos selecionados" className="sticky top-[calc(var(--faixa,0px)+4.5rem)] z-10 mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl md:top-[calc(var(--faixa,0px)+.5rem)] bg-noite px-3 py-2 text-white shadow-folha">
           <span className="px-1 text-sm font-bold" aria-live="polite">{plural(selecionados.length, "selecionado", "selecionados")}</span>
           {/* No celular, os botões ficam numa linha que rola para o lado: a barra não cobre a lista */}
           <div className="order-2 -mx-3 flex w-[calc(100%+1.5rem)] gap-2 overflow-x-auto px-3 py-1 lg:order-none lg:m-0 lg:w-auto lg:overflow-visible lg:p-0">
             {FORMATOS.map((f) => (
-              <button key={f.formato} type="button" onClick={() => baixar(f.formato)} disabled={!!ocupado} className="botao min-h-10 bg-white px-3 text-sm text-marinho hover:bg-azul-claro shrink-0">
+              <button key={f.formato} type="button" onClick={() => baixar(f.formato)} disabled={!!ocupado} className="botao min-h-10 bg-superficie px-3 text-sm text-marinho hover:bg-azul-claro shrink-0">
                 {f.rotulo}
               </button>
             ))}
@@ -219,7 +219,7 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
 
       <div className="overflow-x-auto cartao">
         <table className="w-full text-left text-sm md:min-w-[940px]">
-          <thead className="border-b border-linha bg-fundo text-marinho">
+          <thead className="border-b border-linha bg-azul-claro text-marinho">
             <tr>
               {selecionavel && (
                 <th className="w-11 py-1 pl-2 pr-0">

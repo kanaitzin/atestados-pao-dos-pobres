@@ -69,13 +69,13 @@ export default async function Aprendizes({ searchParams }: { searchParams: Promi
 
       <p className="mt-5 text-sm text-suave"><strong className="text-marinho">{lista.length.toLocaleString("pt-BR")}</strong> {lista.length === 1 ? "aprendiz" : "aprendizes"}{lista.length === LIMITE && ". Mostrando só os primeiros: use a busca para achar os outros."}</p>
       {lista.length === 0 ? (
-        <p className="mt-3 rounded-2xl border border-dashed border-linha bg-white px-6 py-10 text-center text-suave">
+        <p className="mt-3 rounded-2xl border border-dashed border-linha bg-superficie px-6 py-10 text-center text-suave">
           Ninguém encontrado. Cadastre um aprendiz ou importe a planilha da turma.
         </p>
       ) : (
         <div className="mt-3 overflow-x-auto cartao">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-linha text-marinho">
+            <thead className="border-b border-linha bg-azul-claro text-marinho">
               <tr><th className="px-3 py-3">Nome</th><th className={SO_COMPUTADOR}>CPF</th><th className={SO_COMPUTADOR}>Nascimento</th><th className={SO_COMPUTADOR}>Turma</th><th className={SO_COMPUTADOR}>Empresa</th><th className={`${SO_COMPUTADOR} text-center`}>Envios</th></tr>
             </thead>
             <tbody className="divide-y divide-linha/70">

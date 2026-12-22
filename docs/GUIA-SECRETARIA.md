@@ -6,6 +6,10 @@ Como usar o portal de atestados no dia a dia. As telas citadas estão em `docs/t
 Abra o site e clique em **Entrar como colaborador**, depois em **Entrar com Google**, com o e-mail da Fundação.
 Quem ainda não tem acesso pede para uma administradora cadastrar o e-mail em **Cadastros → Equipe**.
 
+## Escolher as cores da tela
+No alto de qualquer tela, clique em **Aparência** (no celular, o ícone de paleta) e escolha: Rio Grande do Sul, Brasil, roxo, azul, rosa e outras.
+A troca vale em todas as telas e fica guardada naquele computador ou celular. Os relatórios e o cartaz continuam nas cores da Fundação.
+
 ## O caminho de um atestado
 
 ```
@@ -14,7 +18,7 @@ Aprendiz envia → Triagem → Aceitos → (Baixar com os documentos) → Enviad
 ```
 
 ### 1. Triagem: conferir o que chegou
-O número azul ao lado de **Triagem** mostra quantos documentos esperam conferência. A fila começa pelo mais antigo.
+O número ao lado de **Triagem** mostra quantos documentos esperam conferência. A fila começa pelo mais antigo.
 
 Em **todas as listas**, cada linha mostra uma **miniatura** do documento com um **olhinho** (foto ou a primeira página do PDF). Um número no canto mostra quando o aprendiz mandou mais de um arquivo (frente e verso, por exemplo). Clique na miniatura para ver **todos os arquivos do envio juntos**, um embaixo do outro, sem sair da lista. Cada arquivo tem **Abrir em outra aba** e **Baixar**.
 

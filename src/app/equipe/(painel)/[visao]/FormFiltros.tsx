@@ -45,8 +45,8 @@ export function FormFiltros({ caminho, ativos, ativosExtras, busca, principais, 
         <button type="button" aria-expanded={aberto} aria-controls={`${id}-principais ${id}-extras`} onClick={() => setAberto((a) => !a)}
           className="chip">
           {aberto ? "Menos filtros" : "Mais filtros"}
-          {ativos > 0 && <span className="rounded-full bg-azul px-2 text-xs text-white sm:hidden">{ativos}</span>}
-          {ativosExtras > 0 && <span className="hidden rounded-full bg-azul px-2 text-xs text-white sm:inline">{ativosExtras}</span>}
+          {ativos > 0 && <span className="rounded-full bg-principal px-2 text-xs text-sobre sm:hidden">{ativos}</span>}
+          {ativosExtras > 0 && <span className="hidden rounded-full bg-principal px-2 text-xs text-sobre sm:inline">{ativosExtras}</span>}
         </button>
         <div className={`${campos} sm:contents`}>{periodo}</div>
       </div>

@@ -22,7 +22,7 @@ export default async function Turmas({ searchParams }: { searchParams: Promise<{
       <div className="flex justify-end"><Link href="/equipe/cadastros/turmas/nova" className="botao-primario min-h-10 text-sm">Nova turma</Link></div>
       <div className="mt-3 overflow-x-auto cartao">
         <table className="w-full min-w-[720px] text-left text-sm">
-          <thead className="border-b border-linha text-marinho">
+          <thead className="border-b border-linha bg-azul-claro text-marinho">
             <tr><th className="px-3 py-3">Turma</th><th className="px-3 py-3">Curso</th><th className="px-3 py-3">Empresa</th><th className="px-3 py-3">Turno</th><th className="px-3 py-3">Ciclo</th><th className="px-3 py-3 text-center">Aprendizes</th></tr>
           </thead>
           <tbody className="divide-y divide-linha/70">

@@ -22,7 +22,7 @@ export default async function Retencao({ searchParams }: { searchParams: Promise
           Atestados são dados de saúde. A LGPD pede que fiquem guardados só pelo tempo necessário.
           Depois de decidir o prazo com a coordenação e o encarregado de dados (DPO), configure no Vercel:
         </p>
-        <pre className="rounded-xl bg-white p-4 text-sm ring-1 ring-linha">RETENCAO_MESES=24{"\n"}RETENCAO_AUTOMATICA=true   # opcional: apaga sozinho todo dia</pre>
+        <pre className="rounded-xl bg-superficie p-4 text-sm ring-1 ring-linha">RETENCAO_MESES=24{"\n"}RETENCAO_AUTOMATICA=true   # opcional: apaga sozinho todo dia</pre>
         <p className="text-sm text-suave">
           O prazo conta a partir do último dia do afastamento. Envios que ainda aguardam triagem nunca são apagados.
         </p>

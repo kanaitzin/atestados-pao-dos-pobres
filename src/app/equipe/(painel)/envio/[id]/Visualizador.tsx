@@ -15,7 +15,7 @@ export function Visualizador({ arquivos }: { arquivos: Arq[] }) {
       <div className="flex flex-wrap items-center gap-2 border-b border-linha px-3 py-2 text-sm">
         {arquivos.map((x, i) => (
           <button key={x.id} type="button" onClick={() => setAtual(i)} aria-pressed={i === atual}
-            className={`min-h-9 rounded-lg px-3 font-bold ${i === atual ? "bg-marinho text-white" : "text-marinho hover:bg-azul-claro"}`}>
+            className={`min-h-9 rounded-lg px-3 font-bold ${i === atual ? "bg-noite text-white" : "text-marinho hover:bg-azul-claro"}`}>
             Arquivo {i + 1}{x.versao > 1 ? ` (reenvio ${x.versao - 1})` : ""}
           </button>
         ))}
@@ -24,11 +24,11 @@ export function Visualizador({ arquivos }: { arquivos: Arq[] }) {
           <a href={`${url}?baixar`} className="font-bold text-azul underline underline-offset-2">Baixar</a>
         </span>
       </div>
-      <div className="bg-[#eef2f7]">
+      <div className="bg-superficie2">
         {a.mime === "application/pdf" ? (
           <iframe src={url} title={`Documento: ${a.nome_original}`} className="h-[78vh] w-full" />
         ) : imagem ? (
-          <div className="[&>div:first-child]:bg-white"><Foto key={a.id} src={url} alt={`Documento enviado: ${a.nome_original}`} /></div>
+          <div className="[&>div:first-child]:bg-superficie"><Foto key={a.id} src={url} alt={`Documento enviado: ${a.nome_original}`} /></div>
         ) : (
           <p className="p-8 text-center text-suave">Este formato (HEIC) não abre no navegador. Use “Baixar”.</p>
         )}

@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { Aparencia } from "@/components/Aparencia";
 import { Logo } from "@/components/Logo";
 
 export default function NaoEncontrada() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 py-10 text-center">
+      <Aparencia className="absolute right-4 top-[calc(var(--faixa,0px)+.875rem)] z-20" />
       <Link href="/" aria-label="Voltar para o início"><Logo largura={130} /></Link>
       <p className="mt-10 text-sm font-bold uppercase tracking-widest text-azul">Erro 404</p>
       <h1 className="mt-2 text-3xl font-extrabold">Página não encontrada</h1>

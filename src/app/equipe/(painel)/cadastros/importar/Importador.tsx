@@ -52,7 +52,7 @@ export function Importador() {
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); rodar(false); }} className="mt-5">
-      <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-dashed border-azul/50 bg-white p-4">
+      <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-dashed border-azul/50 bg-superficie p-4">
         <div className="flex-1">
           <label htmlFor="planilha" className="rotulo">Planilha</label>
           <input id="planilha" name="planilha" type="file" required onChange={(e) => setArquivo(e.target.files?.[0] ?? null)} accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -77,7 +77,7 @@ export function Importador() {
           </div>
           <div className="mt-3 max-h-[60vh] overflow-auto cartao">
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="sticky top-0 border-b border-linha bg-white text-marinho">
+              <thead className="sticky top-0 border-b border-linha bg-azul-claro text-marinho">
                 <tr><th className="px-3 py-2">Linha</th><th className="px-3 py-2">Situação</th><th className="px-3 py-2">Nome</th><th className="px-3 py-2">Turma</th><th className="px-3 py-2">Detalhe</th></tr>
               </thead>
               <tbody className="divide-y divide-linha/70">
