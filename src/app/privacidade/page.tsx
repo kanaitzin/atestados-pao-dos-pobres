@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Aparencia } from "@/components/Aparencia";
+import { Capa } from "@/components/Capa";
 import { Logo } from "@/components/Logo";
 import { mesesDeRetencao } from "@/lib/retencao";
 
@@ -14,10 +15,11 @@ export const metadata: Metadata = { title: "Privacidade" };
 export default function Privacidade() {
   const meses = mesesDeRetencao();
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
-      <Aparencia curto="celular" className="absolute right-4 top-[calc(var(--faixa,0px)+.875rem)] z-20" />
-      <Link href="/" aria-label="Voltar para o início" className="inline-block"><Logo largura={110} /></Link>
-      <p className="mt-8 text-sm font-bold uppercase tracking-widest text-azul">Seus dados</p>
+    <main className="mx-auto max-w-2xl px-6 pb-10 pt-7">
+      <Capa className="h-32" />
+      <Aparencia curto="celular" noForte className="absolute right-4 top-[calc(var(--faixa,0px)+.875rem)] z-20" />
+      <Link href="/" aria-label="Voltar para o início" className="na-cor-forte inline-block rounded-lg focus-visible:outline-lat"><Logo largura={120} /></Link>
+      <p className="mt-14 text-sm font-bold uppercase tracking-widest text-azul">Seus dados</p>
       <h1 className="mt-2 text-3xl font-extrabold">Como cuidamos dos seus documentos</h1>
       <p className="mt-3 text-suave">
         Este portal recebe atestados e outros documentos de ausência dos aprendizes do Programa Jovem Aprendiz da

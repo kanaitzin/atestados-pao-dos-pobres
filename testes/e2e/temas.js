@@ -38,7 +38,7 @@ const CELULAR = { ...devices['Pixel 7'], deviceScaleFactor: 1 };
   await p.getByRole('button', { name: 'Entrar', exact: true }).click();
   await p.waitForURL('**/equipe/triagem');
   await p.reload();
-  ok((await tema(p)) === 'rs' && (await fundo(p, '#menu-lateral')).includes('rgb(0, 61, 26)'), 'a cor vale no painel da equipe, inclusive no menu, e continua ao recarregar');
+  ok((await tema(p)) === 'rs' && (await fundo(p, '#menu-lateral')).includes('rgb(10, 66, 36)'), 'a cor vale no painel da equipe, inclusive no menu, e continua ao recarregar');
 
   // Outra aba aberta acompanha
   const outra = await c.newPage();

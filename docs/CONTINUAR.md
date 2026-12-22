@@ -20,6 +20,13 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
+## Feito em 22/12/2026 (branch `design-natural`, inclui a `aparencia-ajustes`; **esperando o usuário autorizar a junção na `main`**)
+Pedido do usuário: deixar a visão mais natural e profissional, e fazer a logo virar parte da tela (parecia colada).
+- **Uma área de cor forte por tela:** o menu (no celular e no portal do aprendiz, o topo; nas telas públicas, a `Capa`). Fundo, cartões e textos são quase neutros, no tom do tema. A cor viva fica no menu, nos botões e no que está ativo.
+- **Logo sem caixa branca:** pintada direto na área colorida, na cor do tema (`public/brand/marca.svg`, componente `Logo`, variáveis `--logo-a` e `--logo-b`). O coração dela aparece bem de leve no fundo (`Coracao`). Relatórios, e-mails e cartaz continuam com a logo nas cores originais.
+- Menu solto, com cantos redondos; data do dia no alto do painel; RS e Brasil com a fita da bandeira no canto do título.
+- **Regra para telas novas:** o título vem do `Cabecalho` (a classe `banner` não existe mais). Página pública nova usa `Capa`, e o que fica por cima dela leva `na-cor-forte`.
+
 ## Feito em 22/12/2026 (branch `aparencia-ajustes`, **esperando o usuário autorizar a junção na `main`**)
 Pedido do usuário: conferir se as cores ficaram boas e se alunos e colaboradores conseguem escolher. No site no ar, os cinco perfis testados
 (aluno e secretaria, no celular e no computador, e administradora) escolheram as 13 cores, e a cor continuou ao trocar de tela e ao sair e entrar.
@@ -35,7 +42,7 @@ Pedido do usuário: cores no sistema inteiro, trocadas por um botão **Aparênci
 - O botão está em todas as telas: painel da equipe, celular (só o ícone), aprendiz, entrada, privacidade e página não encontrada. A escolha fica guardada no aparelho (`localStorage`); nada vai para o servidor nem para o banco.
 - **Sempre nas cores da Fundação:** relatórios, e-mails, cartaz da divulgação e tudo o que é impresso. Verde de aceito, amarelo de atenção e vermelho de erro têm o mesmo sentido em todos os temas.
 - **Onde fica:** cores em `src/app/temas.css`, lista em `src/lib/temas.ts`, botão e janela em `src/components/Aparencia.tsx`.
-- **Regra para telas novas:** usar só nomes de cor (`bg-superficie`, `bg-principal text-sobre`, `text-marinho`…), nunca hex nem `bg-white`. O título da tela leva `banner` (já vem no `Cabecalho`). Página pública nova precisa do botão `Aparencia`.
+- **Regra para telas novas:** usar só nomes de cor (`bg-superficie`, `bg-principal text-sobre`, `text-marinho`…), nunca hex nem `bg-white`. Página pública nova precisa do botão `Aparencia`.
 - **Tema novo:** copiar um bloco de `temas.css` e acrescentar na lista de `temas.ts`. `temas.test.ts` avisa se algum texto ficar difícil de ler.
 - **Testes novos:** `src/lib/temas.test.ts` (contraste AA dos 13 temas) e `testes/e2e/temas.js` (25 telas em 13 cores).
 

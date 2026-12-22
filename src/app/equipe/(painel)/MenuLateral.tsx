@@ -3,7 +3,7 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Aparencia } from "@/components/Aparencia";
-import { Logo } from "@/components/Logo";
+import { Coracao, Logo } from "@/components/Logo";
 import { ETAPAS } from "@/lib/regras";
 import { ADMINISTRACAO, CADASTROS } from "./secoes";
 
@@ -91,29 +91,31 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
 
   return (
     <>
-      <header className="sticky top-[var(--faixa,0px)] z-30 flex items-center justify-between gap-3 border-b border-linha bg-superficie px-3 py-2 md:hidden print:hidden">
+      <header className="sticky top-[var(--faixa,0px)] z-30 flex items-center justify-between gap-3 px-3 py-2 cor-forte shadow-folha md:hidden print:hidden">
         <button ref={botaoAbrir} type="button" aria-expanded={aberto} aria-controls="menu-lateral" onClick={() => setAberto(true)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-bold text-marinho hover:bg-azul-claro">
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-bold hover:bg-lat-passar focus-visible:outline-lat">
           <Icone nome="menu" /> Menu
         </button>
         <Logo largura={68} />
-        <Aparencia curto className="min-h-11 w-11" />
+        <Aparencia curto noForte className="min-h-11 w-11" />
       </header>
 
       {aberto && <div aria-hidden onClick={fechar} className="fixed inset-0 z-40 bg-black/50 md:hidden" />}
 
       <aside id="menu-lateral" aria-label="Menu da secretaria"
-        className={`${aberto ? "flex" : "hidden"} fixed inset-y-0 left-0 z-50 w-72 flex-col [background:var(--lat-fundo)] text-lat md:sticky md:top-[var(--faixa,0px)] md:bottom-auto md:z-auto md:flex md:h-[calc(100dvh-var(--faixa,0px))] md:w-auto print:hidden`}>
-        <div data-tema="institucional" className="relative flex flex-col items-center border-b border-linha bg-white px-5 py-5 text-center baixa:py-3">
+        className={`${aberto ? "flex" : "hidden"} fixed inset-y-0 left-0 z-50 w-72 flex-col overflow-hidden cor-forte md:sticky md:top-[calc(var(--faixa,0px)+.75rem)] md:bottom-auto md:z-auto md:my-3 md:ml-3 md:flex md:h-[calc(100dvh-var(--faixa,0px)-1.5rem)] md:w-auto md:rounded-3xl md:shadow-folha print:hidden`}>
+        <Coracao className="-bottom-6 -right-16 w-72 opacity-[.07]" />
+        <div className="relative flex flex-col items-center px-5 pb-1 pt-6 text-center baixa:pt-4">
           <Logo largura={128} className="h-auto w-32 baixa:w-24" />
-          <p className="mt-2.5 text-sm text-suave baixa:hidden">Atestados · Jovem Aprendiz</p>
+          <span aria-hidden className="mt-3 h-1 w-14 rounded-full baixa:mt-2 [background:var(--faixa-cor)]" />
+          <p className="mt-2.5 text-sm text-lat-suave baixa:hidden">Atestados · Jovem Aprendiz</p>
           <button ref={botaoFechar} type="button" aria-label="Fechar menu" onClick={fechar}
-            className="absolute right-3 top-3 grid size-11 place-items-center rounded-lg text-marinho hover:bg-azul-claro md:hidden">
+            className="absolute right-3 top-3 grid size-11 place-items-center rounded-lg hover:bg-lat-passar focus-visible:outline-lat md:hidden">
             <Icone nome="fechar" />
           </button>
         </div>
 
-        <nav aria-label="Principal" className="flex-1 overflow-y-auto px-3 pb-4 baixa:pb-2">
+        <nav aria-label="Principal" className="relative flex-1 overflow-y-auto px-3 pb-4 baixa:pb-2">
           {grupos.map((g) => (
             <div key={g.titulo}>
               <p className="px-3 pb-1 pt-5 text-sm text-lat-suave baixa:pt-3">{g.titulo}</p>
@@ -126,7 +128,7 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
                       {/* Linha que liga as etapas: Triagem, Aceitos, Enviados */}
                       {g.itens === ATESTADOS && k < 2 && <span aria-hidden className="pointer-events-none absolute left-[21px] top-[calc(50%+13px)] z-10 h-[calc(100%-24px)] w-0.5 rounded-full bg-lat/50" />}
                       <Link href={i.href} aria-current={ativo ? "page" : undefined} onClick={() => setAberto(false)}
-                        className={`flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 transition-colors baixa:min-h-9 baixa:py-1.5 focus-visible:outline-lat ${ativo ? "bg-lat-ativo font-bold text-lat-ativo-texto shadow-[0_6px_16px_-8px_rgba(0,0,0,.6)]" : "text-lat hover:bg-lat-passar"}`}>
+                        className={`flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 transition-colors baixa:min-h-9 baixa:py-1.5 focus-visible:outline-lat ${ativo ? "bg-lat-ativo font-bold text-lat-ativo-texto shadow-[0_6px_16px_-10px_rgb(0_0_0/.5)]" : "text-lat hover:bg-lat-passar"}`}>
                         <Icone nome={i.chave} />
                         <span className="flex-1">{i.rotulo}</span>
                         <Abrindo />
@@ -142,7 +144,7 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
           ))}
         </nav>
 
-        <div className="flex items-center gap-2.5 border-t border-lat-fio bg-lat-pe py-2.5 pl-4 pr-2 text-sm">
+        <div className="relative flex items-center gap-2.5 border-t border-lat/15 py-2.5 pl-4 pr-2 text-sm">
           <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-lat-passar font-bold">{iniciais(nome)}</span>
           <p className="line-clamp-2 min-w-0 flex-1 break-words font-bold leading-tight" title={nome}>{nome}</p>
           <form action="/sair?quem=equipe" method="post">

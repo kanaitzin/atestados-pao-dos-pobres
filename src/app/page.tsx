@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Aparencia } from "@/components/Aparencia";
+import { Capa } from "@/components/Capa";
 import { Logo } from "@/components/Logo";
 
 function Seta() {
@@ -12,43 +13,30 @@ function Seta() {
 
 export default function Inicio() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-4xl flex-col px-6 pb-10 pt-10 sm:pt-14">
-      <Aparencia curto="celular" className="absolute right-4 top-[calc(var(--faixa,0px)+.875rem)] z-20" />
-      <header className="flex flex-col items-center text-center">
+    <main className="mx-auto flex min-h-dvh max-w-4xl flex-col px-6 pb-10 pt-10 sm:pt-12">
+      <Aparencia curto="celular" noForte className="absolute right-4 top-[calc(var(--faixa,0px)+.875rem)] z-20" />
+      <Capa className="h-[33rem] sm:h-[27rem]" />
+      <header className="flex flex-col items-center text-center na-cor-forte">
         <Logo largura={150} />
-        <div className="banner mt-8 flex w-full flex-col items-center">
-        <p className="text-sm font-bold uppercase tracking-widest">Programa Jovem Aprendiz</p>
-        <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">Atestados e documentos</h1>
-        <p className="mt-4 max-w-xl text-lg sob-titulo">
+        <p className="mt-6 text-sm font-bold uppercase tracking-widest">Programa Jovem Aprendiz</p>
+        <h1 className="mt-3 text-4xl font-extrabold text-lat sm:text-5xl">Atestados e documentos</h1>
+        <p className="mt-4 max-w-xl text-lg text-lat-suave">
           O aprendiz envia pelo celular e a secretaria recebe, confere e arquiva. Sem papel e sem passar de mão em mão.
         </p>
-        </div>
       </header>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
-        <Link
-          href="/entrar"
-          className="group flex flex-col rounded-2xl bg-principal p-6 text-sobre transition [background-image:linear-gradient(120deg,var(--cor-principal),var(--cor-principal2))] hover:-translate-y-0.5 hover:brightness-95 sm:p-8 shadow-folha"
-        >
-          <span className="text-sm font-bold uppercase tracking-widest text-sobre">Sou aprendiz</span>
-          <span className="mt-2 font-titulo text-2xl font-extrabold">Entrar como aluno</span>
-          <span className="mt-2 text-sobre">Enviar atestado, declaração ou documento e acompanhar os meus envios.</span>
-          <span className="mt-6 inline-flex items-center gap-2 font-bold">
-            Entrar com CPF e nascimento <Seta />
-          </span>
-        </Link>
-
-        <Link
-          href="/equipe/entrar"
-          className="group flex flex-col rounded-2xl border border-linha bg-superficie p-6 transition hover:-translate-y-0.5 hover:border-azul sm:p-8 shadow-folha"
-        >
-          <span className="text-sm font-bold uppercase tracking-widest text-suave">Sou da equipe</span>
-          <span className="mt-2 font-titulo text-2xl font-extrabold text-marinho">Entrar como colaborador</span>
-          <span className="mt-2 text-suave">Secretaria e coordenação: triagem, envio às empresas e cadastros.</span>
-          <span className="mt-6 inline-flex items-center gap-2 font-bold text-azul">
-            Entrar com e-mail da Fundação <Seta />
-          </span>
-        </Link>
+        {[
+          { href: "/entrar", quem: "Sou aprendiz", titulo: "Entrar como aluno", texto: "Enviar atestado, declaração ou documento e acompanhar os meus envios.", acao: "Entrar com CPF e nascimento", botao: "botao-primario" },
+          { href: "/equipe/entrar", quem: "Sou da equipe", titulo: "Entrar como colaborador", texto: "Secretaria e coordenação: triagem, envio às empresas e cadastros.", acao: "Entrar com e-mail da Fundação", botao: "botao-secundario" },
+        ].map((c) => (
+          <Link key={c.href} href={c.href} className="group flex flex-col rounded-3xl border border-linha bg-superficie p-6 shadow-folha transition hover:-translate-y-0.5 hover:border-azul sm:p-8">
+            <span className="text-sm font-bold uppercase tracking-widest text-azul">{c.quem}</span>
+            <span className="mt-2 font-titulo text-2xl font-extrabold text-marinho">{c.titulo}</span>
+            <span className="mt-2 mb-6 text-suave">{c.texto}</span>
+            <span className={`${c.botao} mt-auto w-full`}>{c.acao} <Seta /></span>
+          </Link>
+        ))}
       </div>
 
       <section aria-labelledby="como-enviar" className="mt-14">

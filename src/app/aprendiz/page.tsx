@@ -23,10 +23,8 @@ export default async function MeusEnvios() {
 
   return (
     <main>
-      <div className="banner">
-        <h1 className="text-3xl font-extrabold">Meus envios</h1>
-        <p className="sob-titulo mt-1">{a.turma ?? "Sem turma ativa"}{a.empresa ? ` · ${a.empresa}` : ""}</p>
-      </div>
+      <h1 className="text-3xl font-extrabold">Meus envios</h1>
+      <p className="mt-1 text-suave">{a.turma ?? "Sem turma ativa"}{a.empresa ? ` · ${a.empresa}` : ""}</p>
 
       {pendentes.map((e) => (
         <div key={e.id} role="alert" className="mt-6 rounded-2xl border border-aviso/30 bg-aviso-fundo p-5">

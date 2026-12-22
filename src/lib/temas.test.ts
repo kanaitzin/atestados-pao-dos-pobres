@@ -19,21 +19,21 @@ const luz = (h: string) => {
 const contraste = (a: string, b: string) => { const [x, y] = [luz(a), luz(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 /** t de `a` por cima de `b` */
 const misturar = (a: string, b: string, t: number) => { const [x, y] = [rgb(a), rgb(b)]; return "#" + x.map((v, i) => Math.round(v * t + y[i] * (1 - t)).toString(16).padStart(2, "0")).join(""); };
-/** Cores de um degradê, com o meio do caminho. A fita da bandeira (depois do calc) fica fora: nenhum texto passa por cima dela. */
+/** Cores de um degradê, com o meio do caminho. */
 const degrade = (g: string) => {
-  const c = g.split("calc(")[0].match(/#[0-9a-f]{6}/gi)!;
+  const c = g.match(/#[0-9a-f]{6}/gi)!;
   return c.flatMap((x, i) => (i + 1 < c.length ? Array.from({ length: 9 }, (_, k) => misturar(c[i + 1], x, k / 8)) : [x]));
 };
 
 describe("temas de Aparência", () => {
   it("todo tema da lista tem as mesmas variáveis no CSS, e vice-versa", () => {
     expect(Object.keys(cores).sort()).toEqual(TEMAS.map((t) => t.id).sort());
-    const base = Object.keys(cores[TEMA_PADRAO]).filter((v) => !["lat-pe", "lat-fio"].includes(v)); // enfeite só de RS e Brasil
+    const base = Object.keys(cores[TEMA_PADRAO]);
     for (const t of TEMAS) for (const v of base) expect(cores[t.id], `${t.id} sem --${v}`).toHaveProperty(v);
   });
 
   it.each(TEMAS.map((t) => t.id))("%s: todo texto continua legível (contraste AA)", (id) => {
-    const c = { "lat-pe": "transparent", ...cores[id] } as Record<string, string>;
+    const c = cores[id];
     const cor = (n: string) => c[`cor-${n}`];
     const ruins: string[] = [];
     const conferir = (nome: string, texto: string, fundos: string[], minimo = 4.5) => {
@@ -48,22 +48,22 @@ describe("temas de Aparência", () => {
     conferir("botão cheio", cor("sobre"), [...degrade(`${cor("principal")}, ${cor("principal2")}`), cor("principal-forte")]);
     conferir("botão de aceitar", cor("sobre-ok"), [cor("ok")]);
     conferir("faixa escura", "#ffffff", [cor("noite")]);
-    if (c.banner !== "none") for (const n of ["banner-texto", "banner-suave"]) conferir(n, c[n], degrade(c.banner));
+    for (const n of ["marinho", "suave"]) conferir(`${n} no alto da tela`, cor(n), degrade(c.banner));
     const menu = degrade(c["lat-fundo"]);
     const [r, g, b, a] = c["lat-passar"].match(/\d+/g)!.map(Number);
     const passar = "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("");
-    const pe = c["lat-pe"] === "transparent" ? menu : [c["lat-pe"]];
-    conferir("menu", c["lat-texto"], [...menu, ...pe, ...[...menu, ...pe].map((x) => misturar(passar, x, a / 100))]);
+    conferir("menu", c["lat-texto"], [...menu, ...menu.map((x) => misturar(passar, x, a / 100))]);
     conferir("menu suave", c["lat-suave"], menu);
     conferir("menu ativo", c["lat-ativo-texto"], [c["lat-ativo"]]);
     conferir("contagem da Triagem", c["lat-selo-texto"], [c["lat-selo"]]);
-    if (id !== TEMA_PADRAO) conferir("borda dos campos", cor("linha-forte"), [cor("superficie")], 3);
+    conferir("logo", cor("azul"), pagina, 3);
+    conferir("borda dos campos", cor("linha-forte"), [cor("superficie")], 3);
     expect(ruins).toEqual([]);
   });
 
   it("a cor de cada situação não muda com o tema: aguardando nunca parece aceito, correção ou recusado", () => {
     const situacoes = ["neutro", "ok", "aviso", "erro"].flatMap((n) => [`cor-${n}`, `cor-${n}-fundo`]);
-    const claros = TEMAS.filter((t) => !["institucional", "neon"].includes(t.id)); // a Fundação tem os tons dela; o escuro, os claros
+    const claros = TEMAS.filter((t) => t.id !== "neon"); // no escuro, os mesmos sentidos em tons claros
     for (const v of situacoes) expect(new Set(claros.map((t) => cores[t.id][v])).size, v).toBe(1);
     for (const t of TEMAS) expect(new Set(situacoes.map((v) => cores[t.id][v])).size, t.id).toBe(situacoes.length);
   });

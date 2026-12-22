@@ -175,7 +175,7 @@ Atestado médico é **dado pessoal sensível** (art. 11) e muitos aprendizes sã
 
 - **Aprendiz = celular, pressa, 15 a 24 anos.** Fluxo de 3 passos, botões grandes, câmera direto do formulário, linguagem simples ("Seu atestado chegou! Protocolo ATS-2026-000123").
 - **Secretaria = desktop, volume.** Fila estilo inbox, atalhos de teclado (A = aceitar, C = pedir correção), visualizador de imagem/PDF com zoom e rotação, filtros que ficam salvos.
-- **Aparência:** 13 temas de cor por variável CSS (`src/app/temas.css`), escolhidos no botão do alto e guardados no aparelho. Documentos, e-mails e impressão usam sempre as cores da Fundação. Detalhes em `CONTINUAR.md`.
+- **Aparência:** 13 temas de cor por variável CSS (`src/app/temas.css`), escolhidos no botão do alto e guardados no aparelho. Documentos, e-mails e impressão usam sempre as cores da Fundação. A logo das telas (`public/brand/marca.svg`) é pintada na cor do tema. Detalhes em `CONTINUAR.md`.
 - **Marca Pão dos Pobres:** logo redesenhada em vetor a partir da imagem enviada (289×174): `public/brand/logo-pao-dos-pobres.svg` e o símbolo `simbolo-pao-dos-pobres.svg`, com as cores originais #005993 e #003262. Os ícones do celular saem do símbolo. A imagem original fica em `logo-pao-dos-pobres.png`. Se a comunicação tiver o arquivo oficial em vetor, basta trocar os SVGs.
   - Azul-marinho `#003262` (texto, cabeçalho, figura)
   - Azul `#005993` (coração, ações principais)

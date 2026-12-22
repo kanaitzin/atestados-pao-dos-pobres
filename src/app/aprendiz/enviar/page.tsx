@@ -29,7 +29,7 @@ export default async function Enviar({ searchParams }: { searchParams: Promise<{
   return (
     <main>
       <Link href="/aprendiz" className="text-sm text-suave underline underline-offset-2">Voltar para meus envios</Link>
-      <h1 className="banner mt-3 text-3xl font-extrabold">{correcao ? `Corrigir ${correcao.protocolo}` : "Enviar documento"}</h1>
+      <h1 className="mt-3 text-3xl font-extrabold">{correcao ? `Corrigir ${correcao.protocolo}` : "Enviar documento"}</h1>
       {correcao && (
         <p className="mt-3 rounded-xl bg-aviso-fundo px-4 py-3 text-aviso">
           <strong>O que a secretaria pediu:</strong> {correcao.motivo_status}

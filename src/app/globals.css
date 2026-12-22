@@ -36,8 +36,6 @@
   --color-lat-ativo-texto: var(--lat-ativo-texto);
   --color-lat-selo: var(--lat-selo);
   --color-lat-selo-texto: var(--lat-selo-texto);
-  --color-lat-fio: var(--lat-fio);
-  --color-lat-pe: var(--lat-pe);
   --shadow-folha: 0 1px 0 var(--cor-linha), 0 18px 40px -24px rgb(var(--sombra-cor) / .45);
   --font-titulo: var(--font-bricolage), system-ui, sans-serif;
   --font-texto: var(--font-atkinson), system-ui, sans-serif;
@@ -45,10 +43,11 @@
 
 /* Cores: src/app/temas.css. Aqui e nas telas, só nomes de cor (bg-superficie, text-marinho…), nunca hex. */
 html { background: var(--cor-fundo); color: var(--cor-tinta); }
-/* Fundo da página (degradê nos temas coloridos) e fio colorido no alto. Fixos por elemento próprio: background fixo falha no iPhone. */
-body::after { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--tela); pointer-events: none; }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: 4px; z-index: 60; background: var(--faixa-cor); pointer-events: none; }
+body { isolation: isolate; }
+/* Fundo da página. Fixo por elemento próprio: background fixo falha no iPhone. */
+body::after { content: ""; position: fixed; inset: 0; z-index: -20; background: var(--tela); pointer-events: none; }
 body { font-family: var(--font-texto); font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+.na-cor-forte h1 { color: inherit; }
 h1, h2, h3 { font-family: var(--font-titulo); color: var(--cor-marinho); line-height: 1.15; letter-spacing: -0.01em; }
 
 :focus-visible { outline: 3px solid var(--cor-azul); outline-offset: 2px; border-radius: 4px; }
@@ -74,18 +73,6 @@ h1, h2, h3 { font-family: var(--font-titulo); color: var(--cor-marinho); line-he
 @utility rotulo { @apply block font-bold text-marinho mb-1.5; }
 @utility ajuda { @apply text-sm text-suave mt-1; }
 
-/* Alto de cada tela: faixa colorida nos temas vivos; nas cores da Fundação, só o texto. */
-.banner { background: var(--banner); color: var(--banner-texto); padding: var(--banner-forma); border-radius: 1.5rem; }
-.banner h1, h1.banner { color: var(--banner-texto); }
-.banner .sob-titulo { color: var(--banner-suave); }
-.banner > div > :focus-visible { outline-color: var(--banner-texto); }
-/* Botão cheio em cima da faixa colorida sumiria: ali ele fica claro. */
-@media screen {
-  html:not([data-tema="institucional"]) .banner .botao-primario { background: var(--cor-superficie); color: var(--cor-marinho); }
-  html:not([data-tema="institucional"]) .banner .botao-primario:hover { background: var(--cor-azul-claro); }
-}
-/* A logo tem letras azuis: no tema escuro ela ganha uma placa branca. */
-.logo { background: var(--placa); box-shadow: 0 0 0 .5rem var(--placa); border-radius: .25rem; }
 /* Picote do comprovante: meio círculo recortado de cada lado */
 .picote-alto { mask: radial-gradient(circle 12px at 0 100%, #0000 96%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 100%, #0000 96%, #000) 100% 0 / 51% 100% no-repeat; }
 .picote-baixo { mask: radial-gradient(circle 12px at 0 0, #0000 96%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 0, #0000 96%, #000) 100% 0 / 51% 100% no-repeat; }
@@ -106,6 +93,6 @@ h1, h2, h3 { font-family: var(--font-titulo); color: var(--cor-marinho); line-he
 @media print {
   @page { size: A4; margin: 12mm; }
   html { background: white; }
-  body::before, body::after { display: none; }
+  body::after { display: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
