@@ -20,11 +20,11 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
-## Feito em 22/12/2026 (branch `revisao-geral`, ESPERANDO o ok do usuário para juntar na `main`)
+## Feito em 22/12/2026 (branch `revisao-geral`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: avaliar o sistema inteiro e melhorar tudo antes de continuar.
 
 **Segurança e privacidade**
-- **Vazamento corrigido (urgente, existe na `main` até esta branch ser juntada):** as páginas de cadastros só conferiam o login no layout.
+- **Vazamento corrigido:** as páginas de cadastros só conferiam o login no layout.
   Pelo pedido interno que o Next faz na navegação, dava para ler sem login aprendizes (CPF e nascimento), turmas, empresas, tipos e importação.
   Agora **toda página confere o login ela mesma** (`exigirEquipe`/`exigirAdmin`); `protecao.test.ts` e `seguranca.js` garantem isso.
 - Limpeza diária: se o Storage falhar, o registro fica para tentar de novo (antes o documento ficava guardado para sempre). O expurgo apaga também o nome original do arquivo.
