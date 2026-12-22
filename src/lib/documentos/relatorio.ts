@@ -1,6 +1,6 @@
 import "server-only";
 import type { LinhaEnvio } from "@/lib/consultas";
-import { STATUS, TURNOS, diasEntre, diasPorMes, formatarData } from "@/lib/regras";
+import { ENVIADO_A_EMPRESA, STATUS, TURNOS, diasEntre, diasPorMes, formatarData } from "@/lib/regras";
 
 /**
  * O mesmo relatório sai em Excel, Word e PDF. Formatação ABNT (NBR 14724):
@@ -40,7 +40,7 @@ const COLUNAS: Coluna[] = [
   { titulo: "Documento", peso: 11 },
   { titulo: "Período", peso: 11 },
   { titulo: "Dias", peso: 4, direita: true },
-  { titulo: "Enviado em", peso: 9 },
+  { titulo: "Recebido em", peso: 9 },
   { titulo: "Prazo", peso: 6 },
   { titulo: "Situação", peso: 8 },
 ];
@@ -70,7 +70,7 @@ export function linhaDoRelatorio(l: LinhaEnvio, i: number): string[] {
     String(diasEntre(l.data_inicio, l.data_fim)),
     quando(l.criado_em),
     l.no_prazo ? "No prazo" : "Fora do prazo",
-    l.retirado_em ? "Retirado" : STATUS[l.status]?.rotulo ?? l.status,
+    l.retirado_em ? ENVIADO_A_EMPRESA : STATUS[l.status]?.rotulo ?? l.status,
   ].map(semTravessao);
 }
 

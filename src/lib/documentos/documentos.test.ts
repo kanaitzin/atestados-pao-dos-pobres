@@ -17,7 +17,7 @@ const linha = (n: number, nome: string, extra: Partial<LinhaEnvio> = {}): LinhaE
 });
 
 const relatorio = (linhas: LinhaEnvio[]) =>
-  montarRelatorio({ lista: "Para retirar", linhas, filtros: ["turma Suporte TI 2 · tarde"], ordem: "ordem alfabética", geradoPor: "Secretaria", nomeArquivo: "teste" });
+  montarRelatorio({ lista: "Aceitos", linhas, filtros: ["turma Suporte TI 2 · tarde"], ordem: "ordem alfabética", geradoPor: "Secretaria", nomeArquivo: "teste" });
 
 describe("documentos", () => {
   const linhas = Array.from({ length: 60 }, (_, i) => linha(i + 1, i % 2 ? "Ângela Souza" : "Bruno Lima"));
@@ -80,7 +80,7 @@ describe("documentos", () => {
       envio,
       anexos: [{ id: String(i), mime: "image/jpeg", original: foto, caminho: `anexos/00${i + 1}_ARQUIVO.jpg`, imagens: [{ bytes: foto, largura: 300, altura: 400 }] }],
     }));
-    const r2 = montarRelatorio({ lista: "Arquivo", linhas: envios, filtros: [], ordem: "por empresa", geradoPor: "Secretaria", nomeArquivo: "t", porEmpresa: true });
+    const r2 = montarRelatorio({ lista: "Enviados à empresa", linhas: envios, filtros: [], ordem: "por empresa", geradoPor: "Secretaria", nomeArquivo: "t", porEmpresa: true });
 
     it("separa a relação em blocos por empresa", () => {
       expect(r2.blocos.map((b) => b.inicio)).toEqual([0, 1]);

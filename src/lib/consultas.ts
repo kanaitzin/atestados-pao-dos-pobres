@@ -1,34 +1,34 @@
 import "server-only";
 import { query } from "./db";
-import { dataValida } from "./regras";
+import { ETAPAS, dataValida } from "./regras";
 import { limitesDoMes, type EnvioDoMes } from "./relatorio-mensal";
 
 export type Visao = "triagem" | "retirada" | "arquivo" | "aprendiz";
 
 export const VISOES: Record<Visao, { titulo: string; descricao: string; where: string; ordem: string; ordemRotulo: string }> = {
   triagem: {
-    titulo: "Triagem",
+    titulo: ETAPAS.triagem,
     descricao: "Documentos novos esperando conferência. Os mais antigos aparecem primeiro.",
     where: "e.status = 'enviado'",
     ordem: "e.criado_em asc",
     ordemRotulo: "mais antigos primeiro",
   },
   retirada: {
-    titulo: "Para retirar",
-    descricao: "Documentos aceitos que ainda não foram baixados. Ao baixar, eles vão para o Arquivo.",
+    titulo: ETAPAS.retirada,
+    descricao: "Prontos para mandar à empresa. Ao baixar, eles passam para Enviados.",
     where: "e.status = 'aceito' and e.retirado_em is null",
     ordem: "t.nome asc, a.nome_completo asc, e.data_inicio asc",
     ordemRotulo: "por turma e nome",
   },
   arquivo: {
-    titulo: "Arquivo",
-    descricao: "Documentos já retirados. Dá para baixar de novo ou devolver para a fila de retirada.",
+    titulo: ETAPAS.arquivo,
+    descricao: "Já baixados para a empresa. Dá para baixar de novo ou voltar para Aceitos.",
     where: "e.retirado_em is not null",
     ordem: "e.retirado_em desc, a.nome_completo asc",
-    ordemRotulo: "retirados mais recentes primeiro",
+    ordemRotulo: "enviados à empresa mais recentes primeiro",
   },
   aprendiz: {
-    titulo: "Com o aprendiz",
+    titulo: ETAPAS.aprendiz,
     descricao: "Documentos com correção pedida ou recusados. Quando o aprendiz reenviar, voltam para a Triagem.",
     where: "e.status in ('correcao', 'recusado')",
     ordem: "e.atualizado_em desc",

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigirEquipe } from "@/lib/sessao";
 import { acessosDoEnvio, detalheEnvio, outrosEnvios } from "@/lib/consultas";
-import { diasEntre, diasPorMes, formatarCpf, formatarData, TURNOS } from "@/lib/regras";
+import { ENVIADO_A_EMPRESA, ETAPAS, diasEntre, diasPorMes, formatarCpf, formatarData, TURNOS } from "@/lib/regras";
 import { Prazo, Status } from "@/components/Status";
 import { Decisao } from "./Decisao";
 import { Reabrir } from "./Reabrir";
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Envio" };
 
 const EVENTO: Record<string, string> = {
   enviado: "Enviado pelo aprendiz", reenviado: "Reenviado pelo aprendiz", aceito: "Aceito", correcao: "Correção pedida",
-  recusado: "Recusado", retirado: "Retirado (movido para o Arquivo)", devolvido: "Devolvido para “Para retirar”", reaberto: "Voltou para a Triagem",
+  recusado: "Recusado", retirado: ENVIADO_A_EMPRESA, devolvido: `Voltou para ${ETAPAS.retirada}`, reaberto: "Voltou para a Triagem",
 };
 
 const ACESSO: Record<string, string> = {
@@ -72,14 +72,14 @@ export default async function DetalheEnvio({ params, searchParams }: { params: P
             <div><dt className="text-suave">Turno</dt><dd className="font-bold text-marinho">{TURNOS[e.turno ?? ""] ?? "Não informado"}</dd></div>
             <div><dt className="text-suave">Empresa</dt><dd className="font-bold text-marinho">{e.empresa ?? "Sem empresa"}</dd></div>
             <div><dt className="text-suave">Prazo até</dt><dd className="font-bold text-marinho">{formatarData(e.prazo_limite)}</dd></div>
-            <div className="col-span-2"><dt className="text-suave">Enviado em</dt><dd className="font-bold text-marinho">{fmt(e.criado_em)}</dd></div>
+            <div className="col-span-2"><dt className="text-suave">Recebido em</dt><dd className="font-bold text-marinho">{fmt(e.criado_em)}</dd></div>
             {e.observacao && <div className="col-span-2 rounded-xl bg-azul-claro/60 p-3"><dt className="text-suave">Recado do aprendiz</dt><dd className="text-tinta">“{e.observacao}”</dd></div>}
             {e.motivo_status && <div className="col-span-2 rounded-xl bg-aviso-fundo p-3"><dt className="text-aviso">Mensagem enviada ao aprendiz</dt><dd className="text-tinta">“{e.motivo_status}”</dd></div>}
           </dl>
 
           {e.status === "enviado" && <Decisao id={e.id} />}
           {e.status === "aceito" && !e.retirado_em && (
-            <p className="rounded-xl bg-ok-fundo p-4 text-sm text-ok">Aceito. Está em <Link href="/equipe/retirada" className="font-bold underline">Para retirar</Link>.</p>
+            <p className="rounded-xl bg-ok-fundo p-4 text-sm text-ok">Está em <Link href="/equipe/retirada" className="font-bold underline">{ETAPAS.retirada}</Link>, pronto para mandar à empresa.</p>
           )}
 
           {e.status !== "enviado" && !e.retirado_em && !e.expurgado_em && <Reabrir id={e.id} avisado={e.status !== "aceito"} />}

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Prazo, Status } from "@/components/Status";
-import { diasEntre, plural } from "@/lib/regras";
+import { ENVIADO_A_EMPRESA, ETAPAS, diasEntre, plural } from "@/lib/regras";
 import { baixarResposta, mensagemDeErro } from "../baixar";
 import { JanelaPrevia, Olhinho } from "./PreviaEnvio";
 
@@ -48,7 +48,7 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
   const [decididos, setDecididos] = useState<{ base: Linha[]; ids: Set<string> }>({ base: linhas, ids: new Set() });
   const visiveis = useMemo(() => (decididos.base === linhas && decididos.ids.size ? linhas.filter((l) => !decididos.ids.has(l.id)) : linhas), [linhas, decididos]);
 
-  // Blocos: por empresa quando a ordem pede; por turma no padrão de "Para retirar"
+  // Blocos: por empresa quando a ordem pede; por turma no padrão de Aceitos
   const grupos = useMemo(() => {
     const chave = ordem === "empresa_nome" || ordem === "empresa_data" ? (l: Linha) => l.empresa ?? "Sem empresa"
       : visao === "retirada" && !ordem ? (l: Linha) => l.turma ?? "Sem turma" : null;
@@ -103,13 +103,13 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
     const moverAgora = visao === "retirada" && mover;
     const rotulo = FORMATOS.find((f) => f.formato === formato)!.rotulo;
     const n = selecionados.length;
-    setOcupado(`Preparando ${rotulo} com ${documentos(n)}${moverAgora ? " e movendo para o Arquivo" : ""}…`);
+    setOcupado(`Preparando ${rotulo} com ${documentos(n)}${moverAgora ? ` e passando para ${ETAPAS.arquivo}` : ""}…`);
     setAviso(null);
     try {
       const r = await fetch("/api/equipe/zip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: selecionados, mover: moverAgora, formato, ordem, de, ate }) });
       await baixarResposta(r, `Atestados.${formato === "pdf_completo" ? "pdf" : "zip"}`);
       const baixou = `${documentos(n)} ${n === 1 ? "baixado" : "baixados"}`;
-      setAviso({ erro: false, texto: moverAgora ? `${baixou} e ${n === 1 ? "movido" : "movidos"} para o Arquivo.` : `${baixou}.` });
+      setAviso({ erro: false, texto: moverAgora ? `${baixou} e ${n === 1 ? "passado" : "passados"} para ${ETAPAS.arquivo}.` : `${baixou}.` });
       setMarcados(new Set());
       router.refresh();
     } catch (e) {
@@ -121,12 +121,12 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
 
   async function devolver() {
     const n = selecionados.length;
-    setOcupado("Devolvendo…");
+    setOcupado(`Voltando para ${ETAPAS.retirada}…`);
     setAviso(null);
     try {
       const r = await fetch("/api/equipe/zip", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: selecionados }) });
-      if (!r.ok) throw new Error("Não foi possível devolver agora. Tente de novo em alguns segundos.");
-      setAviso({ erro: false, texto: `${documentos(n)} ${n === 1 ? "voltou" : "voltaram"} para “Para retirar”.` });
+      if (!r.ok) throw new Error("Não foi possível voltar agora. Tente de novo em alguns segundos.");
+      setAviso({ erro: false, texto: `${documentos(n)} ${n === 1 ? "voltou" : "voltaram"} para ${ETAPAS.retirada}.` });
       setMarcados(new Set());
       router.refresh();
     } catch (e) {
@@ -159,8 +159,8 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
   if (!visiveis.length) {
     const vazio: Record<string, string> = {
       triagem: consulta ? "Nada para conferir com esses filtros." : "Nada para conferir agora. Novos envios aparecem aqui assim que os aprendizes mandarem.",
-      retirada: consulta ? "Nenhum documento esperando retirada com esses filtros." : "Nenhum documento esperando retirada. Os aceitos na Triagem aparecem aqui.",
-      arquivo: consulta ? "Nenhum documento retirado com esses filtros." : "Nenhum documento retirado ainda.",
+      retirada: consulta ? "Nenhum documento aceito com esses filtros." : "Nenhum documento esperando para ir à empresa. Os aceitos na Triagem aparecem aqui.",
+      arquivo: consulta ? "Nenhum documento enviado à empresa com esses filtros." : "Nenhum documento enviado à empresa ainda.",
       aprendiz: consulta ? "Nenhum documento com o aprendiz com esses filtros." : "Nenhum documento esperando o aprendiz.",
     };
     return (
@@ -204,11 +204,11 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
           {visao === "retirada" && (
             <label className="order-1 flex min-h-10 w-full items-center gap-2 px-1 text-sm sm:w-auto lg:order-none">
               <input type="checkbox" checked={mover} onChange={(e) => setMover(e.target.checked)} className="size-5 accent-white" />
-              Mover para o Arquivo ao baixar
+              Ao baixar, passar para Enviados
             </label>
           )}
           {visao === "arquivo" && (
-            <button type="button" onClick={devolver} disabled={!!ocupado} className="botao min-h-10 border border-white/40 px-3 text-sm hover:bg-white/10">Devolver para “Para retirar”</button>
+            <button type="button" onClick={devolver} disabled={!!ocupado} className="botao min-h-10 border border-white/40 px-3 text-sm hover:bg-white/10">Voltar para {ETAPAS.retirada}</button>
           )}
           <button type="button" onClick={() => setMarcados(new Set())} disabled={!!ocupado} className="botao min-h-10 px-3 text-sm underline underline-offset-2 hover:bg-white/10 ml-auto">Limpar seleção</button>
         </div>
@@ -232,8 +232,8 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
               <th className={SO_COMPUTADOR}>Documento</th>
               <th className={SO_COMPUTADOR}>Período</th>
               <th className={`${SO_COMPUTADOR} text-right`}>Dias</th>
-              <th className={SO_COMPUTADOR}>Enviado</th>
-              <th className={SO_COMPUTADOR}>{visao === "arquivo" ? "Retirado" : "Situação"}</th>
+              <th className={SO_COMPUTADOR}>Recebido</th>
+              <th className={SO_COMPUTADOR}>{visao === "arquivo" ? ENVIADO_A_EMPRESA : "Situação"}</th>
             </tr>
           </thead>
           {grupos.map((g) => (
@@ -250,7 +250,7 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
               )}
               {g.linhas.map((l) => {
                 const situacao = visao === "arquivo" && l.retirado_em ? (
-                  <span className="whitespace-nowrap text-suave">{quando(l.retirado_em)}<span className="block text-xs">{l.retirado_por}</span></span>
+                  <span className="text-suave"><span className="whitespace-nowrap">{quando(l.retirado_em)}</span><span className="block text-xs">{l.retirado_por}</span></span>
                 ) : visao === "aprendiz" ? <Status status={l.status} /> : <Prazo noPrazo={l.no_prazo} />;
                 const n = diasEntre(l.data_inicio, l.data_fim);
                 return (

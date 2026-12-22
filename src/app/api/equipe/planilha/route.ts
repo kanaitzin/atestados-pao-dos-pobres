@@ -3,7 +3,7 @@ import { VISOES, listarEnvios, opcoesFiltro, porEmpresa, rotuloOrdem, type Filtr
 import { query } from "@/lib/db";
 import { equipeAtual } from "@/lib/sessao";
 import { anexo, montarNome, periodoNoNome } from "@/lib/nome-arquivo";
-import { STATUS, TURNOS, dataValida, diasEntre, diasPorMes, formatarData, hojeEmPortoAlegre } from "@/lib/regras";
+import { ENVIADO_A_EMPRESA, STATUS, TURNOS, dataValida, diasEntre, diasPorMes, formatarData, hojeEmPortoAlegre } from "@/lib/regras";
 import { montarRelatorio } from "@/lib/documentos/relatorio";
 import { linhaCsv } from "./csv";
 import { ehCompleto, ehSimples, gerarCompleto, gerarSimples } from "@/lib/documentos/pacote";
@@ -50,7 +50,7 @@ function filtrosEmTexto(f: Filtros, o: Opcoes) {
 
 function csv(nomeArquivo: string, linhas: LinhaEnvio[]) {
   const meses = [...new Set(linhas.flatMap((l) => Object.keys(diasPorMes(l.data_inicio, l.data_fim))))].sort();
-  const out = [linhaCsv(["Protocolo", "Aprendiz", "Curso", "Turma", "Turno", "Empresa", "Documento", "Início", "Fim", "Dias", ...meses.map((m) => `Dias em ${m.slice(5)}/${m.slice(0, 4)}`), "Enviado em", "No prazo 48h", "Situação", "Retirado em", "Retirado por"])];
+  const out = [linhaCsv(["Protocolo", "Aprendiz", "Curso", "Turma", "Turno", "Empresa", "Documento", "Início", "Fim", "Dias", ...meses.map((m) => `Dias em ${m.slice(5)}/${m.slice(0, 4)}`), "Recebido em", "No prazo 48h", "Situação", "Enviado à empresa em", "Enviado à empresa por"])];
   for (const l of linhas) {
     const pm = diasPorMes(l.data_inicio, l.data_fim);
     out.push(linhaCsv([
@@ -58,7 +58,7 @@ function csv(nomeArquivo: string, linhas: LinhaEnvio[]) {
       l.descricao_outros ? `Outros: ${l.descricao_outros}` : l.tipo, formatarData(l.data_inicio), formatarData(l.data_fim),
       String(diasEntre(l.data_inicio, l.data_fim)), ...meses.map((m) => String(pm[m] ?? "")),
       l.criado_em.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }), l.no_prazo ? "Sim" : "Não",
-      l.retirado_em ? "Retirado" : STATUS[l.status]?.rotulo ?? l.status,
+      l.retirado_em ? ENVIADO_A_EMPRESA : STATUS[l.status]?.rotulo ?? l.status,
       l.retirado_em?.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) ?? "", l.retirado_por ?? "",
     ]));
   }

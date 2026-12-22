@@ -52,14 +52,14 @@ const ok = (c, m) => { console.log((c ? 'OK    ' : 'FALHOU') + ' ' + m); if (!c)
   const protocolo = await p.locator('p.font-titulo').innerText();
   ok(/^ATS-\d{4}-\d{6}$/.test(protocolo), 'aprendiz enviou: ' + protocolo);
 
-  // Secretaria aceita e a turma aparece em "Para retirar"
+  // Secretaria aceita e a turma aparece em Aceitos
   await a.goto(B + '/equipe/triagem');
   await a.getByRole('link', { name: /Joana Teste Importada/ }).first().click();
   await a.waitForURL('**/equipe/envio/**');
   await a.getByRole('button', { name: /Aceitar/ }).click();
   await a.waitForTimeout(800);
   await a.goto(B + '/equipe/retirada');
-  ok((await a.locator('tbody').innerText()).includes('Suporte TI 2 · tarde'), 'aceito aparece em Para retirar com a turma real');
+  ok((await a.locator('tbody').innerText()).includes('Suporte TI 2 · tarde'), 'aceito aparece em Aceitos com a turma real');
 
   ok(erros.length === 0, 'sem erros de JavaScript' + (erros.length ? ': ' + erros.join(' | ') : ''));
   await b.close();

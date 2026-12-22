@@ -1,4 +1,4 @@
-import { STATUS } from "@/lib/regras";
+import { ENVIADO_A_EMPRESA, STATUS } from "@/lib/regras";
 
 const TONS = {
   neutro: "bg-azul-claro text-marinho",
@@ -8,7 +8,7 @@ const TONS = {
 };
 
 export function Status({ status, retirado }: { status: string; retirado?: boolean }) {
-  if (retirado) return <span className="inline-flex rounded-full px-2.5 py-0.5 text-sm font-bold bg-linha/60 text-suave">Retirado</span>;
+  if (retirado) return <span className="inline-flex rounded-full px-2.5 py-0.5 text-sm font-bold bg-linha/60 text-suave">{ENVIADO_A_EMPRESA}</span>;
   const s = STATUS[status] ?? { rotulo: status, tom: "neutro" as const };
   return <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-bold ${TONS[s.tom]}`}>{s.rotulo}</span>;
 }

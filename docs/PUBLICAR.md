@@ -47,5 +47,5 @@ Com `RETENCAO_AUTOMATICA=true`, o cron diário faz isso sozinho. Envios que agua
 - [ ] Aprendiz real envia foto pelo celular (4G) e recebe o e-mail
 - [ ] Secretaria entra com o Google institucional; uma conta Gmail pessoal é recusada
 - [ ] Secretaria abre PDF e foto na triagem
-- [ ] Baixar ZIP move para o Arquivo
+- [ ] Baixar ZIP passa para Enviados à empresa
 - [ ] `https://SEU-SITE/api/cron/limpeza` sem o cabeçalho de autorização responde 401

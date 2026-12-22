@@ -39,7 +39,7 @@ export async function triar(_: EstadoTriagem, form: FormData): Promise<EstadoTri
 }
 
 /**
- * Desfaz a decisão: aceito (ainda não retirado), com correção pedida ou recusado volta para a Triagem.
+ * Desfaz a decisão: aceito (ainda não enviado à empresa), com correção pedida ou recusado volta para a Triagem.
  * O histórico guarda a decisão desfeita e quem reabriu.
  */
 export async function reabrir(_: { erro?: string }, form: FormData): Promise<{ erro?: string; ok?: boolean }> {

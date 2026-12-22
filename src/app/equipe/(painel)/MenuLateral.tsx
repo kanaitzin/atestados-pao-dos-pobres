@@ -3,13 +3,14 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
+import { ETAPAS } from "@/lib/regras";
 import { ADMINISTRACAO, CADASTROS } from "./secoes";
 
 /** Ícones em traço (24 × 24), só decorativos: o texto do item sempre aparece. */
 const ICONES: Record<string, string> = {
   triagem: "M4 13h4l2 3h4l2-3h4M4 13l3-8h10l3 8v6H4z",
-  retirada: "M12 4v11m0 0 4-4m-4 4-4-4M5 20h14",
-  arquivo: "M4 5h16v4H4zM5 9v10h14V9M10 13h4",
+  retirada: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6",
+  arquivo: "M21 3 3 10l7 3 3 7zM21 3 10 13",
   aprendiz: "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3",
   relatorio: "M4 20h16M7 16v-5M12 16V5M17 16V9",
   aprendizes: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
@@ -42,11 +43,12 @@ function Abrindo() {
 
 const cadastro = (s: { seg: string; rotulo: string }) => ({ chave: s.seg, rotulo: s.rotulo, href: `/equipe/cadastros/${s.seg}` });
 
+/** Na ordem das etapas: chega na Triagem, é aceito, vai para a empresa. "Enviados" é curto para caber ao lado do número. */
 const ATESTADOS = [
-  { chave: "triagem", rotulo: "Triagem", href: "/equipe/triagem" },
-  { chave: "retirada", rotulo: "Para retirar", href: "/equipe/retirada" },
-  { chave: "arquivo", rotulo: "Arquivo", href: "/equipe/arquivo" },
-  { chave: "aprendiz", rotulo: "Com o aprendiz", href: "/equipe/aprendiz" },
+  { chave: "triagem", rotulo: ETAPAS.triagem, href: "/equipe/triagem" },
+  { chave: "retirada", rotulo: ETAPAS.retirada, href: "/equipe/retirada" },
+  { chave: "arquivo", rotulo: "Enviados", href: "/equipe/arquivo" },
+  { chave: "aprendiz", rotulo: ETAPAS.aprendiz, href: "/equipe/aprendiz" },
   { chave: "relatorio", rotulo: "Relatório mensal", href: "/equipe/relatorio" },
 ];
 

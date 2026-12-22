@@ -1,6 +1,6 @@
 # Para continuar daqui
 
-Anotado em 20/12/2026. O trabalho é dividido entre duas contas do Claude: **esta anotação é a passagem de bastão**.
+Anotado em 22/12/2026. O trabalho é dividido entre duas contas do Claude: **esta anotação é a passagem de bastão**.
 Quem continuar deve ler esta página primeiro. A branch `documentos-nos-relatorios` foi juntada na `main` em 21/12/2026, com
 autorização do usuário, e está no ar.
 
@@ -19,6 +19,19 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`, `conexao-transaction-pooler`, `conexoes-fecham-sozinhas`, `relatorios-resistentes`, `pooler-automatico`, `diagnostico-banco`, `diagnostico-conexoes`): já estão na `main`; podem ser apagadas.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
+
+## Feito em 22/12/2026 (branch `nomes-das-etapas`, esperando autorização para juntar na `main`)
+Pedido do usuário: nomes que mostrem o fluxo, para a secretaria não se perder.
+- **Para retirar** virou **Aceitos**; **Arquivo** virou **Enviados** no menu e **Enviados à empresa** no título, na situação, nos relatórios e nos nomes dos arquivos.
+- Os nomes ficam em `ETAPAS` e `ENVIADO_A_EMPRESA` (`src/lib/regras.ts`). Os endereços (`/equipe/retirada`, `/equipe/arquivo`) e o banco (`retirado_em`, eventos `retirado` e `devolvido`) não mudaram.
+- A data em que o aprendiz mandou agora se chama **Recebido** nas telas da equipe e nos relatórios, para não confundir com o envio à empresa.
+- O sistema não manda nada à empresa sozinho: "Enviado à empresa" é marcado quando a secretaria baixa.
+
+**Achado na conferência de 22/12/2026, ainda sem correção (esperando a resposta do usuário):**
+- [ ] Reenvio de correção recalcula o prazo de 48h pela data do reenvio: quem mandou no prazo vira "fora do prazo", inclusive no relatório da empresa (`src/app/api/envios/route.ts`). O certo é usar a data do primeiro envio (`criado_em`).
+- [ ] Arquivos do bucket `exportacoes` só são apagados na próxima exportação ou na limpeza diária, e não em 30 minutos.
+- [ ] Baixar o relatório mensal ou a lista sem documentos não fica registrado (os dois têm nomes de aprendizes).
+- [ ] Notas antigas desta página ainda recomendam a porta 6543 (seções de 21/12): não seguir.
 
 ## Feito em 22/12/2026 (branch `relatorio-mensal`, na `main` desde 22/12/2026, com autorização do usuário)
 

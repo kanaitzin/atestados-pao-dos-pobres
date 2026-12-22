@@ -159,8 +159,15 @@ const out = (n) => tela(n);
   ok(/^Atestados - [^%]+ - \S+ de \d{4}\.zip$/.test(dl.suggestedFilename()), `nome do ZIP diz a turma e o mês (${dl.suggestedFilename()})`);
   console.log('zip:', dl.suggestedFilename(), fs.statSync(zipPath).size, 'bytes');
   await s.waitForTimeout(1000);
-  console.log('aviso:', await s.locator('p.text-ok').innerText().catch(() => '-'));
+  const aviso = await s.locator('p.text-ok').innerText().catch(() => '-');
+  ok(/para Enviados à empresa\.$/.test(aviso), `ao baixar, passa para Enviados à empresa (${aviso})`);
   await s.goto(B + '/equipe/arquivo');
+  const etapas = (await s.getByRole('navigation', { name: 'Principal' }).getByRole('link').allInnerTexts()).slice(0, 4).map((x) => x.split('\n')[0]);
+  ok(etapas.join(' > ') === 'Triagem > Aceitos > Enviados > Com o aprendiz', `menu na ordem das etapas (${etapas.join(' > ')})`);
+  // Passou por engano: volta para Aceitos, e de novo para Enviados à empresa
+  await s.locator('tbody tr td input[type=checkbox]').first().check();
+  await s.getByRole('button', { name: 'Voltar para Aceitos' }).click();
+  ok(await s.getByText('1 documento voltou para Aceitos.').waitFor().then(() => true), 'documento volta de Enviados à empresa para Aceitos');
   await s.screenshot({ path: out('09-arquivo') });
   const JSZip = require('jszip');
   const { PDFDocument } = require('pdf-lib');
@@ -180,7 +187,7 @@ const out = (n) => tela(n);
   // Só a lista
   for (const [rotulo, ext, assinatura] of [['Excel', 'xlsx', 'PK'], ['Word', 'docx', 'PK'], ['PDF', 'pdf', '%PDF']]) {
     const b = await daLista(`Só a lista em ${rotulo}`, 'lista.' + ext);
-    ok(b.nome.endsWith('.' + ext) && b.bytes.subarray(0, 4).toString('latin1').startsWith(assinatura), `só a lista do Arquivo em ${rotulo} (${b.nome})`);
+    ok(b.nome.endsWith('.' + ext) && b.bytes.subarray(0, 4).toString('latin1').startsWith(assinatura), `só a lista de Enviados à empresa em ${rotulo} (${b.nome})`);
   }
   // Com os documentos, filtrando um período para ficar leve
   await s.getByRole('link', { name: 'Mês passado' }).click();

@@ -62,8 +62,8 @@ Roteiro sugerido para a apresentação:
 2. **Computador, como secretaria:**
    - abra **Triagem**;
    - aceite o envio que acabou de chegar;
-   - vá em **Para retirar**, filtre por turma e turno e baixe o ZIP;
-   - veja que ele foi para o **Arquivo**.
+   - vá em **Aceitos**, filtre por turma e turno e baixe o ZIP;
+   - veja que ele foi para **Enviados à empresa**.
 3. **Como administradora:**
    - veja **Cadastros** (cursos, turmas, empresas, equipe);
    - veja a **Auditoria**;

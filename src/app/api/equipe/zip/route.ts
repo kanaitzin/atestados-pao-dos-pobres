@@ -18,7 +18,7 @@ export const maxDuration = 120;
  * POST { ids, mover, formato, ordem, de, ate }: os documentos selecionados, para mandar à empresa.
  *  - pdf_completo, docx_completo, xlsx_completo: relação com os próprios documentos (veja pacote.ts);
  *  - zip: uma pasta por turma, com os arquivos originais e um resumo.csv.
- * Com mover=true, marca como retirado na mesma operação: o que foi pego vai para o Arquivo.
+ * Com mover=true, marca como enviado à empresa na mesma operação (retirado_em, no banco).
  */
 export async function POST(req: Request) {
   try {
@@ -44,7 +44,7 @@ async function gerar(req: Request) {
   let gerado: ArquivoGerado;
   if (ehCompleto(formato)) {
     const r = montarRelatorio({
-      lista: mover ? "Para retirar (documentos retirados agora)" : "Documentos selecionados",
+      lista: mover ? "Documentos enviados à empresa" : "Documentos selecionados",
       linhas: envios,
       filtros: [],
       ordem: rotuloOrdem("retirada", ordemValida),
@@ -58,7 +58,7 @@ async function gerar(req: Request) {
     gerado = await zipPorTurma(envios, `${nomeBase}.zip`);
   }
 
-  // Entrega antes de mover: se o arquivo não sair, nada vai para o Arquivo
+  // Entrega antes de mover: se o arquivo não sair, nada sai de Aceitos
   const resposta = await entregar(gerado);
   await transacao(async (q) => {
     await q("insert into log_acesso (usuario_id, arquivo_id, acao) select $1, unnest($2::uuid[]), $3", [u.id, arquivos.map((a) => a.id), ehCompleto(formato) ? `baixar_${formato}` : "baixar_zip"]);
@@ -81,7 +81,7 @@ async function zipPorTurma(envios: Awaited<ReturnType<typeof enviosPorIds>>, nom
   // Lê vários arquivos ao mesmo tempo: um por um, 100 documentos levavam minutos
   const conteudo = new Map(await emLotes([...caminhos], async ([id, caminho]) => [id, await lerArquivo(caminho)] as const));
   const zip = new JSZip();
-  const csv = [linhaCsv(["Protocolo", "Aprendiz", "Turma", "Turno", "Empresa", "Documento", "Início", "Fim", "Dias", "Enviado em", "No prazo 48h", "Arquivo(s)"])];
+  const csv = [linhaCsv(["Protocolo", "Aprendiz", "Turma", "Turno", "Empresa", "Documento", "Início", "Fim", "Dias", "Recebido em", "No prazo 48h", "Arquivo(s)"])];
   for (const e of envios) {
     const pasta = limparParte(e.turma ?? "", 30) || "Sem turma";
     const base = [
@@ -109,7 +109,7 @@ async function zipPorTurma(envios: Awaited<ReturnType<typeof enviosPorIds>>, nom
   return { bytes: await zip.generateAsync({ type: "uint8array", compression: "STORE" }), mime: "application/zip", nome };
 }
 
-/** PATCH { ids }: devolve documentos do Arquivo para "Para retirar". */
+/** PATCH { ids }: devolve documentos de Enviados à empresa para Aceitos. */
 export async function PATCH(req: Request) {
   const u = await equipeAtual();
   if (!u) return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });

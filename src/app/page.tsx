@@ -42,7 +42,7 @@ export default function Inicio() {
         >
           <span className="text-sm font-bold uppercase tracking-widest text-suave">Sou da equipe</span>
           <span className="mt-2 font-titulo text-2xl font-extrabold text-marinho">Entrar como colaborador</span>
-          <span className="mt-2 text-suave">Secretaria e coordenação: triagem, retirada, arquivo e cadastros.</span>
+          <span className="mt-2 text-suave">Secretaria e coordenação: triagem, envio às empresas e cadastros.</span>
           <span className="mt-6 inline-flex items-center gap-2 font-bold text-azul">
             Entrar com e-mail da Fundação <Seta />
           </span>

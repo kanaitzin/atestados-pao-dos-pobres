@@ -9,7 +9,7 @@ Quem ainda não tem acesso pede para uma administradora cadastrar o e-mail em **
 ## O caminho de um atestado
 
 ```
-Aprendiz envia → Triagem → Para retirar → (Baixar com os documentos) → Arquivo
+Aprendiz envia → Triagem → Aceitos → (Baixar com os documentos) → Enviados à empresa
                      ↘ Com o aprendiz (correção ou recusado)
 ```
 
@@ -31,7 +31,7 @@ Confira:
 - o tipo escolhido está certo.
 
 Depois escolha:
-- **Aceitar documento**: vai para **Para retirar**.
+- **Aceitar documento**: vai para **Aceitos**.
 - **Pedir correção**: escreva o que precisa mudar (ex.: "a foto cortou a data"). O aprendiz recebe um e-mail e reenvia no mesmo protocolo. O reenvio volta para a Triagem.
 - **Recusar**: escreva o motivo (ex.: "documento de outra pessoa"). Use só quando não há o que corrigir.
 
@@ -39,10 +39,10 @@ A etiqueta **Fora do prazo** mostra que o envio passou das 48 horas da data do a
 
 Depois de decidir, o sistema já abre o próximo da fila.
 
-**Clicou errado?** Abra o envio (pelo nome do aprendiz) e clique em **Voltar para a Triagem**. Vale para aceitos que ainda não foram retirados, correções pedidas e recusados. O histórico mostra quem desfez. Se já saiu um e-mail de correção ou recusa, o aprendiz não é avisado de novo: se for o caso, fale com ele.
+**Clicou errado?** Abra o envio (pelo nome do aprendiz) e clique em **Voltar para a Triagem**. Vale para aceitos que ainda não foram enviados à empresa, correções pedidas e recusados. O histórico mostra quem desfez. Se já saiu um e-mail de correção ou recusa, o aprendiz não é avisado de novo: se for o caso, fale com ele.
 
-### 2. Para retirar: separar e baixar
-Aqui ficam os aceitos que ainda não foram baixados.
+### 2. Aceitos: separar e baixar
+Aqui ficam os aceitos que ainda não foram mandados à empresa.
 1. Use os filtros: **Este mês**, **Mês passado** ou as datas, a turma e a empresa. Curso, turno, tipo e prazo ficam em **Mais filtros**. A busca aceita nome, nome social, CPF ou protocolo.
 2. Marque os documentos (ou **Selecionar todos**, ou a caixa do título de uma turma ou empresa para marcar o grupo inteiro).
 3. Na barra azul que aparece, escolha:
@@ -50,7 +50,8 @@ Aqui ficam os aceitos que ainda não foram baixados.
    - **Word completo**: um ZIP com o arquivo Word e a pasta `anexos`. No Word, cada aprendiz tem a ficha, a imagem do documento e o link **Abrir o arquivo original**.
    - **Excel completo**: um ZIP com a planilha e a pasta `anexos`. Na aba **Atestados**, a coluna **Folha** leva à imagem do documento (aba **Documentos**) e a coluna **Arquivo original** abre o arquivo.
    - **ZIP por turma**: só os arquivos originais, **uma pasta por turma**, com nome padronizado (aprendiz, tipo, empresa, datas, protocolo) e um `resumo.csv`.
-4. Deixe marcado **Mover para o Arquivo ao baixar** para o que foi baixado sair de "Para retirar": assim ninguém baixa duas vezes.
+4. Deixe marcado **Ao baixar, passar para Enviados**: o que foi baixado sai de **Aceitos** e ninguém manda duas vezes.
+5. **Mande o arquivo à empresa** (por e-mail, por exemplo). O sistema não manda sozinho: ele só marca como enviado quando você baixa.
 
 **Word e Excel completos:** antes de abrir, **descompacte o ZIP** (no Windows, botão direito e **Extrair tudo**). Os links para os arquivos originais só funcionam com a pasta `anexos` ao lado do arquivo. Para mandar ao RH, mande o ZIP inteiro. Tem um `LEIA-ME.txt` dentro explicando isso.
 
@@ -64,7 +65,7 @@ Em todas as listas, no alto à direita, clique em **Baixar esta lista**:
 
 Os três saem no padrão ABNT (folha A4 deitada, margens de 3 cm em cima e à esquerda e de 2 cm embaixo e à direita, Times New Roman, página numerada no canto) e com o símbolo do Pão dos Pobres. No Excel, os dias de falta vêm separados por mês (um atestado de 30/10 a 02/11 conta dias em outubro e em novembro).
 
-O nome do arquivo leva os filtros escolhidos, por exemplo `Atestados - Para retirar - Empresa X - Suporte em TI - novembro de 2026.xlsx`. Sem período escolhido, leva a data em que foi emitido.
+O nome do arquivo leva os filtros escolhidos, por exemplo `Atestados - Aceitos - Empresa X - Suporte em TI - novembro de 2026.xlsx`. Sem período escolhido, leva a data em que foi emitido.
 
 ### Ordem da lista
 No campo **Ordenar** dos filtros:
@@ -75,8 +76,8 @@ No campo **Ordenar** dos filtros:
 
 Para mandar a uma empresa só, escolha a empresa no filtro **Empresa**. A ordem escolhida vale para a tela e para tudo o que for baixado, com ou sem os documentos. Nas ordens por empresa, o arquivo baixado também sai separado em blocos, com o total de documentos e de dias de cada empresa.
 
-### 3. Arquivo
-Tudo que já foi retirado. Dá para baixar de novo em qualquer formato (marque e use a barra azul) ou **Devolver para "Para retirar"**, se foi movido por engano.
+### 3. Enviados (à empresa)
+Tudo que já foi baixado para mandar à empresa, com o dia e quem baixou. Dá para baixar de novo em qualquer formato (marque e use a barra azul) ou **Voltar para Aceitos**, se passou por engano.
 
 ### 4. Com o aprendiz
 Correções pedidas que o aprendiz ainda não reenviou, e documentos recusados. Serve para cobrar quem está pendente.
@@ -93,7 +94,7 @@ Em **Baixar relatório**:
 Para uma empresa só, use os botões **PDF** e **Excel** na linha dela.
 
 Como é contado:
-- só documentos **aceitos** (os que já foram para o Arquivo também);
+- só documentos **aceitos** (os que já estão em Enviados à empresa também);
 - dias corridos dentro do mês, com fim de semana. Um atestado de 30/10 a 02/11 conta 2 dias em outubro e 2 em novembro;
 - se o mesmo aprendiz tem dois documentos no mesmo dia, o dia conta uma vez só;
 - a empresa é a que o aprendiz tinha quando enviou;

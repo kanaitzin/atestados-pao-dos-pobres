@@ -47,7 +47,7 @@ export default async function Equipe({ searchParams }: { searchParams: Promise<{
         </table>
       </div>
       <p className="mt-4 text-sm text-suave">
-        <strong>Secretaria</strong> faz triagem, retirada e cadastros. <strong>Administradora</strong> também gerencia a equipe, vê a auditoria e a retenção.
+        <strong>Secretaria</strong> faz triagem, envio às empresas e cadastros. <strong>Administradora</strong> também gerencia a equipe, vê a auditoria e a retenção.
       </p>
     </section>
   );

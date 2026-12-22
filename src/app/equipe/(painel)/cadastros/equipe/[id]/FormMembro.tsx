@@ -21,7 +21,7 @@ export function FormMembro({ valores: v, google, souEu }: { valores: ValoresMemb
       <fieldset>
         <legend className="rotulo">Papel</legend>
         <div className="grid gap-2 sm:grid-cols-2">
-          {[["secretaria", "Secretaria", "Triagem, retirada e cadastros"], ["admin", "Administradora", "Tudo isso, mais equipe, auditoria e retenção"]].map(([valor, rotulo, ajuda]) => (
+          {[["secretaria", "Secretaria", "Triagem, envio às empresas e cadastros"], ["admin", "Administradora", "Tudo isso, mais equipe, auditoria e retenção"]].map(([valor, rotulo, ajuda]) => (
             <label key={valor} className="flex cursor-pointer gap-3 rounded-xl border border-linha p-3 has-checked:border-azul has-checked:ring-2 has-checked:ring-azul/25">
               <input type="radio" name="papel" value={valor} defaultChecked={(v?.papel ?? "secretaria") === valor} disabled={souEu && valor === "secretaria"} className="mt-1 size-4 accent-azul" />
               <span><span className="block font-bold text-marinho">{rotulo}</span><span className="text-sm text-suave">{ajuda}</span></span>

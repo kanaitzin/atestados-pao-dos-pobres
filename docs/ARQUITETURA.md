@@ -97,11 +97,11 @@ ENVIADO ──► ACEITO  │  CORRECAO ──(aprendiz reenvia)──► ENVIAD
    │                │  RECUSADO (motivo obrigatório)            │
    └──────────────► └───────────────────────────────────────────┘
 
-ACEITO + não retirado  = "Para retirar"
-ACEITO + retirado_em   = "Arquivo"  (baixar ZIP move automaticamente; dá para devolver)
+ACEITO + não retirado  = "Aceitos"             (endereço /equipe/retirada)
+ACEITO + retirado_em   = "Enviados à empresa"  (endereço /equipe/arquivo; baixar passa automaticamente; dá para voltar)
 ```
 
-As 4 abas da secretaria são exatamente esses estados: **Triagem → Para retirar → Arquivo**, mais **Com o aprendiz**.
+As 4 abas da secretaria são exatamente esses estados: **Triagem → Aceitos → Enviados à empresa**, mais **Com o aprendiz**.
 
 Cada transição gera um `evento_triagem`, que dá uma trilha de auditoria completa.
 
@@ -202,7 +202,7 @@ Atestado médico é **dado pessoal sensível** (art. 11) e muitos aprendizes sã
 | D3 | Empresa é da turma ou do aprendiz? | Há mais empresas. Modelo flexível: a turma *pode* ter empresa, e o aprendiz tem **contrato** com empresa. Hoje com dados fictícios |
 | D4 | Prazo | **48h da data do atestado**: entregue até a data de início + 2 dias (fuso de Porto Alegre). Fora do prazo **não bloqueia**, mas fica marcado |
 | D5 | Ausência no curso ou na empresa? | **Nos dois.** Um envio vale para ambos |
-| D6 | Para onde vai depois da triagem? | **Área de retirada** com filtros (período, curso, turma, turno, empresa, tipo, prazo). Baixar em ZIP (pasta por turma, nomes padronizados, `resumo.csv`) **move para o Arquivo** |
+| D6 | Para onde vai depois da triagem? | **Área de retirada** com filtros (período, curso, turma, turno, empresa, tipo, prazo). Baixar em ZIP (pasta por turma, nomes padronizados, `resumo.csv`) **passa para Enviados à empresa** |
 | D7 | Login da equipe | MVP com e-mail e senha. Produção: Google Workspace institucional *(a confirmar)* |
 | D8 | Contas Vercel/Supabase | *Em aberto*: precisam ser da Fundação, não pessoais |
 | D9 | Migração do histórico | *Em aberto* |
@@ -239,7 +239,7 @@ Atestado médico é **dado pessoal sensível** (art. 11) e muitos aprendizes sã
 **Pronto e testado de ponta a ponta (Playwright, banco local com dados fictícios):**
 - **Aprendiz:** entrar com CPF + nascimento, enviar (foto comprimida no navegador ou PDF, até 5 MB, com dica quando passa do limite), barra de progresso, aviso de fora do prazo, comprovante com protocolo, "Meus envios", reenvio após correção, bloqueio de arquivo duplicado.
 - **Upload direto:** o celular pede uma URL de uso único (`/api/uploads`), sobe cada arquivo direto e manda só um JSON pequeno (~260 bytes) para `/api/envios`. O servidor relê cada arquivo e confere tamanho e tipo real. Isso resolve o limite de 4,5 MB da Vercel. Arquivos abandonados são apagados por um cron diário.
-- **Secretaria:** Triagem (visualizador, aceitar / pedir correção / recusar, próximo da fila), Para retirar (por turma ou por empresa, baixar e mover para o Arquivo), Arquivo (baixar de novo, devolver). Miniatura com olhinho em todas as listas (foto ou primeira página do PDF) e prévia com todos os arquivos do envio juntos, com Aceitar, Pedir correção e Recusar na Triagem. Ordens: nome (A a Z), data do atestado, por empresa com nomes A a Z e por empresa pela data (blocos por empresa na tela e nos documentos). Lista em Excel, Word e PDF no padrão ABNT com o logo (`src/lib/documentos/`) e CSV para integrações.
+- **Secretaria:** Triagem (visualizador, aceitar / pedir correção / recusar, próximo da fila), Aceitos (por turma ou por empresa, baixar e passar para Enviados à empresa), Enviados à empresa (baixar de novo, voltar). Miniatura com olhinho em todas as listas (foto ou primeira página do PDF) e prévia com todos os arquivos do envio juntos, com Aceitar, Pedir correção e Recusar na Triagem. Ordens: nome (A a Z), data do atestado, por empresa com nomes A a Z e por empresa pela data (blocos por empresa na tela e nos documentos). Lista em Excel, Word e PDF no padrão ABNT com o logo (`src/lib/documentos/`) e CSV para integrações.
 - **Relatórios com os documentos (20/12/2026)** (`src/lib/documentos/pacote.ts`):
   - **PDF completo:** relação, depois a ficha e a folha de cada documento (imagens encaixadas, PDFs com as páginas originais copiadas por `pdf-lib`).
   - **Word completo e Excel completo:** ZIP com o arquivo, a pasta `anexos/` com os originais e um `LEIA-ME.txt`. O Word tem uma seção em pé por envio (ficha, link relativo para o original e a imagem de cada página). O Excel tem a aba Atestados com as colunas "Folha" (link interno) e "Arquivo original" (link relativo) e a aba Documentos com as imagens.

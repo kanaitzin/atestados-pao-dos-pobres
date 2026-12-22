@@ -27,7 +27,7 @@ export default async function EntrarEquipe({ searchParams }: { searchParams: Pro
       <div className="mt-8 rounded-2xl border border-linha bg-white p-6 sm:p-8 shadow-[0_1px_0_#d6e0eb,0_18px_40px_-24px_rgba(0,50,98,.45)]">
         <p className="text-center text-sm font-bold uppercase tracking-widest text-azul">Entrar como colaborador</p>
         <h1 className="mt-2 text-center text-3xl font-extrabold">Secretaria · Jovem Aprendiz</h1>
-        <p className="mt-2 text-center text-suave">Triagem, retirada e arquivo de atestados.</p>
+        <p className="mt-2 text-center text-suave">Triagem de atestados e envio às empresas.</p>
 
         {erro && ERROS[erro] && <p role="alert" className="mt-6 rounded-xl bg-erro-fundo px-4 py-3 text-erro">{ERROS[erro]}</p>}
 

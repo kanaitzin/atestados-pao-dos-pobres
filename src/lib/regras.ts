@@ -125,6 +125,14 @@ export function formatarData(isoData: string): string {
 
 export const TURNOS: Record<string, string> = { manha: "Manhã", tarde: "Tarde" };
 
+/**
+ * Nomes das listas da secretaria, na ordem das etapas. Ficam num lugar só: menu, títulos, avisos e documentos usam estes.
+ * As chaves são as do endereço (/equipe/retirada) e continuam as mesmas, para os links salvos não quebrarem.
+ */
+export const ETAPAS = { triagem: "Triagem", retirada: "Aceitos", arquivo: "Enviados à empresa", aprendiz: "Com o aprendiz" } as const;
+/** Situação de um documento que já saiu de Aceitos. */
+export const ENVIADO_A_EMPRESA = "Enviado à empresa";
+
 export const STATUS: Record<string, { rotulo: string; tom: "neutro" | "ok" | "aviso" | "erro" }> = {
   enviado: { rotulo: "Aguardando análise", tom: "neutro" },
   correcao: { rotulo: "Correção pedida", tom: "aviso" },
