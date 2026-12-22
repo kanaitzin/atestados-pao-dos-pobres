@@ -13,7 +13,7 @@ function Seta() {
 export default function Inicio() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-4xl flex-col px-6 pb-10 pt-10 sm:pt-14">
-      <Aparencia className="absolute right-4 top-[calc(var(--faixa,0px)+.875rem)] z-20" />
+      <Aparencia curto="celular" className="absolute right-4 top-[calc(var(--faixa,0px)+.875rem)] z-20" />
       <header className="flex flex-col items-center text-center">
         <Logo largura={150} />
         <div className="banner mt-8 flex w-full flex-col items-center">

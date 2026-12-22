@@ -20,6 +20,15 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
+## Feito em 22/12/2026 (branch `aparencia-ajustes`, **esperando o usuário autorizar a junção na `main`**)
+Pedido do usuário: conferir se as cores ficaram boas e se alunos e colaboradores conseguem escolher. No site no ar, os cinco perfis testados
+(aluno e secretaria, no celular e no computador, e administradora) escolheram as 13 cores, e a cor continuou ao trocar de tela e ao sair e entrar.
+Ajustes achados olhando 17 situações nas 13 cores:
+- **"Aguardando análise" tem cor própria e fixa** (`neutro`, azul acinzentado): antes seguia o tema e parecia "recusado" no vermelho e "aceito" no verde.
+- No celular, nas telas públicas, o botão Aparência mostra só o ícone: encostava na logo.
+- Importar planilha: a coluna da direita não passa mais da borda em telas de 1366 px.
+- Cinza dos textos de apoio um pouco mais escuro nas cores da Fundação (contraste AA também sobre linhas destacadas).
+
 ## Feito em 22/12/2026 (branch `aparencia`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: cores no sistema inteiro, trocadas por um botão **Aparência** no alto, como nos outros projetos.
 - **13 opções:** Pão dos Pobres (padrão), Rio Grande do Sul, Brasil, Roxo vibrante, Azul elétrico, Rosa-choque, Vermelho cereja, Laranja, Amarelo sol, Verde-limão, Turquesa, Arco-íris e Noite neon (escuro).

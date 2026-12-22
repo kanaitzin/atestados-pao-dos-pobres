@@ -1,7 +1,7 @@
 import { ENVIADO_A_EMPRESA, STATUS } from "@/lib/regras";
 
 const TONS = {
-  neutro: "bg-azul-claro text-marinho",
+  neutro: "bg-neutro-fundo text-neutro",
   ok: "bg-ok-fundo text-ok",
   aviso: "bg-aviso-fundo text-aviso",
   erro: "bg-erro-fundo text-erro",

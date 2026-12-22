@@ -42,7 +42,7 @@ describe("temas de Aparência", () => {
     };
     const pagina = [cor("superficie"), cor("superficie2"), cor("azul-claro"), ...degrade(c.tela)];
     for (const n of ["marinho", "azul", "suave", "tinta"]) conferir(n, cor(n), pagina);
-    for (const n of ["ok", "aviso", "erro"]) conferir(n, cor(n), [cor("superficie"), cor(`${n}-fundo`)]);
+    for (const n of ["neutro", "ok", "aviso", "erro"]) conferir(n, cor(n), [cor("superficie"), cor(`${n}-fundo`)]);
     conferir("tinta nos avisos", cor("tinta"), ["ok", "aviso", "erro"].map((n) => cor(`${n}-fundo`)));
     conferir("enviado à empresa", cor("suave"), [misturar(cor("linha"), cor("superficie"), 0.6)]);
     conferir("botão cheio", cor("sobre"), [...degrade(`${cor("principal")}, ${cor("principal2")}`), cor("principal-forte")]);
@@ -59,6 +59,13 @@ describe("temas de Aparência", () => {
     conferir("contagem da Triagem", c["lat-selo-texto"], [c["lat-selo"]]);
     if (id !== TEMA_PADRAO) conferir("borda dos campos", cor("linha-forte"), [cor("superficie")], 3);
     expect(ruins).toEqual([]);
+  });
+
+  it("a cor de cada situação não muda com o tema: aguardando nunca parece aceito, correção ou recusado", () => {
+    const situacoes = ["neutro", "ok", "aviso", "erro"].flatMap((n) => [`cor-${n}`, `cor-${n}-fundo`]);
+    const claros = TEMAS.filter((t) => !["institucional", "neon"].includes(t.id)); // a Fundação tem os tons dela; o escuro, os claros
+    for (const v of situacoes) expect(new Set(claros.map((t) => cores[t.id][v])).size, v).toBe(1);
+    for (const t of TEMAS) expect(new Set(situacoes.map((v) => cores[t.id][v])).size, t.id).toBe(situacoes.length);
   });
 
   it("nenhuma tela usa cor fixa: só nomes de cor, para o tema valer em todo lugar", () => {

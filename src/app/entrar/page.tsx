@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Entrar como aluno" };
 export default function Entrar() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-10">
-      <Aparencia className="absolute right-4 top-[calc(var(--faixa,0px)+.875rem)] z-20" />
+      <Aparencia curto="celular" className="absolute right-4 top-[calc(var(--faixa,0px)+.875rem)] z-20" />
       <Link href="/" aria-label="Voltar para o início" className="mx-auto"><Logo largura={130} /></Link>
       <div className="mt-8 rounded-2xl border border-linha bg-superficie p-6 sm:p-8 shadow-folha">
         <p className="text-center text-sm font-bold uppercase tracking-widest text-azul">Entrar como aluno</p>

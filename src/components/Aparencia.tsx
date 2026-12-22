@@ -11,7 +11,7 @@ function pintar(id: string) {
 }
 
 /** Botão e janela das cores da tela. Cada amostra leva o próprio data-tema: mostra as cores de verdade. */
-export function Aparencia({ className = "", curto = false }: { className?: string; /** Só o ícone, onde falta espaço */ curto?: boolean }) {
+export function Aparencia({ className = "", curto = false }: { className?: string; /** Só o ícone: sempre, ou só no celular */ curto?: boolean | "celular" }) {
   const janela = useRef<HTMLDialogElement>(null);
   const [aberta, setAberta] = useState(false); // fechada, a janela nem existe na página: são 13 amostras
   const [atual, setAtual] = useState<string>(TEMA_PADRAO);
@@ -37,12 +37,12 @@ export function Aparencia({ className = "", curto = false }: { className?: strin
   return (
     <>
       <button type="button" onClick={abrir} aria-label="Aparência" title="Trocar as cores da tela"
-        className={`inline-flex min-h-10 items-center gap-2 rounded-full border border-linha bg-superficie text-sm font-bold text-marinho transition-colors hover:border-azul hover:bg-azul-claro print:hidden ${curto ? "w-10 justify-center" : "pl-2.5 pr-4"} ${className}`}>
+        className={`inline-flex min-h-10 items-center gap-2 rounded-full border border-linha bg-superficie text-sm font-bold text-marinho transition-colors hover:border-azul hover:bg-azul-claro print:hidden ${curto === true ? "w-10 justify-center" : curto ? "min-h-11 w-11 justify-center sm:min-h-10 sm:w-auto sm:justify-start sm:pl-2.5 sm:pr-4" : "pl-2.5 pr-4"} ${className}`}>
         <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0 text-azul" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
           <path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.4-9-7.4Z" />
           <g fill="currentColor" stroke="none"><circle cx="7.5" cy="11" r="1.4" /><circle cx="10" cy="7.3" r="1.4" /><circle cx="14.6" cy="7.3" r="1.4" /></g>
         </svg>
-        {!curto && "Aparência"}
+        {curto !== true && <span className={curto ? "hidden sm:inline" : ""}>Aparência</span>}
       </button>
       {aberta && <dialog ref={janela} aria-labelledby={titulo} onClose={() => setAberta(false)} onClick={(e) => { if (e.target === e.currentTarget) janela.current?.close(); }}
         className="m-auto max-h-[calc(100dvh-1.5rem)] w-[min(46rem,calc(100vw-1.5rem))] overflow-y-auto rounded-3xl border border-linha bg-superficie p-0 text-left text-base font-normal text-tinta backdrop:bg-black/50">

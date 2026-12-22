@@ -21,6 +21,8 @@
   --color-suave: var(--cor-suave);
   --color-linha: var(--cor-linha);
   --color-linha-forte: var(--cor-linha-forte);
+  --color-neutro: var(--cor-neutro);
+  --color-neutro-fundo: var(--cor-neutro-fundo);
   --color-ok: var(--cor-ok);
   --color-ok-fundo: var(--cor-ok-fundo);
   --color-aviso: var(--cor-aviso);

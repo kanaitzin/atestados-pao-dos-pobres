@@ -5,6 +5,7 @@
  * src/lib/temas.test.ts confere, em cada tema, se todo texto continua legível (contraste WCAG AA).
  *
  *  marinho   títulos e rótulos              principal, principal2   botões cheios (degradê), com texto "sobre"
+ *  neutro    situação que ainda espera ("Aguardando análise"): igual em todos os temas, como ok, aviso e erro
  *  azul      links, ícones e bordas ativas  noite                   faixa escura, sempre com texto branco
  *  azul-claro  fundo suave da cor           superficie, superficie2 cartões e áreas dentro deles
  *  tela      fundo da página                banner                  faixa do título de cada tela
@@ -13,9 +14,10 @@
 :root, [data-tema="institucional"] {
   color-scheme: light;
   --cor-marinho: #003262; --cor-azul: #005993; --cor-azul-claro: #e3eef7; --cor-principal: #005993; --cor-principal2: #005993; --cor-principal-forte: #003262; --cor-sobre: #ffffff; --cor-sobre-ok: #ffffff; --cor-noite: #003262;
-  --cor-fundo: #f5f8fc; --cor-superficie: #ffffff; --cor-superficie2: #eef2f7; --cor-tinta: #1b2a3d; --cor-suave: #5b6b80; --cor-linha: #d6e0eb; --cor-linha-forte: #d6e0eb;
+  --cor-fundo: #f5f8fc; --cor-superficie: #ffffff; --cor-superficie2: #eef2f7; --cor-tinta: #1b2a3d; --cor-suave: #55657a; --cor-linha: #d6e0eb; --cor-linha-forte: #d6e0eb;
   --cor-ok: #1d6f45; --cor-ok-fundo: #e5f3eb; --cor-aviso: #7f4d00; --cor-aviso-fundo: #fff2d6; --cor-erro: #a8231b; --cor-erro-fundo: #fbe6e4;
-  --tela: linear-gradient(140deg, #f5f8fc, #f5f8fc); --banner: none; --banner-texto: #003262; --banner-suave: #5b6b80; --banner-forma: 0; --placa: transparent;
+  --cor-neutro: #28415f; --cor-neutro-fundo: #dfe8f2;
+  --tela: linear-gradient(140deg, #f5f8fc, #f5f8fc); --banner: none; --banner-texto: #003262; --banner-suave: #55657a; --banner-forma: 0; --placa: transparent;
   --faixa-cor: linear-gradient(90deg, #003262, #005993);
   --lat-fundo: linear-gradient(175deg, #003262, #00264b); --lat-texto: #ffffff; --lat-suave: #b3c2d1; --lat-passar: rgb(255 255 255 / 13%);
   --lat-ativo: #ffffff; --lat-ativo-texto: #003262; --lat-selo: #ffffff; --lat-selo-texto: #003262; --lat-pe: transparent; --lat-fio: rgb(255 255 255 / 15%);
@@ -27,6 +29,7 @@
     --cor-marinho: #004a1f; --cor-azul: #006b2c; --cor-azul-claro: #d9f5df; --cor-principal: #00752f; --cor-principal2: #00752f; --cor-principal-forte: #00511f; --cor-sobre: #ffffff; --cor-sobre-ok: #ffffff; --cor-noite: #00511f;
     --cor-fundo: #dcf5d9; --cor-superficie: #ffffff; --cor-superficie2: #f2faf0; --cor-tinta: #10240f; --cor-suave: #47603f; --cor-linha: #bfe0bd; --cor-linha-forte: #75886f;
     --cor-ok: #17633c; --cor-ok-fundo: #dcf3e5; --cor-aviso: #744600; --cor-aviso-fundo: #fff0cc; --cor-erro: #a01c15; --cor-erro-fundo: #fde3e0;
+    --cor-neutro: #28415f; --cor-neutro-fundo: #dfe8f2;
     --tela: linear-gradient(140deg, #dcf5d9, #fdf7cf, #ffe3df); --banner: linear-gradient(105deg, #004d20, #00803a calc(100% - 62px), #ffcd00 calc(100% - 62px), #ffcd00 calc(100% - 40px), #da291c calc(100% - 40px)); --banner-texto: #ffffff; --banner-suave: #ffffff; --banner-forma: 1.5rem 4.75rem 1.75rem 1.5rem; --placa: transparent;
     --faixa-cor: linear-gradient(90deg, #009739 0 40%, #da291c 40% 70%, #ffcd00 70%);
     --lat-fundo: linear-gradient(175deg, #003d1a, #007a33); --lat-texto: #ffffff; --lat-suave: #f7fbf9; --lat-passar: rgb(0 0 0 / 22%);
@@ -37,6 +40,7 @@
     --cor-marinho: #00552a; --cor-azul: #0a3fa8; --cor-azul-claro: #fff3a6; --cor-principal: #0038a8; --cor-principal2: #0038a8; --cor-principal-forte: #002776; --cor-sobre: #ffffff; --cor-sobre-ok: #ffffff; --cor-noite: #002776;
     --cor-fundo: #d5f5d6; --cor-superficie: #ffffff; --cor-superficie2: #f3fbe9; --cor-tinta: #0b2417; --cor-suave: #3f5c4a; --cor-linha: #bfe3bd; --cor-linha-forte: #6f8577;
     --cor-ok: #17633c; --cor-ok-fundo: #dcf3e5; --cor-aviso: #744600; --cor-aviso-fundo: #fff0cc; --cor-erro: #a01c15; --cor-erro-fundo: #fde3e0;
+    --cor-neutro: #28415f; --cor-neutro-fundo: #dfe8f2;
     --tela: linear-gradient(140deg, #d5f5d6, #fff7b8, #d9e8ff); --banner: linear-gradient(105deg, #006b30, #00833c calc(100% - 62px), #ffdf00 calc(100% - 62px), #ffdf00 calc(100% - 40px), #002776 calc(100% - 40px)); --banner-texto: #ffffff; --banner-suave: #ffffff; --banner-forma: 1.5rem 4.75rem 1.75rem 1.5rem; --placa: transparent;
     --faixa-cor: linear-gradient(90deg, #009c3b 0 40%, #ffdf00 40% 70%, #002776 70%);
     --lat-fundo: linear-gradient(175deg, #00592a, #00803a); --lat-texto: #ffffff; --lat-suave: #f7fbf9; --lat-passar: rgb(0 0 0 / 22%);
@@ -47,6 +51,7 @@
     --cor-marinho: #4a0d99; --cor-azul: #7417dc; --cor-azul-claro: #eedcff; --cor-principal: #7a1af0; --cor-principal2: #b012d6; --cor-principal-forte: #4a0d99; --cor-sobre: #ffffff; --cor-sobre-ok: #ffffff; --cor-noite: #3c0a80;
     --cor-fundo: #ecdaff; --cor-superficie: #ffffff; --cor-superficie2: #f8f0ff; --cor-tinta: #22103d; --cor-suave: #5a3f82; --cor-linha: #d9bff8; --cor-linha-forte: #836fa1;
     --cor-ok: #17633c; --cor-ok-fundo: #dcf3e5; --cor-aviso: #744600; --cor-aviso-fundo: #fff0cc; --cor-erro: #a01c15; --cor-erro-fundo: #fde3e0;
+    --cor-neutro: #28415f; --cor-neutro-fundo: #dfe8f2;
     --tela: linear-gradient(140deg, #ecdaff, #ffdcf8); --banner: linear-gradient(105deg, #560bd0, #8a1bec, #c214c4); --banner-texto: #ffffff; --banner-suave: #ffffff; --banner-forma: 1.5rem 1.5rem 1.75rem 1.5rem; --placa: transparent;
     --faixa-cor: linear-gradient(90deg, #6a12ff, #c71cf0, #ff4fd8, #ffb8f2);
     --lat-fundo: linear-gradient(175deg, #2d0769, #6a12d6, #a512c9); --lat-texto: #ffffff; --lat-suave: #fcf8fd; --lat-passar: rgb(0 0 0 / 22%);
@@ -57,6 +62,7 @@
     --cor-marinho: #06277f; --cor-azul: #0a4bd6; --cor-azul-claro: #d6e6ff; --cor-principal: #0a55f0; --cor-principal2: #0074d1; --cor-principal-forte: #06309e; --cor-sobre: #ffffff; --cor-sobre-ok: #ffffff; --cor-noite: #06277f;
     --cor-fundo: #cfe2ff; --cor-superficie: #ffffff; --cor-superficie2: #eef5ff; --cor-tinta: #081a3f; --cor-suave: #3b5485; --cor-linha: #b4d1fb; --cor-linha-forte: #6c7fa4;
     --cor-ok: #17633c; --cor-ok-fundo: #dcf3e5; --cor-aviso: #744600; --cor-aviso-fundo: #fff0cc; --cor-erro: #a01c15; --cor-erro-fundo: #fde3e0;
+    --cor-neutro: #28415f; --cor-neutro-fundo: #dfe8f2;
     --tela: linear-gradient(140deg, #cfe2ff, #d6f5ff); --banner: linear-gradient(105deg, #0530c4, #0a59f5, #0079cf); --banner-texto: #ffffff; --banner-suave: #ffffff; --banner-forma: 1.5rem 1.5rem 1.75rem 1.5rem; --placa: transparent;
     --faixa-cor: linear-gradient(90deg, #0027ff, #0091ff, #00d5ff, #9ff5ff);
     --lat-fundo: linear-gradient(175deg, #03145c, #0a3fd6, #006fd0); --lat-texto: #ffffff; --lat-suave: #f7fbfe; --lat-passar: rgb(0 0 0 / 22%);
@@ -67,6 +73,7 @@
     --cor-marinho: #8a0a55; --cor-azul: #bd0f6b; --cor-azul-claro: #ffd9ed; --cor-principal: #d1127a; --cor-principal2: #dc1f5c; --cor-principal-forte: #8a0a55; --cor-sobre: #ffffff; --cor-sobre-ok: #ffffff; --cor-noite: #7a0849;
     --cor-fundo: #ffd6ea; --cor-superficie: #ffffff; --cor-superficie2: #fff1f8; --cor-tinta: #360a24; --cor-suave: #7a3a5d; --cor-linha: #fbbcdb; --cor-linha-forte: #9b6b86;
     --cor-ok: #17633c; --cor-ok-fundo: #dcf3e5; --cor-aviso: #744600; --cor-aviso-fundo: #fff0cc; --cor-erro: #a01c15; --cor-erro-fundo: #fde3e0;
+    --cor-neutro: #28415f; --cor-neutro-fundo: #dfe8f2;
     --tela: linear-gradient(140deg, #ffd6ea, #ffe3e0); --banner: linear-gradient(105deg, #b30a72, #d9137c, #dc2850); --banner-texto: #ffffff; --banner-suave: #ffffff; --banner-forma: 1.5rem 1.5rem 1.75rem 1.5rem; --placa: transparent;
     --faixa-cor: linear-gradient(90deg, #ff1493, #ff5fa8, #ff9a8b, #ffd36e);
     --lat-fundo: linear-gradient(175deg, #6b0444, #c70f74, #d81c5a); --lat-texto: #ffffff; --lat-suave: #fef8fa; --lat-passar: rgb(0 0 0 / 22%);
@@ -77,6 +84,7 @@
     --cor-marinho: #8c0a1e; --cor-azul: #b8102b; --cor-azul-claro: #ffdcdc; --cor-principal: #cc1030; --cor-principal2: #d42a12; --cor-principal-forte: #8c0a1e; --cor-sobre: #ffffff; --cor-sobre-ok: #ffffff; --cor-noite: #74071a;
     --cor-fundo: #ffd9da; --cor-superficie: #ffffff; --cor-superficie2: #fff3f1; --cor-tinta: #35090d; --cor-suave: #7a3b3c; --cor-linha: #f9bdbb; --cor-linha-forte: #9b6c6d;
     --cor-ok: #17633c; --cor-ok-fundo: #dcf3e5; --cor-aviso: #744600; --cor-aviso-fundo: #fff0cc; --cor-erro: #a01c15; --cor-erro-fundo: #fde3e0;
+    --cor-neutro: #28415f; --cor-neutro-fundo: #dfe8f2;
     --tela: linear-gradient(140deg, #ffd9da, #ffeccc); --banner: linear-gradient(105deg, #a3082a, #d01230, #d13a0a); --banner-texto: #ffffff; --banner-suave: #ffffff; --banner-forma: 1.5rem 1.5rem 1.75rem 1.5rem; --placa: transparent;
     --faixa-cor: linear-gradient(90deg, #d0021b, #ff3b30, #ff8a00, #ffd400);
     --lat-fundo: linear-gradient(175deg, #5c0414, #b80d2a, #d42a12); --lat-texto: #ffffff; --lat-suave: #fef9f8; --lat-passar: rgb(0 0 0 / 22%);
@@ -87,6 +95,7 @@
     --cor-marinho: #7a2600; --cor-azul: #983200; --cor-azul-claro: #ffe0bd; --cor-principal: #ff8a1a; --cor-principal2: #ff6f2c; --cor-principal-forte: #ff6a1a; --cor-sobre: #331000; --cor-sobre-ok: #ffffff; --cor-noite: #6e2200;
     --cor-fundo: #ffdcb3; --cor-superficie: #ffffff; --cor-superficie2: #fff5e8; --cor-tinta: #331300; --cor-suave: #6e401f; --cor-linha: #fcc794; --cor-linha-forte: #927057;
     --cor-ok: #17633c; --cor-ok-fundo: #dcf3e5; --cor-aviso: #744600; --cor-aviso-fundo: #fff0cc; --cor-erro: #a01c15; --cor-erro-fundo: #fde3e0;
+    --cor-neutro: #28415f; --cor-neutro-fundo: #dfe8f2;
     --tela: linear-gradient(140deg, #ffdcb3, #ffeec2); --banner: linear-gradient(105deg, #ffb02e, #ff8c1a, #ff6c33); --banner-texto: #331000; --banner-suave: #331000; --banner-forma: 1.5rem 1.5rem 1.75rem 1.5rem; --placa: transparent;
     --faixa-cor: linear-gradient(90deg, #ff3d00, #ff8000, #ffb300, #ffe45c);
     --lat-fundo: linear-gradient(175deg, #ffa733, #ff8a1f, #ff7030); --lat-texto: #331000; --lat-suave: #331000; --lat-passar: rgb(51 16 0 / 10%);
@@ -97,6 +106,7 @@
     --cor-marinho: #5f3d00; --cor-azul: #7a4e00; --cor-azul-claro: #ffeb99; --cor-principal: #ffcc00; --cor-principal2: #ffab00; --cor-principal-forte: #ff9d00; --cor-sobre: #3a2600; --cor-sobre-ok: #ffffff; --cor-noite: #573800;
     --cor-fundo: #fff2a8; --cor-superficie: #ffffff; --cor-superficie2: #fffae0; --cor-tinta: #2e1f00; --cor-suave: #66502a; --cor-linha: #f5d774; --cor-linha-forte: #8c7c5f;
     --cor-ok: #17633c; --cor-ok-fundo: #dcf3e5; --cor-aviso: #744600; --cor-aviso-fundo: #fff0cc; --cor-erro: #a01c15; --cor-erro-fundo: #fde3e0;
+    --cor-neutro: #28415f; --cor-neutro-fundo: #dfe8f2;
     --tela: linear-gradient(140deg, #fff2a8, #ffe6b0); --banner: linear-gradient(105deg, #ffe03a, #ffc800, #ffa51f); --banner-texto: #3a2600; --banner-suave: #3a2600; --banner-forma: 1.5rem 1.5rem 1.75rem 1.5rem; --placa: transparent;
     --faixa-cor: linear-gradient(90deg, #ff8a00, #ffd000, #fff066, #ffd000);
     --lat-fundo: linear-gradient(175deg, #ffd91a, #ffbf00, #ff9d0a); --lat-texto: #3a2600; --lat-suave: #4d3300; --lat-passar: rgb(58 38 0 / 10%);
@@ -107,6 +117,7 @@
     --cor-marinho: #234b00; --cor-azul: #2f6100; --cor-azul-claro: #dcf9a6; --cor-principal: #93e01a; --cor-principal2: #5fd644; --cor-principal-forte: #74cc1a; --cor-sobre: #142e00; --cor-sobre-ok: #ffffff; --cor-noite: #214700;
     --cor-fundo: #e4fbae; --cor-superficie: #ffffff; --cor-superficie2: #f4fde4; --cor-tinta: #142600; --cor-suave: #475e2a; --cor-linha: #c0e98a; --cor-linha-forte: #75865f;
     --cor-ok: #17633c; --cor-ok-fundo: #dcf3e5; --cor-aviso: #744600; --cor-aviso-fundo: #fff0cc; --cor-erro: #a01c15; --cor-erro-fundo: #fde3e0;
+    --cor-neutro: #28415f; --cor-neutro-fundo: #dfe8f2;
     --tela: linear-gradient(140deg, #e4fbae, #c6f7cf); --banner: linear-gradient(105deg, #c9f53a, #93e01a, #4fd152); --banner-texto: #142e00; --banner-suave: #142e00; --banner-forma: 1.5rem 1.5rem 1.75rem 1.5rem; --placa: transparent;
     --faixa-cor: linear-gradient(90deg, #00b35a, #5fd644, #b6f000, #eaff70);
     --lat-fundo: linear-gradient(175deg, #c3f53a, #96e621, #5fd644); --lat-texto: #142e00; --lat-suave: #142e00; --lat-passar: rgb(20 46 0 / 10%);
@@ -117,6 +128,7 @@
     --cor-marinho: #004854; --cor-azul: #005f6e; --cor-azul-claro: #bdf4f3; --cor-principal: #14d1d6; --cor-principal2: #1fbdf0; --cor-principal-forte: #0fbccb; --cor-sobre: #002a33; --cor-sobre-ok: #ffffff; --cor-noite: #00424d;
     --cor-fundo: #b8f5f0; --cor-superficie: #ffffff; --cor-superficie2: #e9fbfc; --cor-tinta: #03282e; --cor-suave: #2b5b65; --cor-linha: #8fe0e4; --cor-linha-forte: #60848c;
     --cor-ok: #17633c; --cor-ok-fundo: #dcf3e5; --cor-aviso: #744600; --cor-aviso-fundo: #fff0cc; --cor-erro: #a01c15; --cor-erro-fundo: #fde3e0;
+    --cor-neutro: #28415f; --cor-neutro-fundo: #dfe8f2;
     --tela: linear-gradient(140deg, #b8f5f0, #c9ebff); --banner: linear-gradient(105deg, #3de8d0, #14d1d6, #2bb9f5); --banner-texto: #002a33; --banner-suave: #002a33; --banner-forma: 1.5rem 1.5rem 1.75rem 1.5rem; --placa: transparent;
     --faixa-cor: linear-gradient(90deg, #00b8c4, #00e0d0, #5cf2e0, #ffe64d);
     --lat-fundo: linear-gradient(175deg, #45ecd6, #14d1d6, #22b8f0); --lat-texto: #002a33; --lat-suave: #002a33; --lat-passar: rgb(0 42 51 / 10%);
@@ -127,6 +139,7 @@
     --cor-marinho: #4c1d95; --cor-azul: #6d28d9; --cor-azul-claro: #ece0ff; --cor-principal: #7431ea; --cor-principal2: #d01f72; --cor-principal-forte: #4c1d95; --cor-sobre: #ffffff; --cor-sobre-ok: #ffffff; --cor-noite: #3f1980;
     --cor-fundo: #ffd9ec; --cor-superficie: #ffffff; --cor-superficie2: #faf6ff; --cor-tinta: #1c1530; --cor-suave: #554768; --cor-linha: #dccbf5; --cor-linha-forte: #80758e;
     --cor-ok: #17633c; --cor-ok-fundo: #dcf3e5; --cor-aviso: #744600; --cor-aviso-fundo: #fff0cc; --cor-erro: #a01c15; --cor-erro-fundo: #fde3e0;
+    --cor-neutro: #28415f; --cor-neutro-fundo: #dfe8f2;
     --tela: linear-gradient(140deg, #ffd9ec, #ffedc7, #d6fadf, #d3ecff, #e9dcff); --banner: linear-gradient(105deg, #6d28d9, #c01d78, #c2410c, #8a6200, #157a3c, #0369a1); --banner-texto: #ffffff; --banner-suave: #ffffff; --banner-forma: 1.5rem 1.5rem 1.75rem 1.5rem; --placa: transparent;
     --faixa-cor: linear-gradient(90deg, #ff2e93, #ff8a00, #ffd400, #1ecb5a, #12a5ff, #8b3dff);
     --lat-fundo: linear-gradient(175deg, #3b1a9e, #8a1a9c, #c01d63, #b8430a); --lat-texto: #ffffff; --lat-suave: #fdf9f8; --lat-passar: rgb(0 0 0 / 22%);
@@ -138,6 +151,7 @@
     --cor-marinho: #f4efff; --cor-azul: #6fe6ff; --cor-azul-claro: #2c1f5c; --cor-principal: #c06bff; --cor-principal2: #ff5cc0; --cor-principal-forte: #d69aff; --cor-sobre: #1a0533; --cor-sobre-ok: #07200f; --cor-noite: #4a18a0;
     --cor-fundo: #0b0620; --cor-superficie: #1a1238; --cor-superficie2: #241a4a; --cor-tinta: #f1ecff; --cor-suave: #b9acdf; --cor-linha: #3d2f78; --cor-linha-forte: #9186b5;
     --cor-ok: #4ade80; --cor-ok-fundo: #0f3527; --cor-aviso: #fbbf24; --cor-aviso-fundo: #33240d; --cor-erro: #ff9a9a; --cor-erro-fundo: #46162c;
+    --cor-neutro: #d5deee; --cor-neutro-fundo: #35405e;
     --tela: linear-gradient(140deg, #0b0620, #1a0838, #06182e); --banner: linear-gradient(105deg, #2a0d8a, #6d17d1, #b01296); --banner-texto: #ffffff; --banner-suave: #ffffff; --banner-forma: 1.5rem 1.5rem 1.75rem 1.5rem; --placa: #ffffff;
     --faixa-cor: linear-gradient(90deg, #00f0ff, #8b5cff, #ff3dbb, #ffe600);
     --lat-fundo: linear-gradient(175deg, #070316, #1f0b55, #4a0d7a); --lat-texto: #ffffff; --lat-suave: #faf8fb; --lat-passar: rgb(0 0 0 / 22%);

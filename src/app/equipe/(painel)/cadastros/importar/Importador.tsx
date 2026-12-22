@@ -7,7 +7,7 @@ import { importar, type ResultadoImportacao } from "../actions";
 
 const ACAO = {
   novo: { rotulo: "Novo", cor: "bg-ok-fundo text-ok" },
-  atualizar: { rotulo: "Atualizar", cor: "bg-azul-claro text-marinho" },
+  atualizar: { rotulo: "Atualizar", cor: "bg-neutro-fundo text-neutro" },
   igual: { rotulo: "Sem mudança", cor: "bg-linha/60 text-suave" },
   erro: { rotulo: "Erro", cor: "bg-erro-fundo text-erro" },
 };
@@ -76,7 +76,7 @@ export function Importador() {
             )}
           </div>
           <div className="mt-3 max-h-[60vh] overflow-auto cartao">
-            <table className="w-full min-w-[760px] text-left text-sm">
+            <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="sticky top-0 border-b border-linha bg-azul-claro text-marinho">
                 <tr><th className="px-3 py-2">Linha</th><th className="px-3 py-2">Situação</th><th className="px-3 py-2">Nome</th><th className="px-3 py-2">Turma</th><th className="px-3 py-2">Detalhe</th></tr>
               </thead>

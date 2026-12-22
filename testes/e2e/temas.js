@@ -91,6 +91,11 @@ const CELULAR = { ...devices['Pixel 7'], deviceScaleFactor: 1 };
       await q.goto(B + t[1]);
       await q.waitForLoadState('networkidle');
       if (!(await q.getByRole('button', { name: 'Aparência' }).isVisible())) achados.push(`${onde}: sem o botão Aparência`);
+      // O botão não cobre a logo, nem com a placa branca do tema escuro (.5rem de cada lado)
+      if (await q.evaluate(() => {
+        const botao = [...document.querySelectorAll('button[aria-label="Aparência"]')].map((e) => e.getBoundingClientRect()).find((r) => r.width);
+        return [...document.querySelectorAll('.logo')].map((e) => e.getBoundingClientRect()).some((r) => r.width && botao && r.left - 8 < botao.right && r.right + 8 > botao.left && r.top - 8 < botao.bottom && r.bottom + 8 > botao.top);
+      })) achados.push(`${onde}: o botão Aparência cobre a logo`);
       await q.addScriptTag({ path: AXE });
       await q.addStyleTag({ content: '*{transition:none!important;animation:none!important}' });
       for (const x of TEMAS) {

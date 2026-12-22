@@ -15,7 +15,7 @@ export default function Privacidade() {
   const meses = mesesDeRetencao();
   return (
     <main className="mx-auto max-w-2xl px-6 py-10">
-      <Aparencia className="absolute right-4 top-[calc(var(--faixa,0px)+.875rem)] z-20" />
+      <Aparencia curto="celular" className="absolute right-4 top-[calc(var(--faixa,0px)+.875rem)] z-20" />
       <Link href="/" aria-label="Voltar para o início" className="inline-block"><Logo largura={110} /></Link>
       <p className="mt-8 text-sm font-bold uppercase tracking-widest text-azul">Seus dados</p>
       <h1 className="mt-2 text-3xl font-extrabold">Como cuidamos dos seus documentos</h1>
