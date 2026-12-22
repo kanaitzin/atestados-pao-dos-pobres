@@ -15,12 +15,15 @@ export default async function Enviar({ searchParams }: { searchParams: Promise<{
   );
   let correcao: Correcao | null = null;
   if (corrigir && /^[0-9a-f-]{36}$/.test(corrigir)) {
-    const [e] = await query<Correcao>(
-      `select id, protocolo, tipo_id, descricao_outros, data_inicio, data_fim, observacao, motivo_status
+    const [e] = await query<Omit<Correcao, "enviado_em"> & { criado_em: Date }>(
+      `select id, protocolo, tipo_id, descricao_outros, data_inicio, data_fim, observacao, motivo_status, criado_em
          from envios where id = $1 and aprendiz_id = $2 and status = 'correcao' and expurgado_em is null`,
       [corrigir, a.id],
     );
-    correcao = e ?? null;
+    if (e) {
+      const { criado_em, ...resto } = e;
+      correcao = { ...resto, enviado_em: hojeEmPortoAlegre(criado_em) };
+    }
   }
 
   return (

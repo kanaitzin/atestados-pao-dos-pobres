@@ -82,6 +82,19 @@ const daPlanilha = async (bytes) => (await JSZip.loadAsync(bytes)).file('xl/work
   ok(await pedir('mes=2026-99&formato=pdf&tipo=resumo') === 400 && await pedir(`mes=${mesPassado}&formato=exe&tipo=resumo`) === 400 && await pedir(`mes=${mesPassado}&formato=pdf&tipo=empresa&empresa=x`) === 404, 'pedidos inválidos recusados');
   ok(await pedir(`mes=${mesPassado}&formato=pdf&tipo=empresas`, await b.newContext()) === 401, 'sem login, nada é entregue');
 
+  // Downloads com nomes de aprendizes ficam na auditoria (o resumo, sem nomes, não)
+  const adm = await (await b.newContext()).newPage();
+  await adm.goto(B + '/equipe/entrar');
+  await adm.getByLabel('E-mail').fill('admin@exemplo.org');
+  await adm.getByLabel('Senha').fill('atestados2026');
+  await adm.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await adm.waitForURL('**/equipe/triagem');
+  await adm.goto(B + '/equipe/cadastros/auditoria?entidade=download');
+  const baixados = (await adm.locator('ol > li').allInnerTexts()).map((t) => t.replace(/\s+/g, ' '));
+  const mensais = baixados.filter((t) => t.includes('Relatório mensal'));
+  ok(mensais.length === 2 && mensais.every((t) => t.includes('baixou') && t.includes(mesPassado.split('-').reverse().join('/'))) && mensais[0].includes(empresas[0].nome) && mensais[1].includes('um arquivo por empresa'), `auditoria registra quem baixou o relatório mensal (${mensais.length})`);
+  ok(baixados.some((t) => /Lista: (Triagem|Aceitos|Enviados à empresa|Com o aprendiz)/.test(t) && /Documentos: \d+/.test(t)), 'auditoria registra quem baixou a lista sem documentos');
+
   // No celular nada passa da largura da tela
   const cel = await (await b.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, storageState: await c.storageState() })).newPage();
   const larguras = [];

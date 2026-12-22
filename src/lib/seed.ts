@@ -149,13 +149,17 @@ export async function semear(q: Q) {
 
   for (let i = 0; i < 130; i++) {
     const a = i < 3 ? aprendizes[0] : faker.helpers.arrayElement(aprendizes);
-    const diasAtras = i < 22 ? faker.number.int({ min: 0, max: 6 }) : faker.number.int({ min: 7, max: 75 });
-    const inicio = somarDias(hoje, -diasAtras - faker.number.int(1));
+    // O segundo envio da Ana é uma correção pedida: foi mandado no próprio dia, há 5 dias. O reenvio tem de continuar no prazo.
+    const correcaoDaAna = i === 1;
+    const diasAtrasSorteado = i < 22 ? faker.number.int({ min: 0, max: 6 }) : faker.number.int({ min: 7, max: 75 });
+    const folga = faker.number.int(1);
+    const diasAtras = correcaoDaAna ? 5 : diasAtrasSorteado;
+    const inicio = somarDias(hoje, -diasAtras - (correcaoDaAna ? 0 : folga));
     const tipo = escolherTipo();
     const duracao = tipo.nome === "Atestado médico" ? faker.helpers.weightedArrayElement([{ weight: 6, value: 0 }, { weight: 3, value: 1 }, { weight: 2, value: 2 }, { weight: 1, value: 4 }]) : 0;
     const fim = somarDias(inicio, duracao);
     const atraso = faker.helpers.weightedArrayElement([{ weight: 8, value: 0 }, { weight: 4, value: 1 }, { weight: 2, value: 2 }, { weight: 2, value: 4 }]);
-    const enviadoDia = somarDias(inicio, Math.min(atraso, diasAtras));
+    const enviadoDia = somarDias(inicio, correcaoDaAna ? 0 : Math.min(atraso, diasAtras));
     const enviadoEm = new Date(`${enviadoDia}T${String(faker.number.int({ min: 10, max: 23 })).padStart(2, "0")}:${String(faker.number.int(59)).padStart(2, "0")}:00Z`);
     const prazo = somarDias(inicio, PRAZO_DIAS);
 

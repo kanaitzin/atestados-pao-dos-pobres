@@ -7,6 +7,8 @@ import { useEffect, useRef, useState } from "react";
 export type Correcao = {
   id: string; protocolo: string; tipo_id: string; descricao_outros: string | null; data_inicio: string;
   data_fim: string; observacao: string | null; motivo_status: string | null;
+  /** Dia do primeiro envio (AAAA-MM-DD): é ele que vale para o prazo. */
+  enviado_em: string;
 };
 type Tipo = { id: string; nome: string; exige_descricao: boolean };
 type Anexo = { id: string; arquivo: File; previa?: string };
@@ -71,7 +73,7 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
   const galeria = useRef<HTMLInputElement>(null);
 
   const tipo = tipos.find((t) => t.id === tipoId);
-  const foraDoPrazo = !!inicio && hoje > somarDias(inicio, 2);
+  const foraDoPrazo = !!inicio && (correcao?.enviado_em ?? hoje) > somarDias(inicio, 2);
 
   async function adicionar(lista: FileList | null) {
     if (!lista) return;

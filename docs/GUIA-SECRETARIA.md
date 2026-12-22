@@ -107,7 +107,7 @@ Como é contado:
 
 Só para administradoras:
 - **Equipe**: quem pode entrar e com qual papel.
-- **Auditoria**: quem mudou o quê nos cadastros.
+- **Auditoria**: quem mudou o quê nos cadastros e quem baixou listas e relatórios.
 - **Retenção**: apagar os arquivos antigos conforme o prazo combinado com o DPO.
 
 ## Divulgação

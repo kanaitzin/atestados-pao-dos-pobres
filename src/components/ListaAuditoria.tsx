@@ -8,12 +8,13 @@ const CAMPOS: Record<string, string> = {
   turno: "Turno", ciclo: "Ciclo", curso_id: "Curso", empresa_id: "Empresa", papel: "Papel", senha: "Senha",
   exige_descricao: "Pede descrição", ordem: "Ordem", arquivo: "Arquivo", novos: "Novos", atualizados: "Atualizados",
   ignoradas_por_erro: "Linhas com erro", envios: "Envios", arquivos: "Arquivos", meses: "Retenção (meses)", ate: "Até",
+  lista: "Lista", mes: "Mês", documentos: "Documentos", formato: "Formato",
 };
 const ENTIDADES: Record<string, string> = {
   aprendiz: "Aprendiz", turma: "Turma", empresa: "Empresa", curso: "Curso", tipo: "Tipo de documento",
-  equipe: "Equipe", importacao: "Importação", expurgo: "Expurgo",
+  equipe: "Equipe", importacao: "Importação", expurgo: "Expurgo", download: "Download",
 };
-const ACOES: Record<string, string> = { criar: "criou", alterar: "alterou", importar: "importou", expurgar: "expurgou" };
+const ACOES: Record<string, string> = { criar: "criou", alterar: "alterou", importar: "importou", expurgar: "expurgou", baixar: "baixou" };
 const ORDEM = Object.keys(CAMPOS);
 const ordem = (c: string) => (ORDEM.includes(c) ? ORDEM.indexOf(c) : ORDEM.length);
 const LINKS: Record<string, string> = { aprendiz: "aprendizes", turma: "turmas", equipe: "equipe" };
@@ -55,7 +56,7 @@ const quando = (d: Date) => new Intl.DateTimeFormat("pt-BR", { dateStyle: "short
 export function ListaAuditoria({ linhas, mostrarEntidade = true }: { linhas: LinhaAuditoria[]; mostrarEntidade?: boolean }) {
   if (!linhas.length) return <p className="text-suave">Nenhuma alteração registrada.</p>;
   return (
-    <ol className="divide-y divide-linha/70 rounded-2xl border border-linha bg-white">
+    <ol className="divide-y divide-linha/70 cartao">
       {linhas.map((l) => {
         const nome = (l.depois?.nome_completo ?? l.depois?.nome ?? l.antes?.nome_completo ?? l.antes?.nome ?? l.depois?.arquivo) as string | undefined;
         const link = l.entidade_id && LINKS[l.entidade] ? `/equipe/cadastros/${LINKS[l.entidade]}/${l.entidade_id}` : null;

@@ -23,6 +23,12 @@ http.createServer(async (req, res) => {
     return res.end();
   }
   if (p === "/_log") return json(res, 200, { log, objetos: [...objetos.keys()], buckets: Object.fromEntries(buckets) });
+  // Teste da limpeza: uma exportação vencida (31 min) e uma recente
+  if (p === "/_exportacoes-de-teste") {
+    for (const [nome, min] of [["vencida.bin", 31], ["recente.bin", 5]])
+      objetos.set(`exportacoes/${nome}`, { bytes: Buffer.from("teste"), criado: new Date(Date.now() - min * 60_000).toISOString() });
+    return json(res, 200, {});
+  }
   const servico = req.headers.authorization === "Bearer chave-servico-teste";
   let m;
   // Buckets: começa sem nenhum, para testar a criação automática do site de demonstração

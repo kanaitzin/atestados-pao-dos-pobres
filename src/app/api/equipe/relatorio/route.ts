@@ -3,7 +3,8 @@ import { listarDoMes } from "@/lib/consultas";
 import { direto, entregar, falhaAoGerar } from "@/lib/documentos/entrega";
 import { relatorioDaEmpresa, resumoDoMes, umArquivoPorEmpresa } from "@/lib/documentos/mensal";
 import { ehSimples, gerarSimples } from "@/lib/documentos/pacote";
-import { apurarMes, mesValido, pendentesDoMes } from "@/lib/relatorio-mensal";
+import { apurarMes, mesValido, pendentesDoMes, totais } from "@/lib/relatorio-mensal";
+import { registrar } from "@/lib/auditoria";
 import { equipeAtual } from "@/lib/sessao";
 
 export const maxDuration = 120;
@@ -32,10 +33,17 @@ async function gerar(req: Request) {
   if (!mesValido(mes) || !ehSimples(formato)) return recusar("Escolha o mês e o formato do relatório.", 400);
   const envios = await listarDoMes(mes);
   const empresas = apurarMes(envios, mes);
+  // Quem baixou fica na auditoria: os relatórios por empresa têm nomes de aprendizes
+  const anotar = (oQue: string, documentos: number) =>
+    registrar({ usuarioId: u.id, entidade: "download", acao: "baixar", depois: { lista: "Relatório mensal", mes: mes.split("-").reverse().join("/"), empresa: oQue, documentos, formato } });
   if (tipo === "resumo") return direto(await gerarSimples(resumoDoMes(empresas, mes, u.nome, pendentesDoMes(envios)), formato));
   if (!empresas.length) return recusar("Nenhum documento aceito neste mês.", 404);
-  if (tipo === "empresas") return entregar(await umArquivoPorEmpresa(empresas, mes, u.nome, formato));
+  if (tipo === "empresas") {
+    await anotar("Todas, um arquivo por empresa", totais(empresas).documentos);
+    return entregar(await umArquivoPorEmpresa(empresas, mes, u.nome, formato));
+  }
   const empresa = empresas.find((e) => e.chave === p.get("empresa"));
   if (!empresa) return recusar("Esta empresa não tem documento aceito neste mês.", 404);
+  await anotar(empresa.nome, empresa.documentos);
   return direto(await gerarSimples(relatorioDaEmpresa(empresa, mes, u.nome), formato));
 }

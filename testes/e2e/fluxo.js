@@ -72,11 +72,22 @@ const out = (n) => tela(n);
   const s = await desk.newPage();
   s.on('pageerror', (e) => erros.push('equipe: ' + e.message));
   await s.goto(B + '/equipe/triagem');
+  if (process.env.SUPABASE_URL) await fetch(process.env.SUPABASE_URL + '/_exportacoes-de-teste', { method: 'POST' });
   await s.waitForURL('**/equipe/entrar');
   await s.getByLabel('E-mail').fill('secretaria@exemplo.org');
   await s.getByLabel('Senha').fill('atestados2026');
   await s.getByRole('button', { name: 'Entrar' }).click();
   await s.waitForURL('**/equipe/triagem');
+  if (process.env.SUPABASE_URL) {
+    // Abrir uma tela da equipe já apaga as exportações vencidas, sem esperar a limpeza diária
+    let guardadas = [];
+    for (let i = 0; i < 20; i++) {
+      guardadas = (await (await fetch(process.env.SUPABASE_URL + '/_log')).json()).objetos.filter((o) => o.startsWith('exportacoes/'));
+      if (!guardadas.includes('exportacoes/vencida.bin')) break;
+      await s.waitForTimeout(250);
+    }
+    ok(guardadas.join() === 'exportacoes/recente.bin', `exportação vencida some quando a equipe abre uma tela, a recente fica (${guardadas.join(', ')})`);
+  }
   await s.screenshot({ path: out('05-triagem') });
   // miniatura da lista é pequena (não baixa a foto inteira)
   const mini = await s.locator('button[aria-label^="Ver o documento"] img').first().getAttribute('src');

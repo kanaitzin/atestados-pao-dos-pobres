@@ -147,7 +147,8 @@ export const lerArquivo = (p: string) => armazenamento.ler(p);
 // ---------- exportações grandes ----------
 // A Vercel só entrega respostas de até 4,5 MB. Relatórios com os documentos passam disso:
 // o servidor guarda o arquivo num bucket privado e o navegador baixa por um link que vale 10 minutos.
-// Os arquivos são apagados em 30 minutos (a cada nova exportação e na limpeza diária).
+// Os arquivos com mais de 30 minutos são apagados a cada nova exportação, quando alguém da equipe abre uma tela
+// e na limpeza diária. Sem ninguém usando o site, ficam até a limpeza do dia, já sem link que funcione.
 const BUCKET_EXPORTACOES = process.env.SUPABASE_BUCKET_EXPORTACOES || "exportacoes";
 const VALIDADE_LINK_S = 10 * 60;
 const GUARDA_MS = 30 * 60 * 1000;
@@ -176,6 +177,14 @@ export async function guardarExportacao(bytes: Uint8Array, nome: string): Promis
   await limparExportacoes().catch(() => {});
   // O nome vai aqui, e não na opção "download": a biblioteca codifica duas vezes e "Clínica" chegaria como "Cl%C3%ADnica"
   return `${data.signedUrl}&download=${encodeURIComponent(nome)}`;
+}
+
+let ultimaLimpeza = 0;
+/** Enquanto a equipe usa o site, apaga as exportações vencidas (no máximo uma vez a cada 10 minutos por cópia do site). */
+export async function limparExportacoesDeVezEmQuando() {
+  if (!exportacaoPorLink() || Date.now() - ultimaLimpeza < 10 * 60 * 1000) return;
+  ultimaLimpeza = Date.now();
+  await limparExportacoes().catch((e: Error) => console.error("[limpeza] exportações:", e.message));
 }
 
 /** Apaga as exportações com mais de 30 minutos. */

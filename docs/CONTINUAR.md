@@ -30,11 +30,15 @@ Pedido do usuário: nomes que mostrem o fluxo, para a secretaria não se perder.
   título no centro (`src/components/Cabecalho.tsx`, usado em todas as telas da equipe); colunas curtas das tabelas no centro; conteúdo com no máximo 1440 px.
   Estilos novos em `globals.css`: `cartao` (cartão branco com sombra leve), `chip` e `chip-ativo` (opções redondas). Usar estes nas telas novas.
 
-**Achado na conferência de 22/12/2026, ainda sem correção (esperando a resposta do usuário):**
-- [ ] Reenvio de correção recalcula o prazo de 48h pela data do reenvio: quem mandou no prazo vira "fora do prazo", inclusive no relatório da empresa (`src/app/api/envios/route.ts`). O certo é usar a data do primeiro envio (`criado_em`).
-- [ ] Arquivos do bucket `exportacoes` só são apagados na próxima exportação ou na limpeza diária, e não em 30 minutos.
-- [ ] Baixar o relatório mensal ou a lista sem documentos não fica registrado (os dois têm nomes de aprendizes).
-- [ ] Notas antigas desta página ainda recomendam a porta 6543 (seções de 21/12): não seguir.
+## Feito em 22/12/2026 (branch `prazo-da-correcao`, parte da `nomes-das-etapas`; esperando autorização para juntar na `main`)
+Os 4 achados da conferência de 22/12, corrigidos. Os testes novos falham na versão antiga e passam nesta (banco embutido e Storage simulado).
+- **Prazo de 48h na correção:** o reenvio usa a data do primeiro envio (`criado_em`). Antes, quem mandou no prazo virava "fora do prazo" só porque a secretaria pediu outra foto.
+  O aviso "Já passaram mais de 48 horas" no formulário do aprendiz segue a mesma regra.
+- **Exportações vencidas:** além da próxima exportação e da limpeza diária, somem quando alguém da equipe abre uma tela (no máximo uma vez a cada 10 minutos por cópia do site, depois de responder).
+  Sem ninguém usando o site, ficam até a limpeza do dia; o link já não funciona desde os 10 minutos.
+- **Auditoria de downloads:** quem baixa o relatório mensal (por empresa ou o ZIP) ou uma lista sem documentos fica em Cadastros > Auditoria, filtro "Downloads de listas". O resumo mensal, sem nomes, não é registrado.
+- **Notas antigas desta página** sobre a porta 6543: marcadas como superadas.
+- Dados fictícios: o 2º envio da Ana agora é sempre uma correção pedida, mandada no prazo há 5 dias (serve ao teste).
 
 ## Feito em 22/12/2026 (branch `relatorio-mensal`, na `main` desde 22/12/2026, com autorização do usuário)
 
@@ -114,7 +118,7 @@ O e-mail de correção continua levando o motivo escrito pela secretaria (a tela
 - **Correção** (`src/lib/db.ts`): `attachDatabasePool` do pacote oficial `@vercel/functions` mantém a cópia acordada até fechar as
   conexões paradas, e elas fecham depois de 5 segundos sem uso. Testado imitando a Vercel: as conexões fecham sozinhas cerca de 10 segundos depois do último pedido.
   Fora da Vercel, nada muda. Fora de um pedido de verdade da Vercel, o pacote escreve "Pool release event triggered outside of request scope" no log: é esperado.
-- A troca do `DATABASE_URL` para o Transaction pooler continua recomendada (as duas coisas se somam).
+- ~~A troca do `DATABASE_URL` para o Transaction pooler continua recomendada.~~ **Superado: não trocar**, a conexão por ele trava no ar.
 
 ## Feito em 21/12/2026 (branch `conexao-transaction-pooler`, na `main` desde 21/12/2026)
 - **Problema achado no site no ar:** depois de vários downloads pesados seguidos, o login e os relatórios responderam "Algo deu errado"
@@ -124,9 +128,9 @@ O e-mail de correção continua levando o motivo escrito pela secretaria (a tela
   comandos preparados ficam desligados (`prepare: false`), como o Supabase pede. O Session pooler continua funcionando.
 - **Testado** com um PgBouncer em modo transação (3 vagas) na frente do Postgres de teste: todos os testes no navegador, nos modos
   normal e demonstração, passaram por ele.
-- **Falta o usuário:** na Vercel, em Settings > Environment Variables, trocar o `DATABASE_URL` pelo endereço do Transaction pooler
+- **Superado, não fazer** (a porta 6543 travou no ar; veja o alto da página). A orientação da época era: na Vercel, em Settings > Environment Variables, trocar o `DATABASE_URL` pelo endereço do Transaction pooler
   (Supabase, botão Connect; mesmo usuário e senha, porta 6543) e publicar de novo (Deployments > Redeploy).
-- `docs/DEMONSTRACAO.md`, `docs/PUBLICAR.md` e `.env.example` agora indicam o Transaction pooler.
+- Na época, os documentos passaram a indicar o Transaction pooler; hoje indicam o Session pooler (5432).
 
 ## Feito em 20/12/2026 (branch `documentos-nos-relatorios`, na `main` desde 21/12/2026)
 Pedido do usuário: "o cerne do sistema é a documentação que os jovens enviam": ver o documento em todas as listas e mandar ao RH das empresas relatórios **com os documentos junto**.

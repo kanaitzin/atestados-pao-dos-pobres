@@ -67,7 +67,11 @@ export async function POST(req: Request) {
   );
   if (dup) return erro(`Esse arquivo já foi enviado no protocolo ${dup.protocolo}. Se for outro documento, tire uma nova foto.`, 409);
 
-  const { prazoLimite, noPrazo } = calcularPrazo(c.data_inicio);
+  // Correção: vale a data do primeiro envio. Quem mandou no prazo não perde o prazo porque a secretaria pediu outra foto.
+  const [primeiro] = c.corrigir
+    ? await query<{ criado_em: Date }>("select criado_em from envios where id = $1 and aprendiz_id = $2", [c.corrigir, aprendiz.id])
+    : [];
+  const { prazoLimite, noPrazo } = calcularPrazo(c.data_inicio, primeiro?.criado_em);
   const descricao = tipo.exige_descricao ? c.descricao_outros : null;
 
   const resultado = await transacao(async (q) => {

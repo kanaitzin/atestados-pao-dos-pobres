@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { VISOES, listarEnvios, opcoesFiltro, porEmpresa, rotuloOrdem, type Filtros, type LinhaEnvio, type Visao } from "@/lib/consultas";
 import { query } from "@/lib/db";
+import { registrar } from "@/lib/auditoria";
 import { equipeAtual } from "@/lib/sessao";
 import { anexo, montarNome, periodoNoNome } from "@/lib/nome-arquivo";
 import { ENVIADO_A_EMPRESA, STATUS, TURNOS, dataValida, diasEntre, diasPorMes, formatarData, hojeEmPortoAlegre } from "@/lib/regras";
@@ -94,6 +95,11 @@ async function gerar(req: Request) {
   const nomeArquivo = nomeDaLista(visao, p, opcoes);
   const formato = p.formato ?? "csv";
   const completo = ehCompleto(formato);
+  // A lista sem os documentos também tem nomes de aprendizes: fica na auditoria quem baixou. (Com os documentos, o registro é por arquivo.)
+  if (!completo) {
+    const empresa = nome(opcoes.empresas, p.empresa);
+    await registrar({ usuarioId: u.id, entidade: "download", acao: "baixar", depois: { lista: VISOES[visao].titulo, ...(empresa && { empresa }), documentos: linhas.length, formato: ehSimples(formato) ? formato : "csv" } });
+  }
   if (!completo && !ehSimples(formato)) return csv(nomeArquivo, linhas);
   if (completo && linhas.length > MAX_COMPLETO) {
     return NextResponse.json({ erro: `São ${linhas.length} documentos. Com os documentos junto, o limite é ${MAX_COMPLETO} por vez: filtre por período, empresa ou turma e baixe de novo.` }, { status: 413 });

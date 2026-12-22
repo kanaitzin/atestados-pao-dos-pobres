@@ -74,6 +74,24 @@ const ok = (cond, msg) => { console.log((cond ? 'OK   ' : 'FALHA') + ' ' + msg);
   await s.goto(B + '/equipe/envio/' + envioId);
   ok(await s.getByRole('button', { name: /reenvio 1/ }).isVisible(), 'secretaria vê a versão reenviada primeiro');
 
+  // Correção pedida dias depois: quem mandou no prazo continua no prazo (dados fictícios: 2º envio da Ana)
+  await p.goto(B + '/aprendiz');
+  await p.locator('div[role=alert]', { hasText: /ATS-\d{4}-000002/ }).getByRole('link', { name: 'Mandar o documento de novo' }).click();
+  await p.waitForURL('**/enviar?corrigir=**');
+  const idCorrecao = new URL(p.url()).searchParams.get('corrigir');
+  const aviso48 = p.getByText('Já passaram mais de 48 horas');
+  ok((await p.getByLabel('Primeiro dia').inputValue()) === dias(-5) && (await aviso48.count()) === 0, 'correção de quem mandou no prazo não avisa atraso');
+  await p.getByLabel('Primeiro dia').fill(dias(-20));
+  ok(await aviso48.isVisible(), 'trocar a data para antes do prazo volta a avisar');
+  await p.getByLabel('Primeiro dia').fill(dias(-5));
+  await p.locator('input[name="arquivo-galeria"]').setInputFiles({ name: 'correcao.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n% correcao ' + Date.now()) });
+  await p.locator('li span.text-suave').first().waitFor();
+  await p.getByLabel(/Confirmo que o documento/).check();
+  await p.getByRole('button', { name: 'Reenviar para a secretaria' }).click();
+  await p.waitForURL('**/comprovante/**');
+  await s.goto(B + '/equipe/envio/' + idCorrecao);
+  ok(await s.getByText('No prazo', { exact: true }).isVisible() && !(await s.getByText('Fora do prazo').count()), 'reenvio da correção continua no prazo do primeiro envio');
+
   // ===== Cadastros
   await s.goto(B + '/equipe/cadastros/empresas');
   await s.getByLabel('Nova empresa parceira').fill('Padaria Modelo');
