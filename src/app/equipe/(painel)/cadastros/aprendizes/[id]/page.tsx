@@ -7,15 +7,20 @@ import { formatarCpf, hojeEmPortoAlegre } from "@/lib/regras";
 import { historico as historicoAuditoria } from "@/lib/auditoria";
 import { ListaAuditoria } from "@/components/ListaAuditoria";
 import { declaracaoDe, emitidas } from "@/lib/declaracao-servidor";
+import { mensagemDeBoasVindas } from "@/lib/boas-vindas";
+import { enderecoDoSite } from "@/lib/endereco-site";
+import { Aviso } from "../../Aviso";
+import { BoasVindas } from "./BoasVindas";
 import { Declaracoes } from "./Declaracoes";
 import { FormAprendiz, type ValoresAprendiz } from "./FormAprendiz";
 
 export const metadata: Metadata = { title: "Cadastro de aprendiz" };
 
-export default async function EditarAprendiz({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditarAprendiz({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string }> }) {
   await exigirEquipe();
   const { id } = await params;
   const novo = id === "novo";
+  const { ok } = await searchParams; // só chega aqui logo depois de cadastrar
   if (!novo && !/^[0-9a-f-]{36}$/.test(id)) notFound();
   const [turmas, empresas, [atual]] = await Promise.all([
     query<{ id: string; nome: string; empresa_id: string | null }>("select id, nome, empresa_id from turmas where ativa order by nome"),
@@ -33,8 +38,10 @@ export default async function EditarAprendiz({ params }: { params: Promise<{ id:
   return (
     <section className="mx-auto max-w-2xl">
       <Link href="/equipe/cadastros/aprendizes" className="text-sm text-suave underline underline-offset-2">Voltar para aprendizes</Link>
+      {!novo && <div className="mt-3"><Aviso ok={typeof ok === "string" ? ok : undefined} /></div>}
       <h2 className="mt-3 text-2xl font-bold">{novo ? "Novo aprendiz" : atual!.nome_completo}</h2>
       {!novo && <p className="text-suave">CPF {formatarCpf(atual!.cpf)}</p>}
+      {!novo && atual!.ativo && <BoasVindas aberta={!!ok} telefone={atual!.telefone} mensagem={mensagemDeBoasVindas(atual!.nome_social || atual!.nome_completo, await enderecoDoSite())} />}
       <FormAprendiz valores={atual ? { ...atual, cpf: formatarCpf(atual.cpf) } : null} turmas={turmas} empresas={empresas} />
       {!novo && declaracao && <Declaracoes id={id} hoje={hojeEmPortoAlegre()} matricula={declaracao} emitidas={jaEmitidas} />}
       {historico.length > 1 && (

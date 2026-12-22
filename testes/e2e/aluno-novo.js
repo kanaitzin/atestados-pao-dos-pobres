@@ -46,11 +46,26 @@ const NOME = 'Aluno Fictício de Teste', CPF = '111.444.777-35'; // CPF de exemp
   await s.getByLabel('CPF').fill(CPF);
   await s.getByLabel('Data de nascimento').fill('2009-03-15');
   await s.getByLabel('E-mail (para avisos)').fill('aluno.teste@exemplo.com');
+  await s.getByLabel('Telefone (opcional)').fill('(51) 99999-0000');
   await s.locator('#turma_id').selectOption({ label: 'Gastronomia · tarde' });
   await s.locator('#empresa_id').selectOption({ label: 'Hospital Modelo' });
   await s.getByLabel(/^Ativo/).check();
   await salvar();
   ok(/\?ok=/.test(s.url()), 'a secretaria cadastra o aluno: ' + (await s.locator('p[role=alert], p[role=status]:not(:empty)').first().innerText()));
+
+  // Mensagem de boas-vindas: aberta logo depois do cadastro (na repetição no site publicado, a pessoa já existe e ela fica recolhida)
+  if (!/aprendizes\/[0-9a-f-]{36}/.test(s.url())) { await abrirFicha(); await s.getByText('Mensagem de boas-vindas').click(); }
+  const boas = s.locator('details', { hasText: 'Mensagem de boas-vindas' });
+  const mensagem = await boas.locator('pre').innerText();
+  ok(mensagem.startsWith('Oi, Aluno!') && mensagem.includes(B + '/entrar') && !/1114447|111\.444|2009/.test(mensagem), 'a mensagem de boas-vindas tem o nome e o endereço certos, sem CPF nem nascimento');
+  const zap = new URL(await boas.getByRole('link', { name: 'Abrir no WhatsApp' }).getAttribute('href'));
+  ok(zap.host === 'wa.me' && zap.pathname === '/5551999990000' && zap.searchParams.get('text') === mensagem, 'o botão do WhatsApp leva o número e o texto inteiros');
+  await s.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: B });
+  await boas.getByRole('button', { name: 'Copiar mensagem' }).click();
+  await boas.getByText('Copiada!').waitFor();
+  ok((await s.evaluate(() => navigator.clipboard.readText())).replace(/\r/g, '') === mensagem, '"Copiar mensagem" copia o texto');
+  await s.evaluate(() => scrollTo(0, 0));
+  await s.screenshot({ path: tela('boas-vindas') });
 
   // 2. Primeiro acesso e uso
   ok(await entrar(celular, '15032009'), 'o aluno entra na hora, com CPF e nascimento');

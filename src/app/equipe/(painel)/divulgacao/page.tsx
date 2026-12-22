@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import QRCode from "qrcode";
 import { Cabecalho } from "@/components/Cabecalho";
+import { CopiarMensagem } from "@/components/CopiarMensagem";
 import { Logo } from "@/components/Logo";
 import { enderecoDoSite } from "@/lib/endereco-site";
 import { exigirEquipe } from "@/lib/sessao";
-import { CopiarMensagem, Imprimir } from "./Acoes";
+import { Imprimir } from "./Acoes";
 
 export const metadata: Metadata = { title: "Divulgação" };
 
@@ -71,7 +72,7 @@ export default async function Divulgacao() {
       <section className="mx-auto mt-10 max-w-[680px] print:hidden">
         <h2 className="text-center text-xl font-bold">Mensagem para o WhatsApp das turmas</h2>
         <pre className="mt-3 whitespace-pre-wrap cartao p-4 font-sans text-sm">{mensagem}</pre>
-        <CopiarMensagem texto={mensagem} />
+        <div className="mt-3"><CopiarMensagem texto={mensagem} /></div>
       </section>
     </main>
   );

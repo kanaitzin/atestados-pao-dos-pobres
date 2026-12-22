@@ -20,12 +20,17 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
-## Feito em 22/12/2026 (branch `lembrete-correcao`, ESPERANDO o ok do usuário para juntar na `main`)
+## Feito em 22/12/2026 (branch `lembrete-correcao`, na `main` desde 22/12/2026, com autorização do usuário)
 
 - **Lembrete da correção:** um e-mail, 2 dias depois do pedido (decisão do usuário), às 10h, pela rotina `/api/cron/lembretes` (`vercel.json`). Regra em `src/lib/lembretes.ts`, com testes num Postgres em memória. Fica no histórico do envio e na lista "Com o aprendiz". Sem mudança no banco (evento `lembrete`).
 - Sem `RESEND_API_KEY` na Vercel (site de demonstração de hoje), nada é enviado nem registrado.
 - **Defeito antigo corrigido:** o botão "Corrigir agora" dos e-mails levava, depois do login, ao formulário em branco, e o aprendiz mandava um envio novo em vez da correção. Agora o link é `/entrar?corrigir=<id>` e leva à correção certa. Se ela já foi feita, abre "Meus envios".
 - Quem não tem e-mail aparece marcado na lista "Com o aprendiz".
+
+## Feito em 22/12/2026 (branch `boas-vindas`, na `main` desde 22/12/2026, com autorização do usuário)
+- **Mensagem de boas-vindas:** depois de cadastrar, a secretaria cai na ficha da pessoa (antes voltava para a lista), com um texto pronto para copiar ou abrir no WhatsApp. Nas outras visitas fica recolhida, e serve para quem veio pela planilha.
+- O texto não leva CPF, nascimento nem turma, porque sai do sistema. O sistema não manda nada sozinho: o botão só abre o WhatsApp de quem está usando. Texto e regras em `src/lib/boas-vindas.ts`.
+- O aviso de cadastro também diz quando faltou a turma ou o e-mail.
 
 ## Feito em 22/12/2026 (branch `idade`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: permitir cadastrar qualquer idade, só com um alerta. Há uma turma que aceita qualquer idade, e não só para pessoas com deficiência.
