@@ -28,6 +28,7 @@ async function auditar(p, nome) {
   const p = await cel.newPage();
   await p.goto(B + '/'); total += await auditar(p, 'início');
   await p.goto(B + '/privacidade'); total += await auditar(p, 'privacidade');
+  await p.goto(B + '/conferir?codigo=ABCDE-FGHJK'); total += await auditar(p, 'conferir declaração');
   await p.goto(B + '/pagina-que-nao-existe'); total += await auditar(p, 'página não encontrada');
   await p.goto(B + '/equipe/entrar'); total += await auditar(p, 'entrar (equipe, celular)');
   await p.goto(B + '/entrar'); total += await auditar(p, 'entrar (aprendiz)');
@@ -38,6 +39,7 @@ async function auditar(p, nome) {
   await p.goto(B + '/aprendiz'); total += await auditar(p, 'meus envios');
   const comp = await p.locator('a[href*="/aprendiz/comprovante/"]').first().getAttribute('href');
   await p.goto(B + '/aprendiz/enviar'); total += await auditar(p, 'enviar');
+  await p.goto(B + '/aprendiz/declaracao'); total += await auditar(p, 'declaração de matrícula');
   if (comp) { await p.goto(B + comp); total += await auditar(p, 'comprovante'); }
 
   // Equipe no computador

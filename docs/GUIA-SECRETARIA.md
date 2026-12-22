@@ -108,6 +108,8 @@ Como é contado:
 
 ## Cadastros
 - **Aprendizes**: novo aprendiz, troca de turma ou empresa, desativar quem saiu do programa. Quem está desativado não consegue entrar.
+- **Turmas**: preencha os **dias de aula e o horário**. Eles saem na declaração de matrícula; onde faltar, a lista mostra “Falta preencher”.
+- **Declaração de matrícula**: o aprendiz baixa sozinho pelo celular. Vocês também podem baixar, na ficha dele. Quem receber a folha confere pelo QR code se ela é verdadeira.
 - **Importar planilha**: para cadastrar ou atualizar muitos de uma vez (.xlsx ou .csv). Use o modelo da própria tela. O sistema mostra uma prévia linha a linha antes de gravar.
 - **Turmas, Empresas, Cursos, Tipos de documento**: listas usadas nos filtros e no envio.
 

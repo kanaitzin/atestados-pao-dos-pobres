@@ -15,7 +15,7 @@ export default async function EditarTurma({ params }: { params: Promise<{ id: st
   const [cursos, empresas, [atual]] = await Promise.all([
     query<{ id: string; nome: string; sigla: string }>("select id, nome, sigla from cursos where ativo order by nome"),
     query<{ id: string; nome: string }>("select id, nome from empresas where ativo order by nome"),
-    nova ? Promise.resolve([] as ValoresTurma[]) : query<ValoresTurma>("select id, curso_id, empresa_id, turno, ciclo, nome, ativa from turmas where id = $1", [id]),
+    nova ? Promise.resolve([] as ValoresTurma[]) : query<ValoresTurma>("select id, curso_id, empresa_id, turno, ciclo, nome, ativa, dias, hora_inicio, hora_fim from turmas where id = $1", [id]),
   ]);
   if (!nova && !atual) notFound();
   return (

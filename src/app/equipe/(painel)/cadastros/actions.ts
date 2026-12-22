@@ -7,6 +7,7 @@ import { exigirAdmin, exigirEquipe } from "@/lib/sessao";
 import { aplicarImportacao, preverImportacao, salvarAprendiz, type PreviaLinha } from "@/lib/cadastros";
 import { interpretarAprendizes, lerPlanilha } from "@/lib/planilha";
 import { diferencas, foto, registrar, type Registro } from "@/lib/auditoria";
+import { normalizarDias, validarHorario } from "@/lib/declaracao";
 import { googleConfigurado } from "@/lib/google";
 
 const txt = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -72,11 +73,15 @@ export async function salvarTurma(_: { erro?: string }, f: FormData): Promise<{ 
   if (!curso || !["manha", "tarde"].includes(turno) || !/^\d{4}(\/\d)?$/.test(ciclo) || nome.length < 3) {
     return { erro: "Preencha curso, turno, ciclo (ex.: 2026) e nome." };
   }
+  const dias = normalizarDias(f.getAll("dias").map(String));
+  const horaInicio = txt(f, "hora_inicio"), horaFim = txt(f, "hora_fim");
+  const erroHorario = validarHorario(dias, horaInicio, horaFim);
+  if (erroHorario) return { erro: erroHorario };
   try {
     await gravar(u.id, "turmas", "turma", id,
-      "update turmas set curso_id = $2, empresa_id = $3, turno = $4, ciclo = $5, nome = $6, ativa = $7 where id = $1",
-      "insert into turmas (curso_id, empresa_id, turno, ciclo, nome, ativa) values ($1, $2, $3, $4, $5, $6)",
-      [curso, empresa, turno, ciclo, nome, f.get("ativa") === "on"]);
+      "update turmas set curso_id = $2, empresa_id = $3, turno = $4, ciclo = $5, nome = $6, ativa = $7, dias = $8, hora_inicio = $9, hora_fim = $10 where id = $1",
+      "insert into turmas (curso_id, empresa_id, turno, ciclo, nome, ativa, dias, hora_inicio, hora_fim) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+      [curso, empresa, turno, ciclo, nome, f.get("ativa") === "on", dias, horaInicio || null, horaFim || null]);
   } catch (e) {
     return { erro: motivoDaFalha(e, `Já existe uma turma com o nome “${nome}”.`) };
   }

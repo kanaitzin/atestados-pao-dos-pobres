@@ -29,7 +29,8 @@ export default function Privacidade() {
       <div className="mt-8 space-y-7 leading-relaxed [&_h2]:text-xl [&_h2]:font-extrabold [&_h2]:text-marinho [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_p]:mt-2">
         <section>
           <h2>Para que usamos</h2>
-          <p>Só para registrar e justificar as suas ausências no curso e na empresa onde você faz a aprendizagem.</p>
+          <p>Só para registrar e justificar as suas ausências no curso e na empresa onde você faz a aprendizagem, e para
+            emitir a sua declaração de matrícula.</p>
         </section>
 
         <section>
@@ -37,6 +38,7 @@ export default function Privacidade() {
           <ul>
             <li>Seu cadastro: nome (e nome social, se houver), CPF, data de nascimento, e-mail, telefone, turma e empresa.</li>
             <li>Os documentos que você envia (foto ou PDF), o tipo, as datas e a situação de cada envio.</li>
+            <li>As declarações de matrícula que você baixa: a data e o que estava escrito nelas.</li>
             <li>Tentativas de entrada com dados errados (CPF e endereço de rede), por até 2 dias, para impedir que alguém tente adivinhar os seus dados.</li>
           </ul>
         </section>
@@ -46,6 +48,10 @@ export default function Privacidade() {
           <p>
             Só a equipe da secretaria do programa, com login próprio. Tudo o que ela abre ou baixa fica registrado.
             Quando for preciso justificar a falta, a secretaria repassa o documento à sua empresa.
+          </p>
+          <p>
+            A declaração de matrícula só vai para quem você entregar. Com o código dela, qualquer pessoa confere na internet
+            o seu nome, o curso, o turno, os dias e o horário. O CPF não aparece nessa conferência.
           </p>
           <p>
             Os e-mails que você recebe trazem só o número do protocolo e a situação, nunca o tipo do documento nem

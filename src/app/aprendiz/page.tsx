@@ -35,6 +35,7 @@ export default async function MeusEnvios() {
       ))}
 
       <Link href="/aprendiz/enviar" className="botao-primario mt-6 w-full min-h-14 text-lg">Enviar novo documento</Link>
+      <Link href="/aprendiz/declaracao" className="botao-secundario mt-3 w-full">Baixar declaração de matrícula</Link>
 
       {envios.length === 0 ? (
         <p className="mt-10 rounded-2xl bg-superficie p-6 text-center text-suave">

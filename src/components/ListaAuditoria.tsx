@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { diferencas, type LinhaAuditoria } from "@/lib/auditoria";
+import { diasPorExtenso } from "@/lib/declaracao";
 import { formatarCpf, TURNOS } from "@/lib/regras";
 
 const CAMPOS: Record<string, string> = {
   nome_completo: "Nome", nome_social: "Nome social", cpf: "CPF", data_nascimento: "Nascimento", email: "E-mail",
   telefone: "Telefone", ativo: "Ativo", ativa: "Ativa", turma: "Turma", empresa: "Empresa", nome: "Nome", sigla: "Sigla",
-  turno: "Turno", ciclo: "Ciclo", curso_id: "Curso", empresa_id: "Empresa", papel: "Papel", senha: "Senha",
+  turno: "Turno", dias: "Dias", hora_inicio: "Começa às", hora_fim: "Termina às", ciclo: "Ciclo", curso_id: "Curso", empresa_id: "Empresa", papel: "Papel", senha: "Senha",
   exige_descricao: "Pede descrição", ordem: "Ordem", arquivo: "Arquivo", novos: "Novos", atualizados: "Atualizados",
   ignoradas_por_erro: "Linhas com erro", envios: "Envios", arquivos: "Arquivos", meses: "Retenção (meses)", ate: "Até",
   lista: "Lista", mes: "Mês", documentos: "Documentos", formato: "Formato",
@@ -24,6 +25,7 @@ function valor(campo: string, v: unknown): string {
   if (typeof v === "boolean") return v ? "sim" : "não";
   if (campo === "cpf") return formatarCpf(String(v));
   if (campo === "turno") return TURNOS[String(v)] ?? String(v);
+  if (campo === "dias") return diasPorExtenso(String(v));
   if (campo === "papel") return v === "admin" ? "administradora" : "secretaria";
   if (/^\d{4}-\d{2}-\d{2}$/.test(String(v))) return String(v).split("-").reverse().join("/");
   return String(v);

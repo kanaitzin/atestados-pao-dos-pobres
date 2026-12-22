@@ -1,19 +1,12 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import QRCode from "qrcode";
 import { Cabecalho } from "@/components/Cabecalho";
 import { Logo } from "@/components/Logo";
+import { enderecoDoSite } from "@/lib/endereco-site";
 import { exigirEquipe } from "@/lib/sessao";
 import { CopiarMensagem, Imprimir } from "./Acoes";
 
 export const metadata: Metadata = { title: "Divulgação" };
-
-/** Endereço público do site: APP_URL em produção; sem ela, o endereço que está sendo usado agora. */
-async function enderecoDoSite() {
-  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, "");
-  const h = await headers();
-  return `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
-}
 
 export default async function Divulgacao() {
   await exigirEquipe();

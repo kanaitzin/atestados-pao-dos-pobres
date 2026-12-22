@@ -40,6 +40,12 @@ function gerarCpf(): string {
   return n.join("");
 }
 
+/** Dias e horários fictícios para as turmas que ainda não têm (também nos bancos de exemplo criados antes deles existirem). */
+export const semearHorarios = (q: Q) => q(
+  `update turmas t set dias = (array['1,3', '2,4', '3,5', '1,2', '4,5'])[1 + x.n % 5],
+          hora_inicio = case t.turno when 'manha' then '08:00' else '13:30' end, hora_fim = case t.turno when 'manha' then '12:00' else '17:30' end
+     from (select id, row_number() over (order by nome)::int as n from turmas) x where x.id = t.id and t.dias is null`);
+
 export async function semear(q: Q) {
   faker.seed(2026);
   const hoje = hojeEmPortoAlegre();
@@ -92,6 +98,8 @@ export async function semear(q: Q) {
     );
     turmaRows.push({ id: r.id, empresa: null });
   }
+
+  await semearHorarios(q);
 
   const tipos: [string, boolean][] = [
     ["Atestado médico", false],

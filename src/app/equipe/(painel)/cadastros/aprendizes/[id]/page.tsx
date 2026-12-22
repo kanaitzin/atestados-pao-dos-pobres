@@ -6,6 +6,9 @@ import { exigirEquipe } from "@/lib/sessao";
 import { formatarCpf } from "@/lib/regras";
 import { historico as historicoAuditoria } from "@/lib/auditoria";
 import { ListaAuditoria } from "@/components/ListaAuditoria";
+import { BaixarDeclaracao } from "@/components/BaixarDeclaracao";
+import { FALTA, linhasDaDeclaracao } from "@/lib/declaracao";
+import { declaracaoDe } from "@/lib/declaracao-servidor";
 import { FormAprendiz, type ValoresAprendiz } from "./FormAprendiz";
 
 export const metadata: Metadata = { title: "Cadastro de aprendiz" };
@@ -26,6 +29,7 @@ export default async function EditarAprendiz({ params }: { params: Promise<{ id:
   const historico = novo ? [] : await query<{ turma: string; data_inicio: string; data_fim: string | null }>(
     "select t.nome as turma, m.data_inicio, m.data_fim from matriculas m join turmas t on t.id = m.turma_id where m.aprendiz_id = $1 order by m.data_inicio desc", [id]);
   const alteracoes = novo ? [] : await historicoAuditoria({ entidade: "aprendiz", entidadeId: id, limite: 50 });
+  const declaracao = novo || !atual!.ativo ? null : await declaracaoDe(id);
 
   return (
     <section className="mx-auto max-w-2xl">
@@ -33,6 +37,17 @@ export default async function EditarAprendiz({ params }: { params: Promise<{ id:
       <h2 className="mt-3 text-2xl font-bold">{novo ? "Novo aprendiz" : atual!.nome_completo}</h2>
       {!novo && <p className="text-suave">CPF {formatarCpf(atual!.cpf)}</p>}
       <FormAprendiz valores={atual ? { ...atual, cpf: formatarCpf(atual.cpf) } : null} turmas={turmas} empresas={empresas} />
+      {declaracao && (
+        <div className="mt-8 cartao p-5">
+          <h3 className="text-lg font-bold">Declaração de matrícula</h3>
+          {"falta" in declaracao ? <p className="mt-1 text-aviso">{FALTA.equipe[declaracao.falta]}</p> : (
+            <>
+              <p className="mt-1 mb-4 text-suave">{linhasDaDeclaracao(declaracao.dados).map(([, t]) => t).slice(0, 4).join(" · ")}. O aprendiz também baixa pelo celular.</p>
+              <BaixarDeclaracao href={`/api/declaracao?aprendiz=${id}`} className="botao-secundario" />
+            </>
+          )}
+        </div>
+      )}
       {historico.length > 1 && (
         <div className="mt-8">
           <h3 className="text-lg font-bold">Histórico de turmas</h3>

@@ -1,9 +1,10 @@
 "use client";
 import { useAcao } from "@/components/useAcao";
 import { useState } from "react";
+import { DIAS_SEMANA } from "@/lib/declaracao";
 import { salvarTurma } from "../../actions";
 
-export type ValoresTurma = { id: string; curso_id: string; empresa_id: string | null; turno: string; ciclo: string; nome: string; ativa: boolean };
+export type ValoresTurma = { id: string; curso_id: string; empresa_id: string | null; turno: string; ciclo: string; nome: string; ativa: boolean; dias: string | null; hora_inicio: string | null; hora_fim: string | null };
 
 export function FormTurma({ valores: v, cursos, empresas, ano }: {
   valores: ValoresTurma | null; cursos: { id: string; nome: string; sigla: string }[]; empresas: { id: string; nome: string }[]; ano: number;
@@ -51,6 +52,25 @@ export function FormTurma({ valores: v, cursos, empresas, ano }: {
         <label htmlFor="ciclo" className="rotulo">Ciclo</label>
         <input id="ciclo" name="ciclo" required defaultValue={v?.ciclo ?? String(ano)} placeholder="2026" className="campo" />
       </div>
+      <fieldset className="sm:col-span-2">
+        <legend className="rotulo">Dias de aula</legend>
+        <div className="flex flex-wrap gap-2">
+          {DIAS_SEMANA.map(([n, dia]) => (
+            <label key={n} className="chip cursor-pointer first-letter:uppercase has-checked:border-azul has-checked:bg-azul-claro">
+              <input type="checkbox" name="dias" value={n} defaultChecked={v?.dias?.split(",").includes(n)} className="size-4 accent-azul" /> {dia}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div>
+        <label htmlFor="hora_inicio" className="rotulo">Começa às</label>
+        <input id="hora_inicio" name="hora_inicio" type="time" defaultValue={v?.hora_inicio ?? ""} className="campo" />
+      </div>
+      <div>
+        <label htmlFor="hora_fim" className="rotulo">Termina às</label>
+        <input id="hora_fim" name="hora_fim" type="time" defaultValue={v?.hora_fim ?? ""} className="campo" />
+      </div>
+      <p className="ajuda -mt-3 sm:col-span-2">Os dias e o horário saem na declaração de matrícula. Sem eles, o aprendiz não consegue baixar.</p>
       <div className="sm:col-span-2">
         <label htmlFor="nome" className="rotulo">Nome que aparece nas listas</label>
         <input id="nome" name="nome" required value={nome} onChange={(e) => { setNome(e.target.value); setNomeEditado(true); }} className="campo" />
