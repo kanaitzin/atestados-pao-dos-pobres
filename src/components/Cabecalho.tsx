@@ -9,7 +9,7 @@ export function Cabecalho({ sobre, titulo, descricao, children }: { sobre?: stri
     <header className="relative isolate grid items-center justify-items-center gap-4 rounded-3xl py-6 pl-6 pr-(--fita-espaco) [background:var(--banner)] xl:grid-cols-[1fr_minmax(0,auto)_1fr]">
       {/* Enfeite cortado na borda, à parte: o menu "Baixar" precisa passar para fora do cabeçalho */}
       <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-3xl">
-        <Coracao className="-left-5 -top-3 w-44 opacity-15" />
+        <Coracao className="-left-5 -top-3 w-44 opacity-[.06] xl:opacity-15" />
         <span className="absolute inset-y-0 right-0 w-20 [background:var(--fita)]" />
       </div>
       <div className="text-center xl:col-start-2">
