@@ -7,7 +7,8 @@ const atkinson = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "70
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--font-bricolage" });
 
 export const metadata: Metadata = {
-  title: "Atestados · Jovem Aprendiz · Pão dos Pobres",
+  // Sem nome de aprendiz no título: ele fica no histórico do navegador
+  title: { default: "Atestados · Jovem Aprendiz · Pão dos Pobres", template: "%s · Atestados · Pão dos Pobres" },
   description: "Envio de atestados e documentos dos aprendizes direto para a secretaria.",
   robots: { index: false, follow: false },
   appleWebApp: { capable: true, title: "Atestados", statusBarStyle: "default" },

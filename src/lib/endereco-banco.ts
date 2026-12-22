@@ -1,9 +1,7 @@
 /**
- * O Supabase oferece o mesmo pooler em duas portas: 5432 (Session pooler) e 6543 (Transaction pooler).
- * No plano gratuito, o Session pooler tem 15 vagas, e com várias pessoas usando o site ao mesmo tempo elas
- * acabavam ("max clients reached in session mode"). O Transaction pooler divide as conexões do banco entre
- * muitos clientes. O sistema não usa nada que exija o modo sessão, então troca a porta sozinho.
- * Para manter o modo sessão: BANCO_MODO_SESSAO=true.
+ * O mesmo endereço do banco pela outra porta do pooler do Supabase: 5432 (Session) vira 6543 (Transaction).
+ * Usado só pelo diagnóstico (/api/equipe/diagnostico). O site fica na 5432: no ar, a ligação pela 6543 trava.
+ * O endereço fica como está com manterSessao ou BANCO_MODO_SESSAO=true.
  */
 export function enderecoDoBanco(url: string, manterSessao = process.env.BANCO_MODO_SESSAO === "true"): string {
   if (manterSessao) return url;

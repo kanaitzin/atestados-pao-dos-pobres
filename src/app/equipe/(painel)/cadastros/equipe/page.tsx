@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { query } from "@/lib/db";
 import { exigirAdmin } from "@/lib/sessao";
 import { googleConfigurado } from "@/lib/google";
 import { Aviso } from "../Aviso";
+
+export const metadata: Metadata = { title: "Equipe" };
 
 export default async function Equipe({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const eu = await exigirAdmin();

@@ -1,12 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
+import { exigirEquipe } from "@/lib/sessao";
 import { formatarCpf } from "@/lib/regras";
 import { historico as historicoAuditoria } from "@/lib/auditoria";
 import { ListaAuditoria } from "@/components/ListaAuditoria";
 import { FormAprendiz, type ValoresAprendiz } from "./FormAprendiz";
 
+export const metadata: Metadata = { title: "Cadastro de aprendiz" };
+
 export default async function EditarAprendiz({ params }: { params: Promise<{ id: string }> }) {
+  await exigirEquipe();
   const { id } = await params;
   const novo = id === "novo";
   if (!novo && !/^[0-9a-f-]{36}$/.test(id)) notFound();
@@ -14,10 +19,8 @@ export default async function EditarAprendiz({ params }: { params: Promise<{ id:
     query<{ id: string; nome: string; empresa_id: string | null }>("select id, nome, empresa_id from turmas where ativa order by nome"),
     query<{ id: string; nome: string }>("select id, nome from empresas where ativo order by nome"),
     novo ? Promise.resolve([] as ValoresAprendiz[]) : query<ValoresAprendiz>(
-      `select a.id, a.nome_completo, a.nome_social, a.cpf, a.data_nascimento, a.email, a.telefone, a.ativo,
-              (select turma_id from matriculas m where m.aprendiz_id = a.id and (m.data_fim is null or m.data_fim >= current_date) order by data_inicio desc limit 1) as turma_id,
-              (select empresa_id from contratos c where c.aprendiz_id = a.id and (c.data_fim is null or c.data_fim >= current_date) order by data_inicio desc limit 1) as empresa_id
-         from aprendizes a where a.id = $1`, [id]),
+      `select a.id, a.nome_completo, a.nome_social, a.cpf, a.data_nascimento, a.email, a.telefone, a.ativo, v.turma_id, v.empresa_id
+         from aprendizes a join vinculos_atuais v on v.aprendiz_id = a.id where a.id = $1`, [id]),
   ]);
   if (!novo && !atual) notFound();
   const historico = novo ? [] : await query<{ turma: string; data_inicio: string; data_fim: string | null }>(

@@ -1,7 +1,12 @@
+import type { Metadata } from "next";
 import { query } from "@/lib/db";
+import { exigirEquipe } from "@/lib/sessao";
 import { Importador } from "./Importador";
 
+export const metadata: Metadata = { title: "Importar planilha" };
+
 export default async function Importar() {
+  await exigirEquipe();
   const turmas = await query<{ nome: string }>("select nome from turmas where ativa order by nome");
   return (
     <section className="max-w-5xl">

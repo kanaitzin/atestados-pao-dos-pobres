@@ -20,6 +20,37 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
+## Feito em 22/12/2026 (branch `revisao-geral`, ESPERANDO o ok do usuário para juntar na `main`)
+Pedido do usuário: avaliar o sistema inteiro e melhorar tudo antes de continuar.
+
+**Segurança e privacidade**
+- **Vazamento corrigido (urgente, existe na `main` até esta branch ser juntada):** as páginas de cadastros só conferiam o login no layout.
+  Pelo pedido interno que o Next faz na navegação, dava para ler sem login aprendizes (CPF e nascimento), turmas, empresas, tipos e importação.
+  Agora **toda página confere o login ela mesma** (`exigirEquipe`/`exigirAdmin`); `protecao.test.ts` e `seguranca.js` garantem isso.
+- Limpeza diária: se o Storage falhar, o registro fica para tentar de novo (antes o documento ficava guardado para sempre). O expurgo apaga também o nome original do arquivo.
+- Texto de ciência do envio agora diz que o documento pode ser repassado à empresa (dizia "só pela secretaria", diferente de `/privacidade`). **Passar pelo DPO.**
+
+**Banco e velocidade**
+- **Site de demonstração:** cada cópia nova do site reaplicava todas as migrations numa transação, travando as tabelas para todo mundo.
+  Agora uma consulta só confere a marca em `demonstracao.marca` e, se está em dia, não mexe em nada. Provável parte das quedas de 21/12.
+- Migration `0005`: índices que faltavam e a visão `vinculos_atuais` (turma e empresa de hoje, num lugar só, no fuso de Porto Alegre: `current_date` é UTC e virava o dia às 21h).
+- Filtros numa consulta em vez de quatro; miniaturas prontas ficam na memória; ZIP lê vários arquivos ao mesmo tempo; registros em lote.
+- Datas impossíveis (31/02) no endereço ou no formulário não dão mais erro 500. Dois toques em "Enviar" não criam erro.
+
+**Telas da equipe**
+- Prévia: anterior/próximo (botões e setas), girar e ampliar sem cortar a foto, recado do aprendiz, avança sozinha depois de decidir e mantém os filtros.
+- **Voltar para a Triagem** (`reabrir`, evento `reaberto`): desfaz aceito não retirado, correção pedida ou recusado.
+- Aviso de possível repetido; na página do envio, outros envios do aprendiz e quem abriu ou baixou o documento.
+- Menu **Baixar esta lista** (mostra que está preparando e o motivo se falhar). Mensagens de erro em vermelho (saíam em verde).
+- Filtros numa linha, o resto em "Mais filtros"; barra de seleção acompanha a rolagem; aviso quando passa de 500; busca por nome social e CPF.
+- Celular: listas viram cartões, sem rolar para o lado. A lista se atualiza ao voltar para a aba. Falha numa tela mantém o menu.
+
+**Telas do aprendiz**
+- Nascimento digitado só com números (dd/mm/aaaa). Fotos HEIC do iPhone viram JPEG. Protocolo não quebra em duas linhas.
+
+**Não mexido de propósito:** a tela de colaborador continua mostrando tudo dos jovens (nome, dados e prévia do documento), como o usuário confirmou.
+O e-mail de correção continua levando o motivo escrito pela secretaria (a tela agora pede para não escrever diagnóstico nem CID).
+
 ## Feito em 21/12/2026, fim da tarde (dados da demonstração recomeçados)
 - Pedido do usuário: recomeçar os dados da demonstração com as fotos novas. Sem acesso ao Supabase, o recomeço ficou no próprio sistema:
   tabela `demonstracao` guarda a versão dos dados fictícios; se for menor que `VERSAO_DADOS_DEMONSTRACAO` (`db.ts`, hoje 2), o site de

@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { query } from "@/lib/db";
 import { exigirAprendiz } from "@/lib/sessao";
 import { hojeEmPortoAlegre } from "@/lib/regras";
 import { FormEnvio, type Correcao } from "./FormEnvio";
+
+export const metadata: Metadata = { title: "Enviar documento" };
 
 export default async function Enviar({ searchParams }: { searchParams: Promise<{ corrigir?: string }> }) {
   const a = await exigirAprendiz();

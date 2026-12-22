@@ -13,7 +13,7 @@ const linha = (n: number, nome: string, extra: Partial<LinhaEnvio> = {}): LinhaE
   id: `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`, protocolo: `ATS-2026-${String(n).padStart(6, "0")}`, nome,
   turma: "Suporte TI 2 · tarde", turno: "tarde", curso: "Suporte em TI", empresa: "Empresa Modelo & Cia <teste>", tipo: "Atestado médico",
   descricao_outros: null, data_inicio: "2026-11-28", data_fim: "2026-12-02", criado_em: new Date("2026-12-02T13:00:00Z"), no_prazo: true,
-  status: "aceito", motivo_status: null, retirado_em: null, retirado_por: null, n_arquivos: 1, arquivos: [], ...extra,
+  status: "aceito", motivo_status: null, retirado_em: null, retirado_por: null, observacao: null, sobreposto: null, n_arquivos: 1, arquivos: [], ...extra,
 });
 
 const relatorio = (linhas: LinhaEnvio[]) =>

@@ -43,7 +43,7 @@ async function entrarSenha(ctx, email, senha = 'atestados2026') {
   await a.getByLabel('Nome').fill('Lidiane Teste');
   await a.getByLabel(/E-mail/).fill('Lidiane.Teste@exemplo.org');
   await a.getByRole('button', { name: 'Adicionar à equipe' }).click();
-  await a.getByText('Lidiane Teste adicionado(a) à equipe.').waitFor();
+  await a.getByText('Lidiane Teste agora faz parte da equipe.').waitFor();
   const linha = await a.locator('tr', { hasText: 'Lidiane Teste' }).innerText();
   ok(linha.includes('lidiane.teste@exemplo.org') && linha.includes('Google') && !linha.includes('senha') && linha.includes('nunca'), 'pessoa nova: e-mail minúsculo, entra só pelo Google, nunca acessou');
   await a.screenshot({ path: tela('equipe', '9-equipe.png') });
@@ -53,7 +53,7 @@ async function entrarSenha(ctx, email, senha = 'atestados2026') {
   ok(await a.getByLabel(/Secretaria/).isDisabled(), 'admin não pode tirar o próprio papel (campo travado)');
   await a.getByLabel('Nome').fill('Administradora (demonstração)');
   await a.getByRole('button', { name: 'Salvar' }).click();
-  await a.getByText(/atualizado\(a\)/).waitFor();
+  await a.getByText(/foi atualizado/).waitFor();
   ok(true, 'admin salva o próprio cadastro sem perder o acesso');
 
   // ===== Login com Google
@@ -97,7 +97,7 @@ async function entrarSenha(ctx, email, senha = 'atestados2026') {
   await a.getByRole('link', { name: 'Lidiane Teste' }).click();
   await a.getByLabel('Tem acesso à área da secretaria').uncheck();
   await a.getByRole('button', { name: 'Salvar' }).click();
-  await a.getByText(/atualizado\(a\)/).waitFor();
+  await a.getByText(/foi atualizado/).waitFor();
   await g.goto(B + '/equipe/triagem');
   ok(g.url().includes('/equipe/entrar'), 'sessão de quem foi desativada deixa de valer');
   await proximoGoogle({ email: 'lidiane.teste@exemplo.org', hd: 'exemplo.org', verificado: true });
@@ -129,8 +129,8 @@ async function entrarSenha(ctx, email, senha = 'atestados2026') {
   await a.screenshot({ path: tela('retencao', '11-retencao.png') });
   await a.getByLabel(/não dá para desfazer/).check();
   await a.getByRole('button', { name: 'Expurgar agora' }).click();
-  await a.getByText(/envio\(s\) expurgado\(s\)/).waitFor();
-  ok((await a.getByText(`${antes} envio(s) expurgado(s)`).count()) === 1, 'expurgo apagou exatamente o que a prévia mostrou');
+  await a.getByText(/envios? expurgados?/).waitFor();
+  ok((await a.getByText(new RegExp(`^${antes} envios? expurgados?,`)).count()) === 1, 'expurgo apagou exatamente o que a prévia mostrou');
   ok(await a.getByText('Nada para expurgar agora.').isVisible(), 'depois do expurgo não sobra nada elegível');
   await a.goto(B + `/equipe/arquivo?de=${dias(-400)}&ate=${dias(-40)}`);
   await a.locator('tbody a').first().click();
@@ -139,6 +139,9 @@ async function entrarSenha(ctx, email, senha = 'atestados2026') {
   ok((await a.locator('aside').last().innerText()).includes('ATS-'), 'envio expurgado mantém protocolo e dados mínimos');
   await a.goto(B + '/equipe/cadastros/auditoria?entidade=expurgo');
   ok((await a.locator('ol').innerText()).includes('expurgou'), 'expurgo registrado na auditoria');
+  // Datas que não existem no endereço não derrubam a tela
+  const rd = await a.goto(B + '/equipe/arquivo?de=2026-02-31&ate=2026-13-01');
+  ok(rd.status() === 200, `filtro com data impossível abre a lista normalmente (${rd.status()})`);
   const cron = await fetch(B + '/api/cron/limpeza');
   ok(cron.status === 401, 'cron sem segredo recusado');
 

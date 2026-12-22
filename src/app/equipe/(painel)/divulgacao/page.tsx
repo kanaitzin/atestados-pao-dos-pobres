@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import QRCode from "qrcode";
 import { Logo } from "@/components/Logo";
 import { exigirEquipe } from "@/lib/sessao";
 import { CopiarMensagem, Imprimir } from "./Acoes";
+
+export const metadata: Metadata = { title: "Divulgação" };
 
 /** Endereço público do site: APP_URL em produção; sem ela, o endereço que está sendo usado agora. */
 async function enderecoDoSite() {
@@ -72,7 +75,7 @@ export default async function Divulgacao() {
           </div>
         </div>
         <p className="mt-5 border-t border-linha pt-3 text-center text-lg font-bold text-azul print:text-[20pt]!">{curto}</p>
-        <p className="mt-1 text-center text-sm text-suave print:text-[11pt]">Seus documentos são vistos só pela secretaria do programa. Não precisa mais entregar ao professor.</p>
+        <p className="mt-1 text-center text-sm text-suave print:text-[11pt]">Seus documentos vão direto para a secretaria do programa. Não precisa mais entregar ao professor.</p>
       </article>
 
       <section className="mt-10 max-w-2xl print:hidden">

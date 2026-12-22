@@ -75,7 +75,7 @@ export default function Inicio() {
       </section>
 
       <footer className="mt-auto pt-12 text-center text-sm text-suave">
-        Fundação Pão dos Pobres · Porto Alegre. Os documentos são vistos só pela secretaria do programa Jovem Aprendiz.{" "}
+        Fundação Pão dos Pobres · Porto Alegre. Os documentos vão direto para a secretaria do programa Jovem Aprendiz.{" "}
         <Link href="/privacidade" className="underline underline-offset-2 hover:text-marinho">Como cuidamos dos seus dados</Link>
       </footer>
     </main>

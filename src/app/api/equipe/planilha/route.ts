@@ -3,7 +3,7 @@ import { VISOES, listarEnvios, opcoesFiltro, porEmpresa, rotuloOrdem, type Filtr
 import { query } from "@/lib/db";
 import { equipeAtual } from "@/lib/sessao";
 import { anexo, montarNome, periodoNoNome } from "@/lib/nome-arquivo";
-import { STATUS, TURNOS, diasEntre, diasPorMes, formatarData, hojeEmPortoAlegre } from "@/lib/regras";
+import { STATUS, TURNOS, dataValida, diasEntre, diasPorMes, formatarData, hojeEmPortoAlegre } from "@/lib/regras";
 import { montarRelatorio } from "@/lib/documentos/relatorio";
 import { relatorioXlsx } from "@/lib/documentos/xlsx";
 import { relatorioDocx } from "@/lib/documentos/docx";
@@ -88,7 +88,7 @@ export async function GET(req: Request) {
   try {
     return await gerar(req);
   } catch (erro) {
-    return falhaAoGerar(erro, "texto");
+    return falhaAoGerar(erro);
   }
 }
 
@@ -96,6 +96,8 @@ async function gerar(req: Request) {
   const u = await equipeAtual();
   if (!u) return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });
   const p = Object.fromEntries(new URL(req.url).searchParams) as Filtros & { visao?: string; formato?: string };
+  if (!dataValida(p.de)) delete p.de;
+  if (!dataValida(p.ate)) delete p.ate;
   const visao = (p.visao && p.visao in VISOES ? p.visao : "retirada") as Visao;
   const [linhas, opcoes] = await Promise.all([listarEnvios(visao, p, 5000), opcoesFiltro()]);
   const nomeArquivo = nomeDaLista(visao, p, opcoes);
@@ -103,7 +105,7 @@ async function gerar(req: Request) {
   const completo = ehCompleto(formato);
   if (!(formato in TIPOS) && !completo) return csv(nomeArquivo, linhas);
   if (completo && linhas.length > MAX_COMPLETO) {
-    return new Response(`São ${linhas.length} documentos. Com os documentos junto, o limite é ${MAX_COMPLETO} por vez: filtre por período, empresa ou turma e baixe de novo.`, { status: 413, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    return NextResponse.json({ erro: `São ${linhas.length} documentos. Com os documentos junto, o limite é ${MAX_COMPLETO} por vez: filtre por período, empresa ou turma e baixe de novo.` }, { status: 413 });
   }
 
   const r = montarRelatorio({
@@ -120,7 +122,7 @@ async function gerar(req: Request) {
     // Cada documento que sai num relatório fica registrado, como uma abertura
     const ids = linhas.flatMap((l) => l.arquivos.map((a) => a.id));
     if (ids.length) await query("insert into log_acesso (usuario_id, arquivo_id, acao) select $1, unnest($2::uuid[]), $3", [u.id, ids, `baixar_${formato}`]);
-    return entregar(gerado, "link");
+    return entregar(gerado);
   }
   const f = formato as keyof typeof TIPOS;
   const bytes = f === "xlsx" ? await relatorioXlsx(r) : f === "docx" ? await relatorioDocx(r) : await relatorioPdf(r);

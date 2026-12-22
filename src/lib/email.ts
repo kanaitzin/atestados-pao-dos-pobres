@@ -30,6 +30,7 @@ export async function enviarEmail(e: Email): Promise<boolean> {
     }
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      signal: AbortSignal.timeout(10_000),
       headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: process.env.EMAIL_REMETENTE || "Atestados Pão dos Pobres <atestados@exemplo.org>",

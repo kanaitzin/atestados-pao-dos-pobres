@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
 import { exigirAdmin } from "@/lib/sessao";
 import { googleConfigurado } from "@/lib/google";
 import { FormMembro, type ValoresMembro } from "./FormMembro";
+
+export const metadata: Metadata = { title: "Cadastro da equipe" };
 
 export default async function EditarMembro({ params }: { params: Promise<{ id: string }> }) {
   const eu = await exigirAdmin();

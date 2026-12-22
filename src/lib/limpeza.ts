@@ -9,7 +9,9 @@ export async function limparUploadsOrfaos(horas = 24) {
     [String(horas)],
   );
   if (!orfaos.length) return 0;
-  await armazenamento.apagar(orfaos.map((o) => o.storage_path)).catch(() => undefined);
+  // Se o armazenamento falhar, as linhas ficam: a limpeza de amanhã tenta de novo. Apagar só a linha
+  // deixaria o documento guardado para sempre, sem ninguém saber que ele existe.
+  await armazenamento.apagar(orfaos.map((o) => o.storage_path));
   await query("delete from uploads where id = any($1::uuid[])", [orfaos.map((o) => o.id)]);
   return orfaos.length;
 }

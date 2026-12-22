@@ -3,12 +3,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Prazo, Status } from "@/components/Status";
-import { PreviaEnvio } from "./PreviaEnvio";
+import { diasEntre, plural } from "@/lib/regras";
+import { baixarResposta, mensagemDeErro } from "./baixar";
+import { JanelaPrevia, Olhinho } from "./PreviaEnvio";
 
 type Linha = {
   id: string; protocolo: string; nome: string; turma: string | null; turno: string | null; empresa: string | null;
   tipo: string; descricao_outros: string | null; data_inicio: string; data_fim: string; criado_em: string; no_prazo: boolean;
   status: string; retirado_em: string | null; retirado_por: string | null; n_arquivos: number;
+  observacao: string | null; sobreposto: string | null;
   arquivos: { id: string; mime: string }[];
 };
 
@@ -21,189 +24,267 @@ const FORMATOS = [
 ] as const;
 type Formato = (typeof FORMATOS)[number]["formato"];
 
-/** Baixa o que o servidor gerou: o próprio arquivo ou, se for grande, um link temporário. */
-export async function baixarResposta(r: Response, reserva: string) {
-  if ((r.headers.get("Content-Type") ?? "").includes("application/json")) {
-    const { url, erro } = (await r.json()) as { url?: string; erro?: string };
-    if (!url) throw new Error(erro ?? "Não foi possível gerar o arquivo.");
-    Object.assign(document.createElement("a"), { href: url }).click();
-    return;
-  }
-  const blob = await r.blob();
-  // Nome com acentos vem em filename* (veja nome-arquivo.ts)
-  const codificado = r.headers.get("Content-Disposition")?.match(/filename\*=UTF-8''([^;]+)/)?.[1];
-  const arquivo = codificado ? decodeURIComponent(codificado) : reserva;
-  const url = URL.createObjectURL(blob);
-  Object.assign(document.createElement("a"), { href: url, download: arquivo }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
-
-const dataBR = (iso: string) => iso.slice(8, 10) + "/" + iso.slice(5, 7);
+const FEITO: Record<string, string> = { aceito: "aceito", correcao: "com correção pedida", recusado: "recusado" };
+const documentos = (n: number) => plural(n, "documento", "documentos");
 const quando = (iso: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(iso));
-const dias = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000) + 1;
+const CAIXA = "size-5 accent-azul";
+const SO_COMPUTADOR = "hidden px-3 py-2.5 md:table-cell";
 
-export function TabelaEnvios({ visao, linhas, ordem, de, ate }: { visao: string; linhas: Linha[]; ordem?: string; de?: string; ate?: string }) {
+export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, ate }: {
+  visao: string; linhas: Linha[]; total: number; ano: string; consulta: string; ordem?: string; de?: string; ate?: string;
+}) {
   const router = useRouter();
   const selecionavel = visao === "retirada" || visao === "arquivo";
   const [marcados, setMarcados] = useState<Set<string>>(new Set());
   const [ocupado, setOcupado] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
-  const todos = linhas.length > 0 && marcados.size === linhas.length;
-
-  const alternar = (id: string) => setMarcados((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const [aviso, setAviso] = useState<{ erro: boolean; texto: string } | null>(null);
   const [mover, setMover] = useState(true);
-  const alternarGrupo = (ids: string[]) => {
+  // Guarda a linha aberta, e não só o id: a lista nova pode chegar já sem ela, junto com a resposta da decisão,
+  // e a janela não pode sumir antes de avisar e passar para o próximo.
+  const [aberta, setAberta] = useState<{ linha: Linha; lugar: number } | null>(null);
+  const [seguir, setSeguir] = useState(true);
+  const [recado, setRecado] = useState<string | null>(null);
+  // O que acabou de ser decidido some na hora; quando a lista nova chega do servidor, ela é que vale.
+  const [decididos, setDecididos] = useState<{ base: Linha[]; ids: Set<string> }>({ base: linhas, ids: new Set() });
+  const visiveis = useMemo(() => (decididos.base === linhas && decididos.ids.size ? linhas.filter((l) => !decididos.ids.has(l.id)) : linhas), [linhas, decididos]);
+
+  // Blocos: por empresa quando a ordem pede; por turma no padrão de "Para retirar"
+  const grupos = useMemo(() => {
+    const chave = ordem === "empresa_nome" || ordem === "empresa_data" ? (l: Linha) => l.empresa ?? "Sem empresa"
+      : visao === "retirada" && !ordem ? (l: Linha) => l.turma ?? "Sem turma" : null;
+    if (!chave) return [{ linhas: visiveis, titulo: null as string | null }];
+    const m = new Map<string, Linha[]>();
+    for (const l of visiveis) m.set(chave(l), [...(m.get(chave(l)) ?? []), l]);
+    return [...m].map(([titulo, ls]) => ({ linhas: ls, titulo }));
+  }, [visiveis, visao, ordem]);
+
+  const naTela = useMemo(() => grupos.flatMap((g) => g.linhas), [grupos]);
+  const selecionados = useMemo(() => naTela.filter((l) => marcados.has(l.id)).map((l) => l.id), [naTela, marcados]);
+  const todos = naTela.length > 0 && selecionados.length === naTela.length;
+  const totalAgora = total - (linhas.length - visiveis.length);
+  const achada = aberta ? naTela.findIndex((l) => l.id === aberta.linha.id) : -1;
+  const atual = aberta && (achada >= 0 ? naTela[achada] : aberta.linha);
+  /** Vizinho do documento aberto. Se ele já saiu da lista, o seguinte ocupou o lugar dele. */
+  const vizinho = (passo: 1 | -1) => (!aberta ? undefined : achada >= 0 ? naTela[achada + passo] : naTela[passo === 1 ? aberta.lugar : aberta.lugar - 1]);
+
+  const dataBR = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}${iso.slice(0, 4) === ano ? "" : `/${iso.slice(2, 4)}`}`;
+  const periodo = (l: Linha) => (l.data_inicio === l.data_fim ? dataBR(l.data_inicio) : `${dataBR(l.data_inicio)} a ${dataBR(l.data_fim)}`);
+  const documento = (l: Linha) => (l.descricao_outros ? `Outros: ${l.descricao_outros}` : l.tipo);
+  const endereco = (l: Linha) => `/equipe/envio/${l.id}${consulta ? `?volta=${encodeURIComponent(consulta)}` : ""}`;
+
+  const alternar = (ids: string[]) => {
     const tudo = ids.every((id) => marcados.has(id));
     setMarcados((s) => { const n = new Set(s); ids.forEach((id) => (tudo ? n.delete(id) : n.add(id))); return n; });
   };
 
+  const mostrar = (linha: Linha) => setAberta({ linha, lugar: naTela.indexOf(linha) });
+  function abrir(linha: Linha) {
+    setRecado(null);
+    mostrar(linha);
+  }
+
+  function aoDecidir(decisao: string) {
+    if (!atual) return;
+    const proximo = vizinho(1) ?? vizinho(-1);
+    const texto = `Documento de ${atual.nome} ${FEITO[decisao] ?? "decidido"}.`;
+    setDecididos((d) => ({ base: linhas, ids: new Set(d.base === linhas ? [...d.ids, atual.id] : [atual.id]) }));
+    if (seguir && proximo) {
+      // O lugar já conta sem o documento que acabou de sair
+      setAberta({ linha: proximo, lugar: naTela.filter((l) => l.id !== atual.id).indexOf(proximo) });
+      setRecado(texto);
+    } else {
+      setAberta(null);
+      setAviso({ erro: false, texto });
+    }
+    router.refresh();
+  }
+
   async function baixar(formato: Formato) {
     const moverAgora = visao === "retirada" && mover;
     const rotulo = FORMATOS.find((f) => f.formato === formato)!.rotulo;
-    setOcupado(`Preparando ${rotulo} com ${marcados.size} documento(s)${moverAgora ? " e movendo para o Arquivo" : ""}…`);
+    const n = selecionados.length;
+    setOcupado(`Preparando ${rotulo} com ${documentos(n)}${moverAgora ? " e movendo para o Arquivo" : ""}…`);
     setAviso(null);
     try {
-      const r = await fetch("/api/equipe/zip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: [...marcados], mover: moverAgora, formato, ordem, de, ate }) });
-      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro ?? `Não foi possível gerar ${rotulo}.`);
-      await baixarResposta(r, `Atestados.${formato === "zip" ? "zip" : "pdf"}`);
-      setAviso(moverAgora ? `${marcados.size} documento(s) baixado(s) e movido(s) para o Arquivo.` : `${marcados.size} documento(s) baixado(s).`);
+      const r = await fetch("/api/equipe/zip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: selecionados, mover: moverAgora, formato, ordem, de, ate }) });
+      await baixarResposta(r, `Atestados.${formato === "pdf_completo" ? "pdf" : "zip"}`);
+      const baixou = `${documentos(n)} ${n === 1 ? "baixado" : "baixados"}`;
+      setAviso({ erro: false, texto: moverAgora ? `${baixou} e ${n === 1 ? "movido" : "movidos"} para o Arquivo.` : `${baixou}.` });
       setMarcados(new Set());
       router.refresh();
     } catch (e) {
-      setAviso((e as Error).message);
+      setAviso({ erro: true, texto: mensagemDeErro(e) });
     } finally {
       setOcupado(null);
     }
   }
 
   async function devolver() {
+    const n = selecionados.length;
     setOcupado("Devolvendo…");
-    const r = await fetch("/api/equipe/zip", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: [...marcados] }) });
-    setOcupado(null);
-    setAviso(r.ok ? `${marcados.size} documento(s) voltaram para “Para retirar”.` : "Não foi possível devolver.");
-    setMarcados(new Set());
-    router.refresh();
+    setAviso(null);
+    try {
+      const r = await fetch("/api/equipe/zip", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: selecionados }) });
+      if (!r.ok) throw new Error("Não foi possível devolver agora. Tente de novo em alguns segundos.");
+      setAviso({ erro: false, texto: `${documentos(n)} ${n === 1 ? "voltou" : "voltaram"} para “Para retirar”.` });
+      setMarcados(new Set());
+      router.refresh();
+    } catch (e) {
+      setAviso({ erro: true, texto: mensagemDeErro(e) });
+    } finally {
+      setOcupado(null);
+    }
   }
 
-  // Blocos: por empresa quando a ordem pede; por turma no padrão de "Para retirar"
-  const grupos = useMemo(() => {
-    const chave = ordem === "empresa_nome" || ordem === "empresa_data" ? (l: Linha) => l.empresa ?? "Sem empresa"
-      : visao === "retirada" && !ordem ? (l: Linha) => l.turma ?? "Sem turma" : null;
-    if (!chave) return [{ linhas, titulo: null as string | null }];
-    const m = new Map<string, Linha[]>();
-    for (const l of linhas) m.set(chave(l), [...(m.get(chave(l)) ?? []), l]);
-    return [...m].map(([titulo, ls]) => ({ linhas: ls, titulo }));
-  }, [linhas, visao, ordem]);
+  const mensagens = (
+    <div aria-live="polite" className="empty:hidden">
+      {ocupado && <p className="mb-3 rounded-xl bg-azul-claro px-4 py-3 text-sm font-bold text-marinho">{ocupado}</p>}
+      {aviso && !ocupado && (
+        <p role={aviso.erro ? "alert" : undefined} className={`mb-3 rounded-xl px-4 py-3 text-sm font-bold ${aviso.erro ? "bg-erro-fundo text-erro" : "bg-ok-fundo text-ok"}`}>{aviso.texto}</p>
+      )}
+    </div>
+  );
 
-  if (!linhas.length) {
+  const previa = atual && (
+    <JanelaPrevia
+      d={{ ...atual, noPrazo: atual.no_prazo, documento: documento(atual), periodo: `${periodo(atual)} (${plural(diasEntre(atual.data_inicio, atual.data_fim), "dia", "dias")})` }}
+      lugar={achada >= 0 ? `${achada + 1} de ${naTela.length}` : null} temAnterior={!!vizinho(-1)} temProximo={!!vizinho(1)}
+      triagem={visao === "triagem"} seguir={seguir} setSeguir={setSeguir}
+      recado={recado && <p role="status" className="rounded-xl bg-ok-fundo px-3 py-2 text-sm font-bold text-ok">{recado}</p>}
+      ir={(passo) => { const l = vizinho(passo); if (l) abrir(l); }}
+      aoDecidir={aoDecidir} fechar={() => setAberta(null)} endereco={endereco(atual)}
+    />
+  );
+
+  if (!visiveis.length) {
     const vazio: Record<string, string> = {
-      triagem: "Nada para conferir agora. Novos envios aparecem aqui assim que os aprendizes mandarem.",
-      retirada: "Nenhum documento aceito esperando retirada com esses filtros.",
-      arquivo: "Nenhum documento retirado com esses filtros.",
-      aprendiz: "Nenhum documento esperando o aprendiz.",
+      triagem: consulta ? "Nada para conferir com esses filtros." : "Nada para conferir agora. Novos envios aparecem aqui assim que os aprendizes mandarem.",
+      retirada: consulta ? "Nenhum documento esperando retirada com esses filtros." : "Nenhum documento esperando retirada. Os aceitos na Triagem aparecem aqui.",
+      arquivo: consulta ? "Nenhum documento retirado com esses filtros." : "Nenhum documento retirado ainda.",
+      aprendiz: consulta ? "Nenhum documento com o aprendiz com esses filtros." : "Nenhum documento esperando o aprendiz.",
     };
-    return <p className="mt-6 rounded-2xl border border-dashed border-linha bg-white px-6 py-10 text-center text-suave">{vazio[visao]}</p>;
+    return (
+      <section className="mt-5">
+        {previa}
+        {mensagens}
+        <div className="rounded-2xl border border-dashed border-linha bg-white px-6 py-10 text-center text-suave">
+          <p>{vazio[visao]}</p>
+          {consulta && <Link href={`/equipe/${visao}`} className="botao-secundario mt-4 min-h-10 text-sm">Limpar filtros</Link>}
+        </div>
+      </section>
+    );
   }
+
+  const colunas = (selecionavel ? 1 : 0) + (visao !== "retirada" ? 1 : 0) + 8;
 
   return (
-    <section className="mt-6">
-      <div className="mb-3 flex flex-wrap items-center gap-3" aria-live="polite">
-        <p className="text-sm text-suave"><strong className="text-marinho">{linhas.length}</strong> documento(s)</p>
-        {selecionavel && marcados.size > 0 && (
-          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-marinho px-3 py-2 text-white">
-            <span className="px-1 text-sm font-bold">{marcados.size} selecionado(s)</span>
-            <span className="px-1 text-sm">Baixar com os documentos:</span>
+    <section className="mt-5">
+      {previa}
+      {mensagens}
+      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p className="text-sm text-suave">
+          {totalAgora > naTela.length
+            ? <>Mostrando os primeiros <strong className="text-marinho">{naTela.length}</strong> de <strong className="text-marinho">{totalAgora.toLocaleString("pt-BR")}</strong> documentos. Use os filtros para ver os outros.</>
+            : <><strong className="text-marinho">{naTela.length}</strong> {naTela.length === 1 ? "documento" : "documentos"}</>}
+        </p>
+        {selecionavel && selecionados.length === 0 && <p className="text-sm text-suave">Marque os documentos para baixar ou mover.</p>}
+      </div>
+
+      {selecionados.length > 0 && (
+        <div role="region" aria-label="Documentos selecionados" className="sticky top-[calc(var(--faixa,0px)+4.5rem)] z-10 mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl md:top-[calc(var(--faixa,0px)+.5rem)] bg-marinho px-3 py-2 text-white shadow-[0_12px_28px_-14px_rgba(0,50,98,.7)]">
+          <span className="px-1 text-sm font-bold" aria-live="polite">{plural(selecionados.length, "selecionado", "selecionados")}</span>
+          {/* No celular, os botões ficam numa linha que rola para o lado: a barra não cobre a lista */}
+          <div className="order-2 -mx-3 flex w-[calc(100%+1.5rem)] gap-2 overflow-x-auto px-3 py-1 lg:order-none lg:m-0 lg:w-auto lg:overflow-visible lg:p-0">
             {FORMATOS.map((f) => (
-              <button key={f.formato} onClick={() => baixar(f.formato)} disabled={!!ocupado} className="botao min-h-9 bg-white px-3 text-sm text-marinho hover:bg-azul-claro">
+              <button key={f.formato} type="button" onClick={() => baixar(f.formato)} disabled={!!ocupado} className="botao min-h-10 bg-white px-3 text-sm text-marinho hover:bg-azul-claro shrink-0">
                 {f.rotulo}
               </button>
             ))}
-            {visao === "retirada" && (
-              <label className="flex items-center gap-2 px-1 text-sm">
-                <input type="checkbox" checked={mover} onChange={(e) => setMover(e.target.checked)} className="size-4 accent-white" />
-                Mover para o Arquivo ao baixar
-              </label>
-            )}
-            {visao === "arquivo" && (
-              <button onClick={devolver} disabled={!!ocupado} className="botao min-h-9 border border-white/40 px-3 text-sm hover:bg-white/10">Devolver para “Para retirar”</button>
-            )}
           </div>
-        )}
-        {ocupado && <p className="text-sm font-bold text-azul">{ocupado}</p>}
-        {aviso && !ocupado && <p className="text-sm font-bold text-ok">{aviso}</p>}
-      </div>
+          {visao === "retirada" && (
+            <label className="order-1 flex min-h-10 w-full items-center gap-2 px-1 text-sm sm:w-auto lg:order-none">
+              <input type="checkbox" checked={mover} onChange={(e) => setMover(e.target.checked)} className="size-5 accent-white" />
+              Mover para o Arquivo ao baixar
+            </label>
+          )}
+          {visao === "arquivo" && (
+            <button type="button" onClick={devolver} disabled={!!ocupado} className="botao min-h-10 border border-white/40 px-3 text-sm hover:bg-white/10">Devolver para “Para retirar”</button>
+          )}
+          <button type="button" onClick={() => setMarcados(new Set())} disabled={!!ocupado} className="botao min-h-10 px-3 text-sm underline underline-offset-2 hover:bg-white/10 ml-auto">Limpar seleção</button>
+        </div>
+      )}
 
       <div className="overflow-x-auto rounded-2xl border border-linha bg-white">
-        <table className="w-full min-w-[940px] text-left text-sm">
+        <table className="w-full text-left text-sm md:min-w-[940px]">
           <thead className="border-b border-linha bg-fundo text-marinho">
             <tr>
               {selecionavel && (
-                <th className="w-10 px-3 py-3">
-                  <input type="checkbox" aria-label="Selecionar todos" checked={todos} onChange={() => setMarcados(todos ? new Set() : new Set(linhas.map((l) => l.id)))} className="size-4 accent-azul" />
+                <th className="w-11 py-1 pl-2 pr-0">
+                  <label className="grid size-10 place-items-center">
+                    <input type="checkbox" aria-label="Selecionar todos" checked={todos} onChange={() => alternar(naTela.map((l) => l.id))} className={CAIXA} />
+                  </label>
                 </th>
               )}
-              <th className="w-16 px-3 py-3">Ver</th>
+              <th className="w-20 px-3 py-3">Ver</th>
               <th className="px-3 py-3">Aprendiz</th>
-              {visao !== "retirada" && <th className="px-3 py-3">Turma</th>}
-              <th className="px-3 py-3">Empresa</th>
-              <th className="px-3 py-3">Documento</th>
-              <th className="px-3 py-3">Período</th>
-              <th className="px-3 py-3 text-right">Dias</th>
-              <th className="px-3 py-3">Enviado</th>
-              <th className="px-3 py-3">{visao === "arquivo" ? "Retirado" : "Situação"}</th>
+              {visao !== "retirada" && <th className={SO_COMPUTADOR}>Turma</th>}
+              <th className={SO_COMPUTADOR}>Empresa</th>
+              <th className={SO_COMPUTADOR}>Documento</th>
+              <th className={SO_COMPUTADOR}>Período</th>
+              <th className={`${SO_COMPUTADOR} text-right`}>Dias</th>
+              <th className={SO_COMPUTADOR}>Enviado</th>
+              <th className={SO_COMPUTADOR}>{visao === "arquivo" ? "Retirado" : "Situação"}</th>
             </tr>
           </thead>
           {grupos.map((g) => (
-            <tbody key={g.titulo ?? "todos"} className="divide-y divide-linha/70">
+            <tbody key={g.titulo ?? "todos"} className="divide-y divide-linha/70 border-b border-linha/70 last:border-b-0">
               {g.titulo && (
                 <tr className="bg-azul-claro/50">
-                  <th colSpan={(selecionavel ? 1 : 0) + (visao !== "retirada" ? 1 : 0) + 8} className="px-3 py-2 text-left">
-                    <label className="flex items-center gap-3 font-bold text-marinho">
-                      {selecionavel && <input type="checkbox" aria-label={`Selecionar todos de ${g.titulo}`} className="size-4 accent-azul" checked={g.linhas.every((l) => marcados.has(l.id))} onChange={() => alternarGrupo(g.linhas.map((l) => l.id))} />}
-                      {g.titulo} <span className="font-normal text-suave">· {g.linhas.length}</span>
+                  <th colSpan={colunas} scope="colgroup" className="py-1 pl-2 pr-3 text-left">
+                    <label className="flex min-h-10 items-center gap-1 font-bold text-marinho">
+                      {selecionavel && <span className="grid size-10 shrink-0 place-items-center"><input type="checkbox" aria-label={`Selecionar todos de ${g.titulo}`} className={CAIXA} checked={g.linhas.every((l) => marcados.has(l.id))} onChange={() => alternar(g.linhas.map((l) => l.id))} /></span>}
+                      <span className={selecionavel ? "" : "pl-1"}>{g.titulo} <span className="font-normal text-suave">· {g.linhas.length}</span></span>
                     </label>
                   </th>
                 </tr>
               )}
-              {g.linhas.map((l) => (
-                <tr key={l.id} className={`hover:bg-azul-claro/30 ${marcados.has(l.id) ? "bg-azul-claro/40" : ""}`}>
-                  {selecionavel && (
-                    <td className="px-3 py-2.5">
-                      <input type="checkbox" aria-label={`Selecionar ${l.nome}`} checked={marcados.has(l.id)} onChange={() => alternar(l.id)} className="size-4 accent-azul" />
-                    </td>
-                  )}
-                  <td className="px-3 py-2">
-                    <PreviaEnvio
-                      triagem={visao === "triagem"}
-                      d={{
-                        id: l.id, nome: l.nome, protocolo: l.protocolo, noPrazo: l.no_prazo, arquivos: l.arquivos,
-                        turma: l.turma, empresa: l.empresa,
-                        documento: l.descricao_outros ? `Outros: ${l.descricao_outros}` : l.tipo,
-                        periodo: l.data_inicio === l.data_fim ? dataBR(l.data_inicio) : `${dataBR(l.data_inicio)} a ${dataBR(l.data_fim)}`,
-                      }}
-                    />
-                  </td>
-                  <td className="px-3 py-2.5">
-                    <Link href={`/equipe/envio/${l.id}`} className="font-bold text-marinho underline-offset-2 hover:underline">{l.nome}</Link>
-                    <span className="block text-xs text-suave">{l.protocolo}{l.n_arquivos > 1 ? ` · ${l.n_arquivos} arquivos` : ""}</span>
-                  </td>
-                  {visao !== "retirada" && <td className="px-3 py-2.5">{l.turma ?? <span className="text-suave">Sem turma</span>}</td>}
-                  <td className="px-3 py-2.5">{l.empresa ?? <span className="text-suave">Sem empresa</span>}</td>
-                  <td className="px-3 py-2.5">{l.descricao_outros ? <>Outros: {l.descricao_outros}</> : l.tipo}</td>
-                  <td className="whitespace-nowrap px-3 py-2.5 tabular-nums">{l.data_inicio === l.data_fim ? dataBR(l.data_inicio) : `${dataBR(l.data_inicio)} a ${dataBR(l.data_fim)}`}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{dias(l.data_inicio, l.data_fim)}</td>
-                  <td className="whitespace-nowrap px-3 py-2.5 tabular-nums">{quando(l.criado_em)}</td>
-                  <td className="px-3 py-2.5">
-                    {visao === "arquivo" && l.retirado_em ? (
-                      <span className="whitespace-nowrap text-suave">{quando(l.retirado_em)}<span className="block text-xs">{l.retirado_por}</span></span>
-                    ) : visao === "aprendiz" ? (
-                      <Status status={l.status} />
-                    ) : (
-                      <Prazo noPrazo={l.no_prazo} />
+              {g.linhas.map((l) => {
+                const situacao = visao === "arquivo" && l.retirado_em ? (
+                  <span className="whitespace-nowrap text-suave">{quando(l.retirado_em)}<span className="block text-xs">{l.retirado_por}</span></span>
+                ) : visao === "aprendiz" ? <Status status={l.status} /> : <Prazo noPrazo={l.no_prazo} />;
+                const n = diasEntre(l.data_inicio, l.data_fim);
+                return (
+                  <tr key={l.id} className={`align-top md:align-middle ${marcados.has(l.id) ? "bg-azul-claro/40" : "hover:bg-azul-claro/30"}`}>
+                    {selecionavel && (
+                      <td className="py-2 pl-2 pr-0">
+                        <label className="grid size-10 place-items-center">
+                          <input type="checkbox" aria-label={`Selecionar ${l.nome}`} checked={marcados.has(l.id)} onChange={() => alternar([l.id])} className={CAIXA} />
+                        </label>
+                      </td>
                     )}
-                  </td>
-                </tr>
-              ))}
+                    <td className="px-3 py-2"><Olhinho nome={l.nome} arquivos={l.arquivos} abrir={() => abrir(l)} /></td>
+                    <td className="py-2.5 pl-1 pr-3 md:px-3">
+                      <Link href={endereco(l)} className="text-base font-bold text-marinho underline-offset-2 hover:underline md:text-sm">{l.nome}</Link>
+                      <span className="block text-xs text-suave"><span className="whitespace-nowrap">{l.protocolo}</span>{l.n_arquivos > 1 ? ` · ${l.n_arquivos} arquivos` : ""}</span>
+                      {/* No celular, a linha vira um cartão: tudo embaixo do nome, sem rolar para o lado */}
+                      <div className="mt-1.5 space-y-0.5 md:hidden">
+                        <p className="font-bold text-tinta">{documento(l)}</p>
+                        <p className="tabular-nums">{periodo(l)} <span className="text-suave">· {plural(n, "dia", "dias")}</span></p>
+                        <p className="text-suave">{l.turma ?? "Sem turma"} · {l.empresa ?? "Sem empresa"}</p>
+                        <div className="pt-0.5">{situacao}</div>
+                      </div>
+                      {l.sobreposto && visao === "triagem" && <span className="mt-1 inline-block rounded-md bg-aviso-fundo px-1.5 text-xs font-bold text-aviso">Pode ser repetido</span>}
+                    </td>
+                    {visao !== "retirada" && <td className={SO_COMPUTADOR}>{l.turma ?? <span className="text-suave">Sem turma</span>}</td>}
+                    <td className={SO_COMPUTADOR}>{l.empresa ?? <span className="text-suave">Sem empresa</span>}</td>
+                    <td className={SO_COMPUTADOR}>{documento(l)}</td>
+                    <td className={`${SO_COMPUTADOR} whitespace-nowrap tabular-nums`}>{periodo(l)}</td>
+                    <td className={`${SO_COMPUTADOR} text-right tabular-nums`}>{n}</td>
+                    <td className={`${SO_COMPUTADOR} whitespace-nowrap tabular-nums`}>{quando(l.criado_em)}</td>
+                    <td className={SO_COMPUTADOR}>{situacao}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           ))}
         </table>

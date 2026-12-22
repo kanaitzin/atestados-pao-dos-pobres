@@ -1,7 +1,9 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { emDemonstracao } from "./demo";
+import { modoTransacao } from "./endereco-banco";
 import { comNovaTentativa } from "./nova-tentativa";
 
 /**
@@ -35,25 +37,14 @@ async function criarPglite(): Promise<Db> {
   };
 }
 
-/** Pooler em modo transação: no Supabase, é o endereço com a porta 6543. */
-export function modoTransacao(url: string) {
-  try {
-    return new URL(url).port === "6543";
-  } catch {
-    return false;
-  }
-}
-
 async function criarPostgres(url: string): Promise<Db> {
   const { default: postgres } = await import("postgres");
   // SSL obrigatório, exceto num Postgres na própria máquina (testes).
   const local = /@(localhost|127\.0\.0\.1)(:\d+)?\//.test(url);
   const sql = postgres(url, {
     ssl: local ? false : "require",
-    // Na Vercel cada instância abre as suas conexões. O endereço recomendado é o "Transaction pooler"
-    // do Supabase (porta 6543), que divide poucas conexões do banco entre muitas instâncias; nele não
-    // existem comandos preparados. O "Session pooler" (5432) também funciona, mas esgota as vagas do
-    // plano gratuito quando a Vercel abre várias instâncias juntas (o site responde "Algo deu errado").
+    // O site usa o "Session pooler" do Supabase (porta 5432). No "Transaction pooler" (6543) não existem
+    // comandos preparados, e no ar a ligação por ele trava: veja docs/CONTINUAR.md antes de trocar.
     prepare: !modoTransacao(url),
     // Uma conexão por cópia do site: o Session pooler gratuito tem 15 vagas para todas as cópias juntas.
     max: Number(process.env.BANCO_MAX_CONEXOES) || (process.env.VERCEL ? 1 : 5),
@@ -75,12 +66,35 @@ async function criarPostgres(url: string): Promise<Db> {
   };
 }
 
+function lerMigrations() {
+  const pasta = path.join(process.cwd(), "supabase/migrations");
+  return fs.readdirSync(pasta).filter((f) => f.endsWith(".sql")).sort().map((f) => fs.readFileSync(path.join(pasta, f), "utf8"));
+}
+
 /** Aplica todas as migrations (são idempotentes), comando por comando. */
 async function aplicarMigrations(q: Q) {
-  const pasta = path.join(process.cwd(), "supabase/migrations");
-  for (const arquivo of fs.readdirSync(pasta).filter((f) => f.endsWith(".sql")).sort()) {
-    const sql = fs.readFileSync(path.join(pasta, arquivo), "utf8").replace(/^--.*$/gm, "");
+  for (const texto of lerMigrations()) {
+    const sql = texto.replace(/^--.*$/gm, "");
     for (const stmt of sql.split(/;\s*$/m).map((s) => s.trim()).filter(Boolean)) await q(stmt);
+  }
+}
+
+/** Marca do banco de demonstração em dia: muda quando mudam as migrations ou os dados fictícios. */
+const marcaDaDemonstracao = () =>
+  `${VERSAO_DADOS_DEMONSTRACAO}:${createHash("sha256").update(lerMigrations().join("\n")).digest("hex").slice(0, 16)}`;
+
+/**
+ * Uma consulta só diz se o banco de demonstração já está em dia. Antes, cada cópia nova do site
+ * reaplicava todas as migrations dentro de uma transação, travando as tabelas (o "alter table" pede
+ * acesso exclusivo) e fazendo todas as outras telas esperarem.
+ */
+async function demonstracaoEmDia(q: Q) {
+  try {
+    const [r] = await q<{ marca: string | null }>("select to_jsonb(d)->>'marca' as marca from demonstracao d limit 1");
+    return r?.marca === marcaDaDemonstracao();
+  } catch (erro) {
+    if ((erro as { code?: string }).code === "42P01") return false; // a tabela ainda não existe
+    throw erro;
   }
 }
 
@@ -88,6 +102,7 @@ async function iniciar(): Promise<Db> {
   const url = process.env.DATABASE_URL;
   const db = url ? await criarPostgres(url) : await criarPglite();
   if (url && emDemonstracao()) {
+    if (await demonstracaoEmDia(db.query)) return db;
     // Site de demonstração: monta o banco vazio sozinho. O bloqueio evita que duas instâncias
     // da Vercel, acordando juntas, criem os dados fictícios duas vezes.
     await db.tx(async (q) => {
@@ -96,6 +111,7 @@ async function iniciar(): Promise<Db> {
       // Versão dos dados fictícios: quando os exemplos mudam (VERSAO_DADOS_DEMONSTRACAO), o site recomeça sozinho
       // com os novos, uma vez só. Tabela só do site de demonstração, sem acesso pela API do Supabase (RLS ligado).
       await q("create table if not exists demonstracao (versao int not null)");
+      await q("alter table demonstracao add column if not exists marca text");
       await q("alter table demonstracao enable row level security");
       const [v] = await q<{ versao: number }>("select max(versao)::int as versao from demonstracao");
       const [{ n }] = await q<{ n: number }>("select count(*)::int as n from cursos");
@@ -115,6 +131,7 @@ async function iniciar(): Promise<Db> {
         await q("delete from demonstracao");
         await q("insert into demonstracao (versao) values ($1)", [VERSAO_DADOS_DEMONSTRACAO]);
       }
+      await q("update demonstracao set marca = $1", [marcaDaDemonstracao()]);
     });
   } else if (url && process.env.SEMEAR_DEMO === "true" && process.env.VERCEL_ENV !== "production") {
     // Postgres de teste com dados fictícios: só com SEMEAR_DEMO=true e nunca na produção da Vercel.

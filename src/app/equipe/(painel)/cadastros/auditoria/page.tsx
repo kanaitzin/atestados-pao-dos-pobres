@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { exigirAdmin } from "@/lib/sessao";
 import { historico } from "@/lib/auditoria";
 import { ListaAuditoria } from "@/components/ListaAuditoria";
+
+export const metadata: Metadata = { title: "Auditoria" };
 
 const FILTROS = [
   ["", "Tudo"], ["aprendiz", "Aprendizes"], ["importacao", "Importações"], ["turma", "Turmas"], ["empresa", "Empresas"],

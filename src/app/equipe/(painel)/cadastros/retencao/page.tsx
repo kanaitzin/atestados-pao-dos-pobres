@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { exigirAdmin } from "@/lib/sessao";
 import { expurgoAutomatico, mesesDeRetencao, previaExpurgo } from "@/lib/retencao";
 import { formatarData } from "@/lib/regras";
 import { Aviso } from "../Aviso";
 import { FormExpurgo } from "./FormExpurgo";
+
+export const metadata: Metadata = { title: "Retenção" };
 
 export default async function Retencao({ searchParams }: { searchParams: Promise<{ ok?: string }> }) {
   await exigirAdmin();

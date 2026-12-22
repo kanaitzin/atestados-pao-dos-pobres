@@ -4,6 +4,8 @@ const AXE = require.resolve('axe-core/axe.min.js');
 const B = 'http://localhost:3100';
 
 async function auditar(p, nome) {
+  // O título chega um instante depois da tela; se não chegar, o teste falha aqui
+  await p.waitForFunction(() => document.title.trim() !== '');
   await p.addScriptTag({ path: AXE });
   const r = await p.evaluate(async () => {
     // eslint-disable-next-line no-undef
@@ -58,7 +60,7 @@ async function auditar(p, nome) {
   // Equipe no celular: filtros recolhidos atrás de "Mais filtros", busca sempre à vista
   const celEq = await (await b.newContext({ ...devices['Pixel 7'], deviceScaleFactor: 1, storageState: await pc.storageState() })).newPage();
   await celEq.goto(B + '/equipe/triagem?turno=tarde');
-  const recolhido = !(await celEq.getByLabel('Turma').isVisible()) && (await celEq.getByLabel('Nome ou protocolo').isVisible());
+  const recolhido = !(await celEq.getByLabel('Turma').isVisible()) && (await celEq.getByLabel('Nome, CPF ou protocolo').isVisible());
   const botao = celEq.getByRole('button', { name: /Mais filtros/ });
   const contagem = (await botao.innerText()).includes('1');
   await botao.click();
@@ -66,6 +68,15 @@ async function auditar(p, nome) {
   console.log(`${recolhido && contagem && aberto ? 'OK    ' : 'FALHOU'} celular: filtros recolhidos, contam os ativos e abrem`);
   if (!(recolhido && contagem && aberto)) total++;
   total += await auditar(celEq, 'triagem (celular, filtros abertos)');
+
+  // Nenhuma lista rola para o lado no celular
+  for (const u of ['triagem', 'retirada', 'arquivo', 'aprendiz', 'cadastros/aprendizes', 'cadastros/empresas', 'cadastros/tipos']) {
+    await celEq.goto(B + '/equipe/' + u);
+    const sobra = await celEq.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.overflow-x-auto')].map((e) => e.scrollWidth - e.clientWidth)));
+    console.log(`${sobra <= 1 ? 'OK    ' : 'FALHOU'} celular: ${u} cabe na tela${sobra > 1 ? ` (sobram ${sobra}px)` : ''}`);
+    if (sobra > 1) total++;
+  }
+  await celEq.goto(B + '/equipe/triagem');
 
   // Prévia no celular: a imagem e os botões de decisão cabem e dá para chegar neles
   await celEq.getByRole('button', { name: /^Ver o documento/ }).first().click();
@@ -82,8 +93,12 @@ async function auditar(p, nome) {
 
   // Computador: tudo à vista, sem o botão
   await s.goto(B + '/equipe/triagem');
-  const pcOk = await s.getByLabel('Turma').isVisible() && !(await s.getByRole('button', { name: /Mais filtros/ }).isVisible());
-  console.log(`${pcOk ? 'OK    ' : 'FALHOU'} computador: filtros sempre abertos`);
+  const semExtras = await s.getByLabel('Turma').isVisible() && !(await s.getByLabel('Curso').isVisible());
+  await s.getByRole('button', { name: /Mais filtros/ }).click();
+  const pcOk = semExtras && await s.getByLabel('Curso').isVisible() && await s.getByLabel('Prazo de 48h').isVisible();
+  console.log(`${pcOk ? 'OK    ' : 'FALHOU'} computador: filtros principais à vista, os outros em "Mais filtros"`);
+  await s.getByRole('button', { name: 'Baixar esta lista' }).click();
+  total += await auditar(s, 'triagem (menu de baixar e filtros abertos)');
   if (!pcOk) total++;
 
   await b.close();

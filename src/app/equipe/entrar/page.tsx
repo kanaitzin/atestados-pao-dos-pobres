@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { DEMO, mostrarDemo } from "@/lib/demo";
 import { googleConfigurado, soGoogle } from "@/lib/google";
 import { FormEquipe } from "./FormEquipe";
+
+export const metadata: Metadata = { title: "Entrar como colaborador" };
 
 const ERROS: Record<string, string> = {
   "nao-cadastrado": "Essa conta Google não está na equipe. Peça para uma administradora adicionar seu e-mail.",

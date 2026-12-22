@@ -13,9 +13,15 @@ type Anexo = { id: string; arquivo: File; previa?: string };
 
 const MAX_MB = 5;
 
-/** Reduz fotos grandes do celular (4 MB → ~400 KB) antes de enviar. PDF e HEIC vão como estão. */
+const ehHeic = (a: File) => /^image\/hei[cf]$/.test(a.type) || /\.hei[cf]$/i.test(a.name);
+
+/**
+ * Reduz fotos grandes do celular (4 MB → ~400 KB) antes de enviar. PDF vai como está.
+ * HEIC (iPhone) vira JPEG quando o navegador sabe abrir: a secretaria não consegue ver HEIC no computador.
+ */
 async function comprimir(arquivo: File): Promise<File> {
-  if (!/^image\/(jpeg|png|webp)$/.test(arquivo.type) || arquivo.size < 600_000) return arquivo;
+  const heic = ehHeic(arquivo);
+  if (!heic && (!/^image\/(jpeg|png|webp)$/.test(arquivo.type) || arquivo.size < 600_000)) return arquivo;
   try {
     const img = await createImageBitmap(arquivo);
     const escala = Math.min(1, 2000 / Math.max(img.width, img.height));
@@ -24,7 +30,7 @@ async function comprimir(arquivo: File): Promise<File> {
     canvas.height = Math.round(img.height * escala);
     canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/jpeg", 0.82));
-    if (!blob || blob.size >= arquivo.size) return arquivo;
+    if (!blob || (!heic && blob.size >= arquivo.size)) return arquivo;
     return new File([blob], arquivo.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
   } catch {
     return arquivo;
@@ -78,7 +84,7 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
         setGrandes((g) => [...g, `${original.name} (${(arquivo.size / 1024 / 1024).toFixed(1).replace(".", ",")} MB)`]);
         continue;
       }
-      novos.push({ id: crypto.randomUUID(), arquivo, previa: arquivo.type.startsWith("image/") && arquivo.type !== "image/heic" ? URL.createObjectURL(arquivo) : undefined });
+      novos.push({ id: crypto.randomUUID(), arquivo, previa: arquivo.type.startsWith("image/") && !ehHeic(arquivo) ? URL.createObjectURL(arquivo) : undefined });
     }
     setAnexos((a) => [...a, ...novos].slice(0, 5));
   }
@@ -126,7 +132,7 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
       if (!r.ok) throw new Error(corpo.erro ?? "Não foi possível enviar agora. Tente de novo em alguns minutos.");
       router.push(`/aprendiz/comprovante/${corpo.id}?novo=1`);
     } catch (err) {
-      setErro((err as Error).message);
+      setErro(err instanceof TypeError ? "Sem conexão. Confira a internet e tente de novo." : (err as Error).message);
       setEnviando(false);
       setProgresso(null);
     }
@@ -181,7 +187,7 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
           <button type="button" onClick={() => galeria.current?.click()} className="botao-secundario">Escolher arquivo</button>
         </div>
         <input ref={camera} name="arquivo-camera" type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-label="Tirar foto" onChange={(e) => { adicionar(e.target.files); e.target.value = ""; }} />
-        <input ref={galeria} name="arquivo-galeria" type="file" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf" multiple className="sr-only" tabIndex={-1} aria-label="Escolher arquivo" onChange={(e) => { adicionar(e.target.files); e.target.value = ""; }} />
+        <input ref={galeria} name="arquivo-galeria" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple className="sr-only" tabIndex={-1} aria-label="Escolher arquivo" onChange={(e) => { adicionar(e.target.files); e.target.value = ""; }} />
         {grandes.length > 0 && <DicaArquivoGrande arquivos={grandes} />}
         {anexos.length > 0 && (
           <>
@@ -201,7 +207,7 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
                     type="button"
                     onClick={() => setAnexos((l) => l.filter((x) => x.id !== a.id))}
                     aria-label={`Remover ${a.arquivo.name}`}
-                    className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-white/95 text-lg font-bold text-erro shadow ring-1 ring-linha"
+                    className="absolute right-1.5 top-1.5 grid size-11 place-items-center rounded-full bg-white/95 text-lg font-bold text-erro shadow ring-1 ring-linha"
                   >
                     ✕
                   </button>
@@ -212,6 +218,11 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
               ))}
             </ul>
           </>
+        )}
+        {anexos.some((a) => ehHeic(a.arquivo)) && (
+          <p role="status" className="mt-3 rounded-xl bg-aviso-fundo px-4 py-3 text-sm text-aviso">
+            Uma das fotos está no formato HEIC, que a secretaria pode não conseguir abrir. Se der, tire a foto de novo pelo botão “Tirar foto”.
+          </p>
         )}
         {ampliado && <Ampliar anexo={ampliado} fechar={() => setAmpliado(null)} />}
       </fieldset>
@@ -224,7 +235,7 @@ export function FormEnvio({ tipos, hoje, correcao }: { tipos: Tipo[]; hoje: stri
       <label className="flex items-start gap-3">
         <input type="checkbox" name="ciencia" required className="mt-1 size-5 accent-azul" />
         <span className="text-sm">
-          Confirmo que o documento é meu e verdadeiro. Sei que ele será visto só pela secretaria do programa, para registrar minha ausência no curso e na empresa.
+          Confirmo que o documento é meu e verdadeiro. Sei que ele será visto pela secretaria do programa e, quando preciso, repassado à minha empresa, para registrar minha ausência no curso e no trabalho.
         </span>
       </label>
       <p className="-mt-2 text-sm text-suave">
@@ -291,7 +302,7 @@ function Ampliar({ anexo, fechar }: { anexo: Anexo; fechar: () => void }) {
       <div className="flex items-center justify-between gap-3 border-b border-linha px-4 py-3">
         <p className="min-w-0 truncate font-bold text-marinho">{anexo.arquivo.name}</p>
         <button type="button" onClick={() => janela.current?.close()} aria-label="Fechar prévia"
-          className="grid size-9 shrink-0 place-items-center rounded-full border border-linha text-lg font-bold text-marinho">
+          className="grid size-11 shrink-0 place-items-center rounded-full border border-linha text-lg font-bold text-marinho">
           ✕
         </button>
       </div>

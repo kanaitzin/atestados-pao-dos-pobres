@@ -1,32 +1,46 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigirEquipe } from "@/lib/sessao";
-import { detalheEnvio } from "@/lib/consultas";
+import { acessosDoEnvio, detalheEnvio, outrosEnvios } from "@/lib/consultas";
 import { diasEntre, diasPorMes, formatarCpf, formatarData, TURNOS } from "@/lib/regras";
 import { Prazo, Status } from "@/components/Status";
 import { Decisao } from "./Decisao";
+import { Reabrir } from "./Reabrir";
 import { Visualizador } from "./Visualizador";
+
+export const metadata: Metadata = { title: "Envio" };
 
 const EVENTO: Record<string, string> = {
   enviado: "Enviado pelo aprendiz", reenviado: "Reenviado pelo aprendiz", aceito: "Aceito", correcao: "Correção pedida",
-  recusado: "Recusado", retirado: "Retirado (movido para o Arquivo)", devolvido: "Devolvido para “Para retirar”",
+  recusado: "Recusado", retirado: "Retirado (movido para o Arquivo)", devolvido: "Devolvido para “Para retirar”", reaberto: "Voltou para a Triagem",
 };
 
-export default async function DetalheEnvio({ params }: { params: Promise<{ id: string }> }) {
+const ACESSO: Record<string, string> = {
+  visualizar: "Abriu o documento", baixar: "Baixou o documento", baixar_zip: "Baixou no ZIP por turma",
+  baixar_pdf_completo: "Baixou no PDF completo", baixar_docx_completo: "Baixou no Word completo", baixar_xlsx_completo: "Baixou no Excel completo",
+};
+
+export default async function DetalheEnvio({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ volta?: string | string[] }> }) {
   await exigirEquipe();
   const { id } = await params;
   const d = await detalheEnvio(id);
   if (!d) notFound();
   const { envio: e, arquivos, eventos } = d;
+  const [outros, acessos] = await Promise.all([outrosEnvios(e.aprendiz_id, id), acessosDoEnvio(id)]);
+  const cobre = (o: { data_inicio: string; data_fim: string }) => o.data_inicio <= e.data_fim && o.data_fim >= e.data_inicio;
   const fmt = (dt: Date) => new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(dt);
   const porMes = Object.entries(diasPorMes(e.data_inicio, e.data_fim));
   const voltar = e.retirado_em ? "arquivo" : e.status === "aceito" ? "retirada" : e.status === "enviado" ? "triagem" : "aprendiz";
+  // Volta para a lista com os mesmos filtros de antes
+  const { volta } = await searchParams;
+  const filtros = typeof volta === "string" && volta ? `?${new URLSearchParams(volta)}` : "";
   const ultimaVersao = arquivos.length ? Math.max(...arquivos.map((a) => a.versao)) : 0;
 
   return (
     <main>
-      <Link href={`/equipe/${voltar}`} className="text-sm text-suave underline underline-offset-2">Voltar para a lista</Link>
-      <div className="mt-3 grid gap-6 xl:grid-cols-[1fr_380px]">
+      <Link href={`/equipe/${voltar}${filtros}`} className="inline-flex min-h-9 items-center text-sm font-bold text-azul underline underline-offset-2">Voltar para a lista</Link>
+      <div className="mt-2 grid gap-6 xl:grid-cols-[1fr_380px]">
         {arquivos.length ? (
           <Visualizador arquivos={arquivos.filter((a) => a.versao === ultimaVersao).concat(arquivos.filter((a) => a.versao !== ultimaVersao))} />
         ) : (
@@ -68,6 +82,28 @@ export default async function DetalheEnvio({ params }: { params: Promise<{ id: s
             <p className="rounded-xl bg-ok-fundo p-4 text-sm text-ok">Aceito. Está em <Link href="/equipe/retirada" className="font-bold underline">Para retirar</Link>.</p>
           )}
 
+          {e.status !== "enviado" && !e.retirado_em && !e.expurgado_em && <Reabrir id={e.id} avisado={e.status !== "aceito"} />}
+
+          {outros.length > 0 && (
+            <section>
+              <h2 className="text-lg font-bold">Outros envios deste aprendiz</h2>
+              <ul className="mt-2 divide-y divide-linha/70 rounded-2xl border border-linha bg-white text-sm">
+                {outros.map((o) => (
+                  <li key={o.id}>
+                    <Link href={`/equipe/envio/${o.id}`} className="flex items-start justify-between gap-3 px-4 py-2.5 hover:bg-azul-claro/40">
+                      <span>
+                        <span className="block font-bold text-marinho">{o.tipo}</span>
+                        <span className="text-suave">{formatarData(o.data_inicio)}{o.data_fim !== o.data_inicio && <> a {formatarData(o.data_fim)}</>}</span>
+                        {cobre(o) && ["enviado", "aceito"].includes(o.status) && <span className="block font-bold text-aviso">Cobre os mesmos dias</span>}
+                      </span>
+                      <Status status={o.status} retirado={o.retirado} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           <section>
             <h2 className="text-lg font-bold">Histórico</h2>
             <ol className="mt-2 space-y-2 text-sm">
@@ -79,6 +115,20 @@ export default async function DetalheEnvio({ params }: { params: Promise<{ id: s
               ))}
             </ol>
           </section>
+
+          {acessos.length > 0 && (
+            <details className="text-sm">
+              <summary className="min-h-9 cursor-pointer font-bold text-marinho">Quem abriu ou baixou o documento</summary>
+              <ul className="mt-2 space-y-2">
+                {acessos.map((x, i) => (
+                  <li key={i} className="flex justify-between gap-3 border-b border-linha/70 pb-2">
+                    <span><strong className="text-marinho">{x.quem}</strong><span className="text-suave"> · {ACESSO[x.acao] ?? x.acao}</span></span>
+                    <span className="whitespace-nowrap text-suave tabular-nums">{fmt(x.em)}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </aside>
       </div>
     </main>

@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { DEMO, mostrarDemo } from "@/lib/demo";
 import { formatarData } from "@/lib/regras";
 import { FormEntrar } from "./FormEntrar";
+
+export const metadata: Metadata = { title: "Entrar como aluno" };
 
 export default function Entrar() {
   return (

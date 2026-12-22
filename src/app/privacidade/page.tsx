@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { mesesDeRetencao } from "@/lib/retencao";
 
-export const metadata: Metadata = { title: "Privacidade · Atestados · Pão dos Pobres" };
+export const metadata: Metadata = { title: "Privacidade" };
 
 /**
  * Aviso de privacidade para o aprendiz (LGPD, art. 9º).

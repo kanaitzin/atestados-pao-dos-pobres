@@ -14,6 +14,13 @@ const uuidOuNulo = (v: string) => (/^[0-9a-f-]{36}$/.test(v) ? v : null);
 const voltar = (caminho: string, msg: { ok?: string; erro?: string }) =>
   redirect(`${caminho}?${new URLSearchParams(msg as Record<string, string>).toString()}`);
 
+/** Só o erro 23505 (valor único repetido) quer dizer "já existe". Qualquer outra falha recebe uma mensagem honesta. */
+const motivoDaFalha = (e: unknown, repetido: string) => {
+  if ((e as { code?: string })?.code === "23505") return repetido;
+  console.error("[cadastros] falha ao salvar:", (e as Error)?.message);
+  return "Não foi possível salvar agora. Espere alguns segundos e tente de novo.";
+};
+
 type Tabela = Parameters<typeof foto>[1];
 
 /** Grava (insert ou update) e registra na auditoria o antes e o depois, na mesma transação. */
@@ -70,8 +77,8 @@ export async function salvarTurma(_: { erro?: string }, f: FormData): Promise<{ 
       "update turmas set curso_id = $2, empresa_id = $3, turno = $4, ciclo = $5, nome = $6, ativa = $7 where id = $1",
       "insert into turmas (curso_id, empresa_id, turno, ciclo, nome, ativa) values ($1, $2, $3, $4, $5, $6)",
       [curso, empresa, turno, ciclo, nome, f.get("ativa") === "on"]);
-  } catch {
-    return { erro: `Já existe uma turma com o nome “${nome}”.` };
+  } catch (e) {
+    return { erro: motivoDaFalha(e, `Já existe uma turma com o nome “${nome}”.`) };
   }
   revalidatePath("/equipe", "layout");
   voltar("/equipe/cadastros/turmas", { ok: id ? "Turma atualizada." : "Turma criada." });
@@ -90,7 +97,7 @@ export async function salvarEmpresa(f: FormData) {
       "insert into empresas (nome, ativo) values ($1, $2)", [nome, f.get("ativo") === "on" || !id]);
   } catch (e) {
     unstable_rethrow(e);
-    voltar(caminho, { erro: "Já existe uma empresa com esse nome." });
+    voltar(caminho, { erro: motivoDaFalha(e, "Já existe uma empresa com esse nome.") });
   }
   revalidatePath("/equipe", "layout");
   voltar(caminho, { ok: id ? `“${nome}” atualizado.` : `“${nome}” cadastrado.` });
@@ -109,7 +116,7 @@ export async function salvarCurso(f: FormData) {
       "insert into cursos (nome, sigla, ativo) values ($1, $2, $3)", [nome, sigla, f.get("ativo") === "on" || !id]);
   } catch (e) {
     unstable_rethrow(e);
-    voltar(caminho, { erro: "Já existe um curso com esse nome ou sigla." });
+    voltar(caminho, { erro: motivoDaFalha(e, "Já existe um curso com esse nome ou sigla.") });
   }
   revalidatePath("/equipe", "layout");
   voltar(caminho, { ok: id ? `“${nome}” atualizado.` : `“${nome}” cadastrado.` });
@@ -129,7 +136,7 @@ export async function salvarTipo(f: FormData) {
       [nome, f.get("exige_descricao") === "on", Number.isFinite(ordem) ? ordem : 99, f.get("ativo") === "on" || !id]);
   } catch (e) {
     unstable_rethrow(e);
-    voltar(caminho, { erro: "Já existe um tipo com esse nome." });
+    voltar(caminho, { erro: motivoDaFalha(e, "Já existe um tipo com esse nome.") });
   }
   revalidatePath("/", "layout");
   voltar(caminho, { ok: `“${nome}” salvo.` });
@@ -162,11 +169,11 @@ export async function salvarMembro(_: { erro?: string }, f: FormData): Promise<{
         where id = $1`,
       "insert into usuarios_equipe (nome, email, papel, senha_hash, ativo) values ($1, $2, $3, case when $6::boolean then null else $4::text end, $5)",
       [nome, email, papel, hash, ativo, semSenha && !senha]);
-  } catch {
-    return { erro: `Já existe alguém da equipe com o e-mail ${email}.` };
+  } catch (e) {
+    return { erro: motivoDaFalha(e, `Já existe alguém da equipe com o e-mail ${email}.`) };
   }
   revalidatePath("/equipe", "layout");
-  voltar("/equipe/cadastros/equipe", { ok: id ? `${nome} atualizado(a).` : `${nome} adicionado(a) à equipe.` });
+  voltar("/equipe/cadastros/equipe", { ok: id ? `O cadastro de ${nome} foi atualizado.` : `${nome} agora faz parte da equipe.` });
   return {};
 }
 

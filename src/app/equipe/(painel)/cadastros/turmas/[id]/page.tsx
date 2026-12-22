@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
+import { exigirEquipe } from "@/lib/sessao";
 import { FormTurma, type ValoresTurma } from "./FormTurma";
 
+export const metadata: Metadata = { title: "Cadastro de turma" };
+
 export default async function EditarTurma({ params }: { params: Promise<{ id: string }> }) {
+  await exigirEquipe();
   const { id } = await params;
   const nova = id === "nova";
   if (!nova && !/^[0-9a-f-]{36}$/.test(id)) notFound();

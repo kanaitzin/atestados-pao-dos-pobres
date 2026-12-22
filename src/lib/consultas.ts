@@ -1,5 +1,6 @@
 import "server-only";
 import { query } from "./db";
+import { dataValida } from "./regras";
 
 export type Visao = "triagem" | "retirada" | "arquivo" | "aprendiz";
 
@@ -78,6 +79,10 @@ export type LinhaEnvio = {
   empresa: string | null; tipo: string; descricao_outros: string | null; data_inicio: string; data_fim: string;
   criado_em: Date; no_prazo: boolean; status: string; motivo_status: string | null; retirado_em: Date | null;
   retirado_por: string | null; n_arquivos: number;
+  /** Recado que o aprendiz escreveu no envio. */
+  observacao: string | null;
+  /** Protocolo de outro envio do mesmo aprendiz que cobre algum destes dias (possível repetido). */
+  sobreposto: string | null;
   /** Arquivos da versão mais recente do envio (frente, verso...), na ordem em que foram enviados. */
   arquivos: { id: string; mime: string }[];
 };
@@ -85,7 +90,11 @@ export type LinhaEnvio = {
 const SELECT = `
   select e.id, e.protocolo, coalesce(a.nome_social, a.nome_completo) as nome, t.nome as turma, t.turno, c.nome as curso,
          emp.nome as empresa, td.nome as tipo, e.descricao_outros, e.data_inicio, e.data_fim, e.criado_em, e.no_prazo,
-         e.status, e.motivo_status, e.retirado_em, ur.nome as retirado_por,
+         e.status, e.motivo_status, e.retirado_em, ur.nome as retirado_por, e.observacao,
+         (select o.protocolo from envios o
+           where o.aprendiz_id = e.aprendiz_id and o.id <> e.id and o.status in ('enviado', 'aceito')
+             and o.data_inicio <= e.data_fim and o.data_fim >= e.data_inicio
+           order by o.criado_em limit 1) as sobreposto,
          (select count(*)::int from arquivos ar where ar.envio_id = e.id) as n_arquivos,
          coalesce((select json_agg(json_build_object('id', ar.id, 'mime', ar.mime) order by ar.criado_em)
                      from arquivos ar
@@ -101,10 +110,24 @@ const SELECT = `
 // Alguns drivers devolvem json como texto
 const comArquivos = (l: LinhaEnvio): LinhaEnvio => ({ ...l, arquivos: typeof l.arquivos === "string" ? JSON.parse(l.arquivos) : l.arquivos ?? [] });
 
+const COM = "áàâãäéèêëíìîïóòôõöúùûüçñ";
+const SEM = "aaaaaeeeeiiiiooooouuuucn";
+/** Compara sem acento e sem maiúsculas, dentro do SQL. */
+export const semAcento = (expr: string) => `translate(lower(${expr}), '${COM}', '${SEM}')`;
+/** % e _ são curingas do LIKE: quem digita "100%" quer procurar o texto. */
+export const termoDeBusca = (busca: string) => `%${busca.trim().replace(/[\\%_]/g, "\\$&")}%`;
+/** Busca só com números, pontos e traço vale também como começo de CPF. */
+export const cpfNaBusca = (busca: string) => (/^[\d.\-\s]+$/.test(busca) && busca.replace(/\D/g, "").length >= 3 ? busca.replace(/\D/g, "").slice(0, 11) : null);
+
+/** O endereço pode repetir um parâmetro (?busca=a&busca=b): fica o primeiro valor. */
+export function limparFiltros(f: Record<string, string | string[] | undefined>): Filtros {
+  return Object.fromEntries(Object.entries(f).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]).filter(([, v]) => v)) as Filtros;
+}
+
 function montarWhere(visao: Visao | null, f: Filtros, params: unknown[]) {
   const cond: string[] = visao ? [VISOES[visao].where] : [];
   const p = (v: unknown) => { params.push(v); return `$${params.length}`; };
-  const data = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
+  const data = (v?: string) => (dataValida(v) ? v : undefined);
   const uuid = (v?: string) => (v && /^[0-9a-f-]{36}$/.test(v) ? v : undefined);
   // Período: o atestado aparece se QUALQUER dia dele cair dentro do intervalo
   if (data(f.de)) cond.push(`e.data_fim >= ${p(f.de)}`);
@@ -117,13 +140,18 @@ function montarWhere(visao: Visao | null, f: Filtros, params: unknown[]) {
   if (f.prazo === "no") cond.push("e.no_prazo");
   if (f.prazo === "fora") cond.push("not e.no_prazo");
   if (f.busca?.trim()) {
-    const termo = p(`%${f.busca.trim()}%`);
-    cond.push(`(translate(lower(a.nome_completo), 'áàâãéêíóôõúç', 'aaaaeeiooouc') like translate(lower(${termo}), 'áàâãéêíóôõúç', 'aaaaeeiooouc') or e.protocolo ilike ${termo})`);
+    // Nome de registro ou nome social (o que aparece na tela), protocolo ou CPF
+    const termo = p(termoDeBusca(f.busca));
+    const cpf = cpfNaBusca(f.busca);
+    cond.push(`(${semAcento("concat_ws(' ', a.nome_social, a.nome_completo)")} like ${semAcento(termo)} or e.protocolo ilike ${termo}${cpf ? ` or a.cpf like ${p(`${cpf}%`)}` : ""})`);
   }
   return cond.length ? `where ${cond.join(" and ")}` : "";
 }
 
-export async function listarEnvios(visao: Visao, f: Filtros, limite = 500) {
+/** Quantos envios a tela mostra de uma vez. Passando disso, ela avisa e pede um filtro. */
+export const LIMITE_LISTA = 500;
+
+export async function listarEnvios(visao: Visao, f: Filtros, limite = LIMITE_LISTA) {
   const params: unknown[] = [];
   const where = montarWhere(visao, f, params);
   const linhas = await query<LinhaEnvio>(`${SELECT} ${where} order by ${VISOES[visao].ordem} limit ${limite}`, params);
@@ -149,20 +177,49 @@ export async function contagens(): Promise<Record<Visao, number>> {
   return r;
 }
 
+type Opcao = { id: string; nome: string };
+/** Opções dos filtros numa consulta só: na Vercel cada cópia do site tem uma conexão, e quatro consultas entrariam em fila. */
 export async function opcoesFiltro() {
-  const [cursos, turmas, empresas, tipos] = await Promise.all([
-    query<{ id: string; nome: string }>("select id, nome from cursos where ativo order by nome"),
-    query<{ id: string; nome: string }>("select id, nome from turmas where ativa order by nome"),
-    query<{ id: string; nome: string }>("select id, nome from empresas where ativo order by nome"),
-    query<{ id: string; nome: string }>("select id, nome from tipos_documento where ativo order by ordem"),
-  ]);
-  return { cursos, turmas, empresas, tipos };
+  const lista = (tabela: string, ativo: string, ordem: string) =>
+    `(select coalesce(json_agg(json_build_object('id', id, 'nome', nome) order by ${ordem}), '[]'::json) from ${tabela} where ${ativo})`;
+  const [r] = await query<Record<"cursos" | "turmas" | "empresas" | "tipos", Opcao[] | string>>(`
+    select ${lista("cursos", "ativo", "nome")} as cursos,
+           ${lista("turmas", "ativa", "nome")} as turmas,
+           ${lista("empresas", "ativo", "nome")} as empresas,
+           ${lista("tipos_documento", "ativo", "ordem")} as tipos`);
+  const abrir = (v: Opcao[] | string) => (typeof v === "string" ? (JSON.parse(v) as Opcao[]) : v);
+  return { cursos: abrir(r.cursos), turmas: abrir(r.turmas), empresas: abrir(r.empresas), tipos: abrir(r.tipos) };
+}
+
+/** Total de envios da lista com os filtros, sem o limite da tela. */
+export async function contarEnvios(visao: Visao, f: Filtros) {
+  const params: unknown[] = [];
+  const where = montarWhere(visao, f, params);
+  const [{ n }] = await query<{ n: number }>(
+    `select count(*)::int as n from envios e join aprendizes a on a.id = e.aprendiz_id left join turmas t on t.id = e.turma_id ${where}`, params);
+  return n;
+}
+
+/** Outros envios do mesmo aprendiz, para comparar na hora de decidir. */
+export async function outrosEnvios(aprendizId: string, menosEste: string) {
+  return query<{ id: string; protocolo: string; tipo: string; data_inicio: string; data_fim: string; status: string; retirado: boolean }>(
+    `select e.id, e.protocolo, coalesce(e.descricao_outros, td.nome) as tipo, e.data_inicio, e.data_fim, e.status, e.retirado_em is not null as retirado
+       from envios e join tipos_documento td on td.id = e.tipo_id
+      where e.aprendiz_id = $1 and e.id <> $2 order by e.data_inicio desc limit 6`, [aprendizId, menosEste]);
+}
+
+/** Quem abriu ou baixou os arquivos deste envio (LGPD). Miniaturas da lista ficam de fora: aparecem para todos. */
+export async function acessosDoEnvio(envioId: string) {
+  return query<{ em: Date; quem: string; acao: string }>(
+    `select l.em, coalesce(u.nome, 'Aprendiz') as quem, l.acao
+       from log_acesso l join arquivos ar on ar.id = l.arquivo_id left join usuarios_equipe u on u.id = l.usuario_id
+      where ar.envio_id = $1 and l.acao <> 'miniatura' order by l.em desc limit 30`, [envioId]);
 }
 
 export async function detalheEnvio(id: string) {
   if (!/^[0-9a-f-]{36}$/.test(id)) return null;
-  const [envio] = await query<LinhaEnvio & { observacao: string | null; prazo_limite: string; expurgado_em: Date | null; cpf: string; aprendiz_id: string }>(
-    SELECT.replace("e.retirado_em, ur.nome as retirado_por", "e.retirado_em, ur.nome as retirado_por, e.observacao, e.prazo_limite, e.expurgado_em, a.cpf, a.id as aprendiz_id") + " where e.id = $1",
+  const [envio] = await query<LinhaEnvio & { prazo_limite: string; expurgado_em: Date | null; cpf: string; aprendiz_id: string }>(
+    SELECT.replace("e.observacao,", "e.observacao, e.prazo_limite, e.expurgado_em, a.cpf, a.id as aprendiz_id,") + " where e.id = $1",
     [id],
   );
   if (!envio) return null;

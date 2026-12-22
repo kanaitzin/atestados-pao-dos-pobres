@@ -71,6 +71,9 @@ export async function POST(req: Request) {
   const descricao = tipo.exige_descricao ? c.descricao_outros : null;
 
   const resultado = await transacao(async (q) => {
+    // Reserva os arquivos primeiro: dois toques em "Enviar" não criam dois envios com o mesmo documento.
+    const reservados = await q("update uploads set usado_em = now() where id = any($1::uuid[]) and usado_em is null returning id", [prontos.map((p) => p.uploadId)]);
+    if (reservados.length !== prontos.length) throw new Error("ja-enviado");
     let envioId: string;
     let protocolo: string;
     let versao = 1;
@@ -91,8 +94,8 @@ export async function POST(req: Request) {
       const [e] = await q<{ id: string }>(
         `insert into envios (protocolo, aprendiz_id, turma_id, empresa_id, tipo_id, descricao_outros, data_inicio, data_fim, observacao, prazo_limite, no_prazo)
          values ($1, $2,
-                 (select turma_id from matriculas where aprendiz_id = $2 and (data_fim is null or data_fim >= current_date) order by data_inicio desc limit 1),
-                 (select empresa_id from contratos where aprendiz_id = $2 and (data_fim is null or data_fim >= current_date) order by data_inicio desc limit 1),
+                 (select turma_id from vinculos_atuais where aprendiz_id = $2),
+                 (select empresa_id from vinculos_atuais where aprendiz_id = $2),
                  $3, $4, $5, $6, $7, $8, $9)
          returning id`,
         [protocolo, aprendiz.id, c.tipo_id, descricao, c.data_inicio, c.data_fim, c.observacao ?? null, prazoLimite, noPrazo],
@@ -105,12 +108,12 @@ export async function POST(req: Request) {
         "insert into arquivos (envio_id, nome_original, mime, tamanho, sha256, storage_path, versao) values ($1, $2, $3, $4, $5, $6, $7)",
         [envioId, p.nome, p.mime, p.tamanho, p.sha, p.path, versao],
       );
-      await q("update uploads set usado_em = now() where id = $1", [p.uploadId]);
     }
     return { envioId, protocolo };
-  }).catch((e: Error) => (e.message === "correcao-invalida" ? null : Promise.reject(e)));
+  }).catch((e: Error) => (["correcao-invalida", "ja-enviado"].includes(e.message) ? e.message : Promise.reject(e)));
 
-  if (!resultado) return erro("Esse envio não está mais aguardando correção. Atualize a página.", 409);
+  if (resultado === "ja-enviado") return erro("Esse documento já foi recebido. Confira em “Meus envios”.", 409);
+  if (typeof resultado === "string") return erro("Esse envio não está mais aguardando correção. Atualize a página.", 409);
   // Depois de responder: e-mail de comprovante (não atrasa o aprendiz).
   after(() => avisarEnvioRecebido(aprendiz.id, resultado.protocolo, !!c.corrigir));
   return NextResponse.json({ id: resultado.envioId });

@@ -1,4 +1,5 @@
 "use client";
+import { plural } from "@/lib/regras";
 import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import { importar, type ResultadoImportacao } from "../actions";
@@ -33,7 +34,7 @@ export function Importador() {
     return (
       <div className="mt-6 rounded-2xl bg-ok-fundo p-5 text-ok">
         <p className="text-lg font-bold">Importação concluída</p>
-        <p>{estado.aplicado.novos} novo(s) e {estado.aplicado.atualizados} atualizado(s).</p>
+        <p>{plural(estado.aplicado.novos, "novo", "novos")} e {plural(estado.aplicado.atualizados, "atualizado", "atualizados")}.</p>
         <div className="mt-4 flex gap-2">
           <Link href="/equipe/cadastros/aprendizes" className="botao-primario min-h-10 text-sm">Ver aprendizes</Link>
           <a href="/equipe/cadastros/importar" className="botao-secundario min-h-10 text-sm">Importar outra planilha</a>
@@ -87,9 +88,9 @@ export function Importador() {
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button type="button" onClick={() => rodar(true)} disabled={processando || aplicaveis === 0} className="botao-primario">
-              {processando ? "Importando…" : `Importar ${aplicaveis} aprendiz(es)`}
+              {processando ? "Importando…" : `Importar ${plural(aplicaveis, "aprendiz", "aprendizes")}`}
             </button>
-            {conta("erro") > 0 && <p className="text-sm text-suave">As {conta("erro")} linha(s) com erro ficam de fora. Corrija na planilha e importe de novo.</p>}
+            {conta("erro") > 0 && <p className="text-sm text-suave">{conta("erro") === 1 ? "A linha com erro fica" : `As ${conta("erro")} linhas com erro ficam`} de fora. Corrija na planilha e importe de novo.</p>}
           </div>
         </div>
       )}

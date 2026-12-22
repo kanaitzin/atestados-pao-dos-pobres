@@ -18,7 +18,11 @@ O número azul ao lado de **Triagem** mostra quantos documentos esperam conferê
 
 Em **todas as listas**, cada linha mostra uma **miniatura** do documento com um **olhinho** (foto ou a primeira página do PDF). Um número no canto mostra quando o aprendiz mandou mais de um arquivo (frente e verso, por exemplo). Clique na miniatura para ver **todos os arquivos do envio juntos**, um embaixo do outro, sem sair da lista. Cada arquivo tem **Abrir em outra aba** e **Baixar**.
 
-Na Triagem, a mesma janela tem **✓ Aceitar documento**, **Pedir correção** e **✕ Recusar**. Para girar ou ampliar, use **Abrir o envio completo**.
+Na própria janela dá para **girar** e **ampliar** a foto (**+** e **−**), e passar para o documento **anterior** ou **próximo** pelos botões ou pelas setas do teclado. Se o aprendiz escreveu um recado, ele aparece ali.
+
+Na Triagem, a mesma janela tem **✓ Aceitar documento**, **Pedir correção** e **✕ Recusar**. Depois de decidir, ela já mostra o próximo (dá para desligar) e os filtros da lista continuam como estavam.
+
+O aviso **Pode ser repetido** aparece quando o mesmo aprendiz tem outro envio que cobre algum dos mesmos dias.
 
 Confira:
 - dá para ler, e o documento aparece inteiro;
@@ -35,11 +39,13 @@ A etiqueta **Fora do prazo** mostra que o envio passou das 48 horas da data do a
 
 Depois de decidir, o sistema já abre o próximo da fila.
 
+**Clicou errado?** Abra o envio (pelo nome do aprendiz) e clique em **Voltar para a Triagem**. Vale para aceitos que ainda não foram retirados, correções pedidas e recusados. O histórico mostra quem desfez. Se já saiu um e-mail de correção ou recusa, o aprendiz não é avisado de novo: se for o caso, fale com ele.
+
 ### 2. Para retirar: separar e baixar
 Aqui ficam os aceitos que ainda não foram baixados.
-1. Use os filtros: **Este mês**, **Mês passado** ou as datas, mais curso, turma, turno e empresa.
+1. Use os filtros: **Este mês**, **Mês passado** ou as datas, a turma e a empresa. Curso, turno, tipo e prazo ficam em **Mais filtros**. A busca aceita nome, nome social, CPF ou protocolo.
 2. Marque os documentos (ou **Selecionar todos**, ou a caixa do título de uma turma ou empresa para marcar o grupo inteiro).
-3. Em **Baixar com os documentos**, escolha:
+3. Na barra azul que aparece, escolha:
    - **PDF completo**: um só PDF. Primeiro a relação (com o símbolo do Pão dos Pobres, no padrão ABNT), depois, para cada aprendiz, a ficha (nome, turma, empresa, documento, datas, dias, protocolo) e a folha do documento, na mesma ordem da relação. O jeito mais simples de mandar ao RH.
    - **Word completo**: um ZIP com o arquivo Word e a pasta `anexos`. No Word, cada aprendiz tem a ficha, a imagem do documento e o link **Abrir o arquivo original**.
    - **Excel completo**: um ZIP com a planilha e a pasta `anexos`. Na aba **Atestados**, a coluna **Folha** leva à imagem do documento (aba **Documentos**) e a coluna **Arquivo original** abre o arquivo.
@@ -52,11 +58,11 @@ O nome do arquivo baixado já diz a empresa, a turma ou o curso (quando são os 
 Arquivos grandes (muitos documentos) levam alguns segundos para ficar prontos. O limite é de 300 documentos por vez: acima disso, filtre por período, empresa ou turma.
 
 ### Baixar a lista inteira, com ou sem os documentos
-Em todas as listas, no alto à direita:
-- **Baixar com os documentos: PDF completo, Word completo, Excel completo** gera, com os filtros que estão na tela, a relação seguida da folha de cada documento (como no passo 2 acima), sem precisar marcar nada.
+Em todas as listas, no alto à direita, clique em **Baixar esta lista**:
+- **Com os documentos: PDF completo, Word completo, Excel completo** gera, com os filtros que estão na tela, a relação seguida da folha de cada documento (como no passo 2 acima), sem precisar marcar nada.
 - **Só a lista, sem os documentos: Excel, Word, PDF** gera só a relação.
 
-Os dois Os três saem no padrão ABNT (folha A4 deitada, margens de 3 cm em cima e à esquerda e de 2 cm embaixo e à direita, Times New Roman, página numerada no canto) e com o símbolo do Pão dos Pobres. No Excel, os dias de falta vêm separados por mês (um atestado de 30/10 a 02/11 conta dias em outubro e em novembro).
+Os três saem no padrão ABNT (folha A4 deitada, margens de 3 cm em cima e à esquerda e de 2 cm embaixo e à direita, Times New Roman, página numerada no canto) e com o símbolo do Pão dos Pobres. No Excel, os dias de falta vêm separados por mês (um atestado de 30/10 a 02/11 conta dias em outubro e em novembro).
 
 O nome do arquivo leva os filtros escolhidos, por exemplo `Atestados - Para retirar - Empresa X - Suporte em TI - novembro de 2026.xlsx`. Sem período escolhido, leva a data em que foi emitido.
 
@@ -70,7 +76,7 @@ No campo **Ordenar** dos filtros:
 Para mandar a uma empresa só, escolha a empresa no filtro **Empresa**. A ordem escolhida vale para a tela e para tudo o que for baixado, com ou sem os documentos. Nas ordens por empresa, o arquivo baixado também sai separado em blocos, com o total de documentos e de dias de cada empresa.
 
 ### 3. Arquivo
-Tudo que já foi retirado. Dá para baixar de novo em qualquer formato (marque e use **Baixar com os documentos**) ou **Devolver para "Para retirar"**, se foi movido por engano.
+Tudo que já foi retirado. Dá para baixar de novo em qualquer formato (marque e use a barra azul) ou **Devolver para "Para retirar"**, se foi movido por engano.
 
 ### 4. Com o aprendiz
 Correções pedidas que o aprendiz ainda não reenviou, e documentos recusados. Serve para cobrar quem está pendente.
@@ -99,5 +105,5 @@ Atestado é **dado de saúde**, e muitos aprendizes são menores de idade.
 - Não encaminhe atestados por WhatsApp ou e-mail pessoal. Sugestão: para a empresa, mande só o que ela precisa (datas e dias, como na lista em Excel ou PDF), e o documento só quando ela exigir.
 - Depois de usar o PDF, o Word, o Excel ou o ZIP, guarde no local oficial da Fundação e apague da pasta de Downloads.
 - Cada documento que sai num arquivo baixado também fica registrado, com o nome de quem baixou.
-- Cada abertura de documento fica registrada com o nome de quem abriu.
+- Cada abertura de documento fica registrada com o nome de quem abriu. Na página do envio, em **Quem abriu ou baixou o documento**, dá para conferir.
 - Ao sair do computador, clique em **Sair**.

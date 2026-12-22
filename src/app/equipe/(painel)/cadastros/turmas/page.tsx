@@ -1,14 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { query } from "@/lib/db";
-import { TURNOS } from "@/lib/regras";
+import { exigirEquipe } from "@/lib/sessao";
+import { HOJE_SQL, TURNOS } from "@/lib/regras";
 import { Aviso } from "../Aviso";
 
+export const metadata: Metadata = { title: "Turmas" };
+
 export default async function Turmas({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
+  await exigirEquipe();
   const f = await searchParams;
   const turmas = await query<{ id: string; nome: string; curso: string; empresa: string | null; turno: string; ciclo: string; ativa: boolean; aprendizes: number }>(
     `select t.id, t.nome, c.nome as curso, e.nome as empresa, t.turno, t.ciclo, t.ativa,
             (select count(*)::int from matriculas m join aprendizes a on a.id = m.aprendiz_id
-              where m.turma_id = t.id and a.ativo and (m.data_fim is null or m.data_fim >= current_date)) as aprendizes
+              where m.turma_id = t.id and a.ativo and (m.data_fim is null or m.data_fim >= ${HOJE_SQL})) as aprendizes
        from turmas t join cursos c on c.id = t.curso_id left join empresas e on e.id = t.empresa_id
       order by t.ativa desc, t.nome`);
   return (

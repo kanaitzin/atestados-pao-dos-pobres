@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { query } from "@/lib/db";
 import { exigirAprendiz } from "@/lib/sessao";
 import { formatarData } from "@/lib/regras";
 import { Status } from "@/components/Status";
+
+export const metadata: Metadata = { title: "Meus envios" };
 
 export default async function MeusEnvios() {
   const a = await exigirAprendiz();
@@ -45,8 +48,9 @@ export default async function MeusEnvios() {
                 <div className="min-w-0">
                   <p className="font-bold text-marinho">{e.descricao_outros ?? e.tipo}</p>
                   <p className="text-sm text-suave">
-                    {e.data_inicio === e.data_fim ? formatarData(e.data_inicio) : `${formatarData(e.data_inicio)} a ${formatarData(e.data_fim)}`} · {e.protocolo}
+                    {e.data_inicio === e.data_fim ? formatarData(e.data_inicio) : `${formatarData(e.data_inicio)} a ${formatarData(e.data_fim)}`}
                   </p>
+                  <p className="whitespace-nowrap text-sm text-suave">{e.protocolo}</p>
                 </div>
                 <Status status={e.status} />
               </Link>

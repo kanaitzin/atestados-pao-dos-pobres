@@ -6,13 +6,12 @@ import type { ArquivoGerado } from "./pacote";
 
 /**
  * Entrega o arquivo gerado. Na Vercel (respostas de até 4,5 MB) ele vai para o armazenamento e
- * o navegador baixa por um link temporário: num link da tela, por redirecionamento; num botão
- * que usa fetch, por um JSON com o endereço.
+ * o navegador baixa por um link temporário, que a resposta traz num JSON.
  */
-export async function entregar(a: ArquivoGerado, modo: "link" | "json"): Promise<Response> {
+export async function entregar(a: ArquivoGerado): Promise<Response> {
   if (exportacaoPorLink()) {
     const url = await guardarExportacao(a.bytes, a.nome);
-    return modo === "json" ? NextResponse.json({ url, nome: a.nome }) : NextResponse.redirect(url, 303);
+    return NextResponse.json({ url, nome: a.nome });
   }
   return new Response(a.bytes as BodyInit, {
     headers: {
@@ -27,11 +26,11 @@ export async function entregar(a: ArquivoGerado, modo: "link" | "json"): Promise
  * Quando um arquivo não pôde ser gerado: em vez da tela genérica de erro, uma mensagem clara.
  * O motivo técnico vai para o log da função (sem dados de aprendizes) e, curto, para a mensagem.
  */
-export function falhaAoGerar(erro: unknown, modo: "texto" | "json"): Response {
+export function falhaAoGerar(erro: unknown): Response {
   const motivo = (erro as Error)?.message?.slice(0, 120) ?? String(erro);
   console.error("[exportacao] falhou:", motivo);
-  const texto = `Não foi possível preparar o arquivo agora. Espere alguns segundos e tente de novo. (Detalhe técnico: ${motivo})`;
-  return modo === "json"
-    ? NextResponse.json({ erro: texto }, { status: 503 })
-    : new Response(texto, { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+  return NextResponse.json(
+    { erro: `Não foi possível preparar o arquivo agora. Espere alguns segundos e tente de novo. (Detalhe técnico: ${motivo})` },
+    { status: 503 },
+  );
 }

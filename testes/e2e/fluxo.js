@@ -19,6 +19,15 @@ const out = (n) => tela(n);
   await p.locator('p[role=alert]').waitFor();
   console.log('erro cpf inválido:', await p.locator('p[role=alert]').innerText());
   await p.getByLabel('CPF').fill('123.456.789-09');
+  // Data digitada só com números, como no teclado do celular; e uma data que não existe
+  await p.getByLabel('Data de nascimento').fill('');
+  await p.getByLabel('Data de nascimento').pressSequentially('31022008');
+  await p.getByRole('button', { name: 'Entrar' }).click();
+  await p.locator('p[role=alert]', { hasText: 'Confira a data' }).waitFor();
+  ok(true, 'data de nascimento impossível (31/02) é apontada');
+  await p.getByLabel('Data de nascimento').fill('');
+  await p.getByLabel('Data de nascimento').pressSequentially('10052008');
+  ok((await p.getByLabel('Data de nascimento').inputValue()) === '10/05/2008', 'nascimento digitado só com números vira 10/05/2008');
   await p.getByRole('button', { name: 'Entrar' }).click();
   await p.waitForURL('**/aprendiz/enviar');
   await p.getByText('Atestado médico').click();
@@ -103,9 +112,38 @@ const out = (n) => tela(n);
   await s.goto(B + '/equipe/triagem');
   const antes = await s.getByRole('button', { name: /^Ver o documento/ }).count();
   await s.getByRole('button', { name: /^Ver o documento/ }).first().click();
-  await s.getByRole('dialog').getByRole('button', { name: 'Aceitar documento' }).click();
+  const jan = s.getByRole('dialog');
+  const nomeAntes = await jan.locator('h2').innerText();
+  const protAntes = await jan.locator('h2 + p').innerText();
+  await jan.press('ArrowRight');
+  await s.waitForFunction((t) => document.querySelector('dialog h2 + p').textContent !== t, protAntes);
+  await jan.press('ArrowLeft');
+  await s.waitForFunction((t) => document.querySelector('dialog h2 + p').textContent === t, protAntes);
+  ok((await jan.locator('h2').innerText()) === nomeAntes, 'setas do teclado andam entre os documentos na prévia');
+  await jan.getByRole('button', { name: 'Aceitar documento' }).click();
+  await jan.getByText(`Documento de ${nomeAntes} aceito.`).waitFor();
+  ok((await jan.locator('h2 + p').innerText()) !== protAntes, 'depois de aceitar, a prévia já mostra o próximo');
   await s.waitForFunction((n) => document.querySelectorAll('button[aria-label^="Ver o documento"]').length === n - 1, antes);
-  ok(!(await s.getByRole('dialog').isVisible().catch(() => false)), 'aceitar pela prévia fecha a janela e tira o envio da triagem');
+  // sem "mostrar o próximo", a janela fecha e os filtros continuam
+  await jan.getByRole('button', { name: 'Fechar prévia' }).click();
+  await s.goto(B + '/equipe/triagem?turno=tarde&ordem=nome');
+  const deTarde = await s.getByRole('button', { name: /^Ver o documento/ }).count();
+  await s.getByRole('button', { name: /^Ver o documento/ }).first().click();
+  await jan.getByLabel('Depois de decidir, mostrar o próximo').uncheck();
+  const nomeTarde = await jan.locator('h2').innerText();
+  await s.waitForTimeout(600);
+  await jan.getByRole('button', { name: 'Aceitar documento' }).click();
+  await jan.waitFor({ state: 'hidden' });
+  await s.waitForTimeout(1200);
+  ok(s.url().includes('turno=tarde') && (await s.getByRole('button', { name: /^Ver o documento/ }).count()) === deTarde - 1, 'aceitar pela prévia tira da lista e mantém os filtros');
+  // desfazer: o aceito por engano volta para a Triagem
+  await s.goto(B + '/equipe/retirada?busca=' + encodeURIComponent(nomeTarde) + '&ordem=nome');
+  await s.locator('tbody a').first().click();
+  await s.waitForURL('**/equipe/envio/**');
+  ok(s.url().includes('volta='), 'o envio guarda os filtros da lista para voltar');
+  await s.getByRole('button', { name: 'Voltar para a Triagem' }).click();
+  await s.getByRole('button', { name: 'Aceitar documento' }).waitFor();
+  ok((await s.locator('aside ol').last().innerText()).includes('Voltou para a Triagem'), 'decisão desfeita volta para a Triagem e fica no histórico');
   // retirada
   await s.goto(B + '/equipe/retirada');
   await s.screenshot({ path: out('07-retirada') });
@@ -132,25 +170,32 @@ const out = (n) => tela(n);
     await d.saveAs(destino);
     return { nome: d.suggestedFilename(), bytes: fs.readFileSync(destino) };
   };
+  // Menu "Baixar esta lista"
+  const daLista = async (rotulo, nome) => {
+    await s.getByRole('button', { name: 'Baixar esta lista' }).click();
+    const r = await baixar(s.getByRole('button', { name: new RegExp('^' + rotulo) }), nome);
+    await s.getByRole('button', { name: 'Baixar esta lista' }).waitFor();
+    return r;
+  };
   // Só a lista
   for (const [rotulo, ext, assinatura] of [['Excel', 'xlsx', 'PK'], ['Word', 'docx', 'PK'], ['PDF', 'pdf', '%PDF']]) {
-    const b = await baixar(s.getByRole('link', { name: `Só a lista em ${rotulo}` }), 'lista.' + ext);
+    const b = await daLista(`Só a lista em ${rotulo}`, 'lista.' + ext);
     ok(b.nome.endsWith('.' + ext) && b.bytes.subarray(0, 4).toString('latin1').startsWith(assinatura), `só a lista do Arquivo em ${rotulo} (${b.nome})`);
   }
   // Com os documentos, filtrando um período para ficar leve
   await s.getByRole('link', { name: 'Mês passado' }).click();
   await s.waitForURL('**de=**');
   const nArq = await s.locator('tbody tr td input[type=checkbox]').count();
-  const pdfC = await baixar(s.getByRole('link', { name: 'PDF completo' }), 'completo.pdf');
+  const pdfC = await daLista('PDF completo', 'completo.pdf');
   const paginasC = (await PDFDocument.load(pdfC.bytes)).getPageCount();
   ok(pdfC.nome.endsWith(' - com documentos.pdf') && paginasC >= 1 + nArq, `PDF completo: relação e a folha de cada um dos ${nArq} documentos, com a ficha do aprendiz (${paginasC} páginas)`);
-  const word = await JSZip.loadAsync((await baixar(s.getByRole('link', { name: 'Word completo' }), 'word.zip')).bytes);
+  const word = await JSZip.loadAsync((await daLista('Word completo', 'word.zip')).bytes);
   const nomesW = Object.keys(word.files).filter((n) => !n.endsWith('/'));
   const docx = await JSZip.loadAsync(await word.file(nomesW.find((n) => n.endsWith('.docx'))).async('uint8array'));
   const xmlW = await docx.file('word/document.xml').async('string');
   ok(nomesW.includes('LEIA-ME.txt') && nomesW.filter((n) => n.startsWith('anexos/')).length >= nArq && (xmlW.match(/<w:drawing>/g) || []).length > nArq,
     `Word completo: pacote com o .docx, a pasta de anexos (${nomesW.filter((n) => n.startsWith('anexos/')).length}) e a folha de cada documento dentro do Word`);
-  const excel = await JSZip.loadAsync((await baixar(s.getByRole('link', { name: 'Excel completo' }), 'excel.zip')).bytes);
+  const excel = await JSZip.loadAsync((await daLista('Excel completo', 'excel.zip')).bytes);
   const nomesE = Object.keys(excel.files).filter((n) => !n.endsWith('/'));
   const xlsx = await JSZip.loadAsync(await excel.file(nomesE.find((n) => n.endsWith('.xlsx'))).async('uint8array'));
   const relsE = await xlsx.file('xl/worksheets/_rels/sheet1.xml.rels').async('string');

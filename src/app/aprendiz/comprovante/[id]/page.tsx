@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigirAprendiz } from "@/lib/sessao";
@@ -5,9 +6,12 @@ import { detalheEnvio } from "@/lib/consultas";
 import { diasEntre, formatarData } from "@/lib/regras";
 import { Status } from "@/components/Status";
 
+export const metadata: Metadata = { title: "Comprovante" };
+
 const ROTULO_EVENTO: Record<string, string> = {
   enviado: "Você enviou", reenviado: "Você reenviou", aceito: "Secretaria aceitou",
   correcao: "Secretaria pediu correção", recusado: "Secretaria recusou", retirado: "Secretaria aceitou", devolvido: "Secretaria aceitou",
+  reaberto: "Secretaria está conferindo de novo",
 };
 
 export default async function Comprovante({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ novo?: string }> }) {
@@ -34,7 +38,7 @@ export default async function Comprovante({ params, searchParams }: { params: Pr
       <article className={`relative overflow-hidden rounded-3xl bg-white shadow-[0_1px_0_#d6e0eb,0_18px_40px_-24px_rgba(0,50,98,.45)] ${novo ? "animate-[sair-do-envelope_.7s_cubic-bezier(.2,.8,.2,1)_both]" : ""}`}>
         <div className="bg-marinho px-6 pb-7 pt-6 text-white">
           <p className="text-sm text-white/75">Protocolo</p>
-          <p className="font-titulo text-[2.15rem] font-extrabold leading-none tracking-tight sm:text-4xl">{e.protocolo}</p>
+          <p className="font-titulo whitespace-nowrap text-[clamp(1.5rem,8.2vw,2.25rem)] font-extrabold leading-none tracking-tight">{e.protocolo}</p>
           <p className="mt-3 text-sm text-white/75">Enviado em {fmt(e.criado_em)}</p>
         </div>
         {/* Picote do canhoto */}

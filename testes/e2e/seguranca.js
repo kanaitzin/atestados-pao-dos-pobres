@@ -33,6 +33,30 @@ async function tentar(ctx, c, nasc) {
   ok(!ha.get('content-security-policy'), 'rota de arquivos sem CSP (visualizador de PDF continua funcionando)');
 
   const b = await chromium.launch();
+  // Sem login, nenhuma página da equipe entrega dados, nem pelo pedido interno que o Next faz ao trocar de tela
+  const eq = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  await eq.goto(B + '/equipe/entrar');
+  await eq.getByLabel('E-mail').fill('admin@exemplo.org');
+  await eq.getByLabel('Senha').fill('atestados2026');
+  await eq.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await eq.waitForURL('**/equipe/triagem');
+  const pedidos = new Map();
+  eq.on('request', (r) => { const h = r.headers(); if (h.rsc && !h['next-router-prefetch'] && r.url().includes('/equipe/')) pedidos.set(new URL(r.url()).pathname, { url: r.url(), h }); });
+  const menu = eq.locator('aside[aria-label="Menu da secretaria"] nav a');
+  for (let i = (await menu.count()) - 1; i >= 0; i--) {
+    const destino = await menu.nth(i).getAttribute('href');
+    await menu.nth(i).click();
+    await eq.waitForURL('**' + destino);
+  }
+  const vazam = [];
+  for (const [caminho, { url, h }] of pedidos) {
+    const internos = Object.fromEntries(Object.entries(h).filter(([k]) => /^(rsc|next-)/.test(k)));
+    const r = await fetch(url, { headers: internos, redirect: 'manual' });
+    const t = await r.text();
+    if (/\d{3}\.\d{3}\.\d{3}-\d{2}|ATS-\d{4}-\d{6}/.test(t) || (r.status === 200 && !t.includes('NEXT_REDIRECT'))) vazam.push(caminho);
+  }
+  ok(pedidos.size >= 10 && vazam.length === 0, `sem login, as ${pedidos.size} telas da equipe não entregam nada${vazam.length ? ': VAZAM ' + vazam.join(', ') : ''}`);
+
   // Por pessoa: a 9ª tentativa errada é bloqueada, e a data CERTA também (não dá para continuar adivinhando)
   const c1 = await b.newContext({ extraHTTPHeaders: { 'x-forwarded-for': '10.0.0.1' } });
   for (let i = 1; i <= 8; i++) await tentar(c1, '123.456.789-09', `2008-01-${String(i).padStart(2, '0')}`);

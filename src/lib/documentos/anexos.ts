@@ -25,7 +25,8 @@ export type EnvioComAnexos = { envio: LinhaEnvio; anexos: Anexo[] };
 
 const SIMULTANEOS = 6;
 
-async function emLotes<T, R>(itens: T[], fn: (t: T) => Promise<R>): Promise<R[]> {
+/** Executa em paralelo, com no máximo 6 ao mesmo tempo, e devolve na ordem. */
+export async function emLotes<T, R>(itens: T[], fn: (t: T) => Promise<R>): Promise<R[]> {
   const saida: R[] = new Array(itens.length);
   let proximo = 0;
   await Promise.all(Array.from({ length: Math.min(SIMULTANEOS, itens.length) }, async () => {

@@ -49,6 +49,8 @@ export async function expurgar(meses: number, usuarioId: string | null, lote = 2
     if (arquivos.length) await armazenamento.apagar(arquivos.map((a) => a.storage_path));
     await transacao(async (q) => {
       await q("delete from arquivos where envio_id = any($1::uuid[])", [ids]);
+      // O registro do upload guarda o nome original do arquivo, que pode dizer do que se trata.
+      await q("delete from uploads where storage_path = any($1::text[])", [arquivos.map((a) => a.storage_path)]);
       await q(
         `update envios set expurgado_em = now(), observacao = null, motivo_status = null, descricao_outros = null
           where id = any($1::uuid[])`, [ids]);

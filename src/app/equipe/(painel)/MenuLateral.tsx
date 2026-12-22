@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
@@ -31,6 +31,12 @@ function Icone({ nome }: { nome: string }) {
       <path d={ICONES[nome]} />
     </svg>
   );
+}
+
+/** Rodinha no item clicado enquanto a tela nova não chega. Só aparece se demorar um pouco. */
+function Abrindo() {
+  const { pending } = useLinkStatus();
+  return pending ? <span aria-hidden className="size-4 animate-[girar_.8s_linear_infinite,aparecer_.2s_.15s_both] rounded-full border-2 border-current border-t-transparent" /> : null;
 }
 
 const cadastro = (s: { seg: string; rotulo: string }) => ({ chave: s.seg, rotulo: s.rotulo, href: `/equipe/cadastros/${s.seg}` });
@@ -111,6 +117,7 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
                         className={`flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 baixa:min-h-9 baixa:py-1.5 focus-visible:outline-white ${ativo ? "bg-white font-bold text-marinho" : "text-white/90 hover:bg-white/10 hover:text-white"}`}>
                         <Icone nome={i.chave} />
                         <span className="flex-1">{i.rotulo}</span>
+                        <Abrindo />
                         {n !== undefined && (
                           <span className={`rounded-full px-2 text-sm font-bold tabular-nums ${ativo ? "bg-azul-claro text-marinho" : i.chave === "triagem" && n ? "bg-white text-marinho" : "bg-white/15 text-white"}`}>{n}</span>
                         )}
@@ -126,7 +133,7 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
         <div className="flex items-center justify-between gap-3 border-t border-white/15 px-5 py-3 text-sm">
           <p className="min-w-0 truncate font-bold" title={nome}>{nome}</p>
           <form action="/sair?quem=equipe" method="post">
-            <button className="min-h-10 rounded-lg px-2 text-white/90 underline underline-offset-2 hover:text-white focus-visible:outline-white">Sair</button>
+            <button className="min-h-11 rounded-lg px-3 text-white/90 underline underline-offset-2 hover:text-white focus-visible:outline-white">Sair</button>
           </form>
         </div>
       </aside>

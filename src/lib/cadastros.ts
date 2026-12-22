@@ -1,6 +1,6 @@
 import "server-only";
 import { query, transacao, type Q } from "./db";
-import { cpfValido, soDigitos } from "./regras";
+import { HOJE_SQL, cpfValido, dataValida, hojeEmPortoAlegre, soDigitos } from "./regras";
 import { normalizar, type LinhaAprendiz } from "./planilha";
 import { diferencas, registrar } from "./auditoria";
 
@@ -13,8 +13,8 @@ export type DadosAprendiz = {
 export function validarAprendiz(d: DadosAprendiz): string | null {
   if (d.nome_completo.trim().split(/\s+/).length < 2) return "Informe o nome completo.";
   if (!cpfValido(d.cpf)) return "CPF inválido.";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.data_nascimento)) return "Data de nascimento inválida.";
-  if (d.data_nascimento < "1990-01-01" || d.data_nascimento > new Date().toISOString().slice(0, 10)) return "Confira o ano de nascimento.";
+  if (!dataValida(d.data_nascimento)) return "Data de nascimento inválida.";
+  if (d.data_nascimento < "1990-01-01" || d.data_nascimento > hojeEmPortoAlegre()) return "Confira o ano de nascimento.";
   if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return "E-mail inválido.";
   return null;
 }
@@ -23,16 +23,16 @@ export function validarAprendiz(d: DadosAprendiz): string | null {
 async function trocarVinculo(q: Q, tabela: "matriculas" | "contratos", coluna: "turma_id" | "empresa_id", aprendizId: string, novoId: string | null) {
   const [atual] = await q<{ id: string; alvo: string; data_inicio: string }>(
     `select id, ${coluna} as alvo, data_inicio from ${tabela}
-      where aprendiz_id = $1 and (data_fim is null or data_fim >= current_date) order by data_inicio desc limit 1`,
+      where aprendiz_id = $1 and (data_fim is null or data_fim >= ${HOJE_SQL}) order by data_inicio desc limit 1`,
     [aprendizId],
   );
   if ((atual?.alvo ?? null) === novoId) return false;
   if (atual) {
     // Começou hoje? Foi engano de cadastro: remove. Senão encerra ontem, guardando o histórico.
-    await q(`delete from ${tabela} where id = $1 and data_inicio >= current_date`, [atual.id]);
-    await q(`update ${tabela} set data_fim = current_date - 1 where id = $1`, [atual.id]);
+    await q(`delete from ${tabela} where id = $1 and data_inicio >= ${HOJE_SQL}`, [atual.id]);
+    await q(`update ${tabela} set data_fim = ${HOJE_SQL} - 1 where id = $1`, [atual.id]);
   }
-  if (novoId) await q(`insert into ${tabela} (aprendiz_id, ${coluna}, data_inicio) values ($1, $2, current_date)`, [aprendizId, novoId]);
+  if (novoId) await q(`insert into ${tabela} (aprendiz_id, ${coluna}, data_inicio) values ($1, $2, ${HOJE_SQL})`, [aprendizId, novoId]);
   return true;
 }
 
@@ -42,9 +42,9 @@ async function fotoAprendiz(q: Q, id: string | undefined) {
   const [r] = await q<{ j: Record<string, unknown> }>(
     `select to_jsonb(a) - 'criado_em'
             || jsonb_build_object(
-                 'turma', (select t.nome from matriculas m join turmas t on t.id = m.turma_id where m.aprendiz_id = a.id and (m.data_fim is null or m.data_fim >= current_date) order by m.data_inicio desc limit 1),
-                 'empresa', (select e.nome from contratos c join empresas e on e.id = c.empresa_id where c.aprendiz_id = a.id and (c.data_fim is null or c.data_fim >= current_date) order by c.data_inicio desc limit 1)) as j
-       from aprendizes a where a.id = $1`, [id]);
+                 'turma', (select t.nome from turmas t where t.id = v.turma_id),
+                 'empresa', (select e.nome from empresas e where e.id = v.empresa_id)) as j
+       from aprendizes a join vinculos_atuais v on v.aprendiz_id = a.id where a.id = $1`, [id]);
   return r?.j ?? null;
 }
 
@@ -86,10 +86,8 @@ export async function preverImportacao(linhas: LinhaAprendiz[]): Promise<PreviaL
     query<{ id: string; nome: string; empresa_id: string | null }>("select id, nome, empresa_id from turmas where ativa"),
     query<{ id: string; nome: string }>("select id, nome from empresas where ativo"),
     query<{ id: string; cpf: string; nome_completo: string; nome_social: string | null; data_nascimento: string; email: string | null; telefone: string | null; ativo: boolean; turma_id: string | null; empresa_id: string | null }>(
-      `select a.id, a.cpf, a.nome_completo, a.nome_social, a.data_nascimento, a.email, a.telefone, a.ativo,
-              (select turma_id from matriculas m where m.aprendiz_id = a.id and (m.data_fim is null or m.data_fim >= current_date) order by data_inicio desc limit 1) as turma_id,
-              (select empresa_id from contratos c where c.aprendiz_id = a.id and (c.data_fim is null or c.data_fim >= current_date) order by data_inicio desc limit 1) as empresa_id
-         from aprendizes a where a.cpf = any($1::text[])`,
+      `select a.id, a.cpf, a.nome_completo, a.nome_social, a.data_nascimento, a.email, a.telefone, a.ativo, v.turma_id, v.empresa_id
+         from aprendizes a join vinculos_atuais v on v.aprendiz_id = a.id where a.cpf = any($1::text[])`,
       [linhas.map((l) => l.cpf)],
     ),
   ]);
@@ -129,9 +127,8 @@ export async function aplicarImportacao(previa: PreviaLinha[], usuarioId: string
     await registrar({ usuarioId, entidade: "importacao", acao: "importar", depois: { arquivo, ...resumo, ignoradas_por_erro: previa.filter((p) => p.acao === "erro").length } }, q);
     for (const p of validas) {
       const [atual] = await q<{ id: string; email: string | null; telefone: string | null; nome_social: string | null; empresa_id: string | null }>(
-        `select a.id, a.email, a.telefone, a.nome_social,
-                (select empresa_id from contratos c where c.aprendiz_id = a.id and (c.data_fim is null or c.data_fim >= current_date) order by data_inicio desc limit 1) as empresa_id
-           from aprendizes a where cpf = $1`, [p.cpf]);
+        `select a.id, a.email, a.telefone, a.nome_social, v.empresa_id
+           from aprendizes a join vinculos_atuais v on v.aprendiz_id = a.id where a.cpf = $1`, [p.cpf]);
       const r = await salvarAprendiz({
         id: atual?.id,
         nome_completo: p.nome,

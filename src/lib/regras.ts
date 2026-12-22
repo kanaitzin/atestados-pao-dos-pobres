@@ -53,6 +53,19 @@ export function diasEntre(inicioIso: string, fimIso: string): number {
   return Math.round((parse(fimIso).getTime() - parse(inicioIso).getTime()) / 86_400_000) + 1;
 }
 
+/** O mesmo "hoje" dentro de um comando SQL: o banco roda em UTC, então current_date vira o dia seguinte às 21h. */
+export const HOJE_SQL = "(now() at time zone 'America/Sao_Paulo')::date";
+
+/** "AAAA-MM-DD" que existe no calendário (31 de fevereiro não passa: o banco recusaria com erro). */
+export function dataValida(v: unknown): v is string {
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = parse(v);
+  return !Number.isNaN(d.getTime()) && iso(d) === v;
+}
+
+/** 1 documento, 2 documentos. */
+export const plural = (n: number, um: string, varios: string) => `${n.toLocaleString("pt-BR")} ${n === 1 ? um : varios}`;
+
 /** Data de hoje no fuso de Porto Alegre. */
 export function hojeEmPortoAlegre(agora: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
@@ -75,7 +88,7 @@ export function diasPorMes(inicioIso: string, fimIso: string): Record<string, nu
 }
 
 export function validarPeriodo(inicioIso: string, fimIso: string, hojeIso: string): string | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(inicioIso) || !/^\d{4}-\d{2}-\d{2}$/.test(fimIso)) return "Informe as datas de início e fim.";
+  if (!dataValida(inicioIso) || !dataValida(fimIso)) return "Informe as datas de início e fim.";
   if (fimIso < inicioIso) return "A data final não pode ser antes da data de início.";
   if (inicioIso > somarDias(hojeIso, 30)) return "A data de início está muito no futuro. Confira o ano.";
   if (inicioIso < somarDias(hojeIso, -365)) return "A data de início é de mais de um ano atrás. Confira o ano.";
@@ -118,3 +131,14 @@ export const STATUS: Record<string, { rotulo: string; tom: "neutro" | "ok" | "av
   recusado: { rotulo: "Recusado", tom: "erro" },
   aceito: { rotulo: "Aceito", tom: "ok" },
 };
+
+/** Só números: 10052008 vira 10/05/2008. Aceita também "1/5/2008" e a data que o navegador preenche sozinho (2008-05-10). */
+export function mascaraData(v: string) {
+  const iso = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+  const d = v
+    .replace(/^(\d)[/.-]/, (_, a) => `0${a}/`)
+    .replace(/^(\d{2})[/.-]?(\d)[/.-]/, (_, a, b) => `${a}/0${b}/`)
+    .replace(/\D/g, "").slice(0, 8);
+  return d.replace(/^(\d{2})(\d)/, "$1/$2").replace(/^(\d{2}\/\d{2})(\d)/, "$1/$2");
+}

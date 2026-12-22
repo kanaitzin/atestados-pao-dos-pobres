@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularPrazo, cpfValido, detectarMime, diasEntre, diasPorMes, slugArquivo, subtrairMeses, validarPeriodo } from "./regras";
+import { calcularPrazo, cpfValido, detectarMime, diasEntre, diasPorMes, slugArquivo, subtrairMeses, validarPeriodo, dataValida, mascaraData, plural } from "./regras";
 
 describe("cpf", () => {
   it("aceita CPF válido com ou sem máscara", () => {
@@ -64,5 +64,29 @@ describe("subtrairMeses (retenção)", () => {
   it("ajusta para o último dia do mês quando preciso", () => {
     expect(subtrairMeses("2026-03-31", 1)).toBe("2026-02-28");
     expect(subtrairMeses("2028-03-31", 1)).toBe("2028-02-29");
+  });
+});
+
+describe("datas digitadas", () => {
+  it("só aceita datas que existem", () => {
+    expect(dataValida("2026-02-28")).toBe(true);
+    expect(dataValida("2028-02-29")).toBe(true);
+    expect(dataValida("2026-02-31")).toBe(false);
+    expect(dataValida("2026-13-01")).toBe(false);
+    expect(dataValida(["2026-01-01"])).toBe(false);
+    expect(validarPeriodo("2026-02-31", "2026-03-01", "2026-03-01")).toBeTruthy();
+  });
+  it("máscara do nascimento", () => {
+    expect(mascaraData("10052008")).toBe("10/05/2008");
+    expect(mascaraData("1005")).toBe("10/05");
+    expect(mascaraData("1/5/2008")).toBe("01/05/2008");
+    expect(mascaraData("10-05-2008")).toBe("10/05/2008");
+    expect(mascaraData("2008-05-10")).toBe("10/05/2008");
+    expect(mascaraData("10/0")).toBe("10/0");
+  });
+  it("plural", () => {
+    expect(plural(1, "documento", "documentos")).toBe("1 documento");
+    expect(plural(0, "documento", "documentos")).toBe("0 documentos");
+    expect(plural(1200, "documento", "documentos")).toBe("1.200 documentos");
   });
 });

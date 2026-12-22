@@ -1,11 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useTransition } from "react";
 import { Logo } from "@/components/Logo";
 
 /** Qualquer falha numa tela (ex.: o banco fora do ar por um instante) cai aqui, e não numa página em branco. */
 export default function Erro({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const router = useRouter();
+  const [tentando, iniciar] = useTransition();
+  // reset() sozinho só redesenha a mesma falha; o refresh busca a tela de novo no servidor
+  const deNovo = () => iniciar(() => { router.refresh(); reset(); });
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -18,7 +23,7 @@ export default function Erro({ error, reset }: { error: Error & { digest?: strin
         Não foi possível carregar esta tela agora. Espere alguns segundos e tente de novo. Se continuar, avise a secretaria.
       </p>
       <div className="mt-8 grid w-full gap-3">
-        <button type="button" onClick={reset} className="botao-primario">Tentar de novo</button>
+        <button type="button" onClick={deNovo} disabled={tentando} className="botao-primario">{tentando ? "Tentando…" : "Tentar de novo"}</button>
         <Link href="/" className="botao-secundario">Voltar para o início</Link>
       </div>
       {error.digest && <p className="mt-6 text-xs text-suave">Código do erro: {error.digest}</p>}

@@ -2,6 +2,7 @@ import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { query } from "./db";
 
 const COOKIE_APRENDIZ = "sessao_aprendiz";
@@ -62,21 +63,21 @@ export const entrarComoEquipe = (id: string) => gravar(COOKIE_EQUIPE, id, 10);
 export async function sairAprendiz() { (await cookies()).delete(COOKIE_APRENDIZ); }
 export async function sairEquipe() { (await cookies()).delete(COOKIE_EQUIPE); }
 
-export async function aprendizAtual(): Promise<Aprendiz | null> {
+// cache(): layout e página conferem a sessão, mas o banco é consultado uma vez só por pedido.
+export const aprendizAtual = cache(async (): Promise<Aprendiz | null> => {
   const id = await ler(COOKIE_APRENDIZ);
   if (!id) return null;
   const [a] = await query<Aprendiz>(
     `select a.id, coalesce(a.nome_social, a.nome_completo) as nome, t.nome as turma, e.nome as empresa
        from aprendizes a
-       left join lateral (select turma_id from matriculas m where m.aprendiz_id = a.id and (m.data_fim is null or m.data_fim >= current_date) order by m.data_inicio desc limit 1) mat on true
-       left join turmas t on t.id = mat.turma_id
-       left join lateral (select empresa_id from contratos c where c.aprendiz_id = a.id and (c.data_fim is null or c.data_fim >= current_date) order by c.data_inicio desc limit 1) con on true
-       left join empresas e on e.id = con.empresa_id
+       join vinculos_atuais v on v.aprendiz_id = a.id
+       left join turmas t on t.id = v.turma_id
+       left join empresas e on e.id = v.empresa_id
       where a.id = $1 and a.ativo`,
     [id],
   );
   return a ?? null;
-}
+});
 
 export async function exigirAprendiz(): Promise<Aprendiz> {
   const a = await aprendizAtual();
@@ -84,13 +85,18 @@ export async function exigirAprendiz(): Promise<Aprendiz> {
   return a;
 }
 
-export async function equipeAtual(): Promise<MembroEquipe | null> {
+export const equipeAtual = cache(async (): Promise<MembroEquipe | null> => {
   const id = await ler(COOKIE_EQUIPE);
   if (!id) return null;
   const [u] = await query<MembroEquipe>("select id, nome, papel from usuarios_equipe where id = $1 and ativo", [id]);
   return u ?? null;
-}
+});
 
+/**
+ * Toda página da equipe precisa chamar esta função (ou exigirAdmin) ela mesma, mesmo que o layout já chame:
+ * na navegação interna o Next não executa os layouts de novo, e uma página sem a conferência entregaria
+ * os dados a quem não entrou. O teste protecao.test.ts confere isso em todas as páginas.
+ */
 export async function exigirEquipe(): Promise<MembroEquipe> {
   const u = await equipeAtual();
   if (!u) redirect("/equipe/entrar");

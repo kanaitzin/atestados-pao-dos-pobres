@@ -114,9 +114,9 @@ const ok = (cond, msg) => { console.log((cond ? 'OK   ' : 'FALHA') + ' ' + msg);
   await s.screenshot({ path: tela('importar-previa', '8-importar-previa.png') });
   await s.getByRole('button', { name: /Importar 2 aprendiz/ }).click();
   await s.getByText('Importação concluída').waitFor();
-  ok((await s.getByText(/1 novo\(s\) e 1 atualizado/).count()) === 1, 'importação aplicada: 1 novo, 1 atualizado');
+  ok((await s.getByText(/1 novo e 1 atualizado/).count()) === 1, 'importação aplicada: 1 novo, 1 atualizado');
   await s.goto(B + '/equipe/cadastros/aprendizes?busca=Joana');
-  ok(await s.locator('tbody').getByText('Suporte TI 2 · tarde').isVisible(), 'aprendiz importada está na turma certa');
+  ok(await s.locator('tbody td:visible', { hasText: /^Suporte TI 2 · tarde$/ }).isVisible(), 'aprendiz importada está na turma certa');
 
   // a importada consegue entrar
   const cel2 = await b.newContext();
