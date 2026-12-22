@@ -30,7 +30,7 @@ const lembretes = () => fs.readFileSync(emailsLog(), 'utf8').trim().split('\n').
   await s.goto(B + '/equipe/aprendiz');
   const marcados = s.locator('tbody tr').filter({ has: s.locator('td:visible', { hasText: 'Lembrete enviado em' }) });
   ok(await marcados.count() === l.length, `a lista "Com o aprendiz" mostra os ${l.length} lembretes`);
-  await marcados.first().locator('a').first().click();
+  await marcados.filter({ hasNotText: 'Demonstração' }).first().locator('a').first().click();
   await s.waitForURL('**/equipe/envio/**');
   ok(await s.getByText('Lembrete da correção enviado por e-mail').isVisible(), 'o lembrete fica no histórico do envio');
   const deOutro = s.url().match(/envio\/([0-9a-f-]{36})/)[1];
