@@ -33,7 +33,7 @@ export default async function Declaracoes() {
                 </div>
               ))}
             </dl>
-            <p className="mt-2 mb-4 text-sm text-suave">Algum dado errado? Fale com a secretaria antes de baixar.</p>
+            <p className="mt-2 mb-4 text-sm text-suave">Algum dado errado? <Link href="/aprendiz/pedidos?tipo=cadastro" className="underline underline-offset-2">Peça a correção</Link> antes de baixar.</p>
             <BaixarDeclaracao href="/api/declaracao" className="botao-primario w-full" />
           </>
         )}
@@ -48,7 +48,7 @@ export default async function Declaracoes() {
       <section aria-labelledby="comparecimento" className="mt-5 cartao p-5">
         <h2 id="comparecimento" className="text-xl font-extrabold">Comparecimento</h2>
         {comparecimentos.length === 0 ? (
-          <p className="mt-1 text-suave">Precisa provar que esteve na aula, numa reunião ou numa entrevista? Peça à secretaria. A declaração aparece aqui para você baixar.</p>
+          <p className="mt-1 text-suave">Precisa provar que esteve na aula, numa reunião ou numa entrevista? A secretaria faz, e a declaração aparece aqui para você baixar.</p>
         ) : (
           <ul className="mt-2 divide-y divide-linha">
             {comparecimentos.map((d) => (
@@ -60,9 +60,11 @@ export default async function Declaracoes() {
             ))}
           </ul>
         )}
+        <Link href="/aprendiz/pedidos?tipo=comparecimento" className="botao-secundario mt-4 w-full">Pedir comparecimento</Link>
       </section>
 
-      <p className="mt-6 text-sm text-suave">Se pedirem assinatura, leve a folha impressa para a secretaria assinar.</p>
+      <p className="mt-6 text-sm text-suave">Precisa de outro documento? <Link href="/aprendiz/pedidos" className="underline underline-offset-2">Faça um pedido à secretaria</Link>.</p>
+      <p className="mt-2 text-sm text-suave">Se pedirem assinatura, leve a folha impressa para a secretaria assinar.</p>
     </main>
   );
 }

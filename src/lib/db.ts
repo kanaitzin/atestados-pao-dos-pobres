@@ -134,8 +134,9 @@ async function iniciar(): Promise<Db> {
         await q("delete from demonstracao");
         await q("insert into demonstracao (versao) values ($1)", [VERSAO_DADOS_DEMONSTRACAO]);
       }
-      const { semearHorarios } = await import("./seed");
+      const { semearHorarios, semearPedidos } = await import("./seed");
       await semearHorarios(q);
+      await semearPedidos(q);
       await q("update demonstracao set marca = $1", [marcaDaDemonstracao()]);
     });
   } else if (url && process.env.SEMEAR_DEMO === "true" && process.env.VERCEL_ENV !== "production") {

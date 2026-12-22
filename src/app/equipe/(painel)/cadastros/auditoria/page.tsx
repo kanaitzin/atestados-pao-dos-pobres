@@ -8,6 +8,7 @@ export const metadata: Metadata = { title: "Auditoria" };
 const FILTROS = [
   ["", "Tudo"], ["aprendiz", "Aprendizes"], ["importacao", "Importações"], ["turma", "Turmas"], ["empresa", "Empresas"],
   ["curso", "Cursos"], ["tipo", "Tipos de documento"], ["equipe", "Equipe"], ["expurgo", "Expurgos"], ["download", "Downloads de listas"],
+  ["declaracao", "Declarações anuladas"], ["pedido", "Pedidos"],
 ] as const;
 
 export default async function Auditoria({ searchParams }: { searchParams: Promise<{ entidade?: string }> }) {

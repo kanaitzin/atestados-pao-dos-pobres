@@ -39,7 +39,8 @@ async function auditar(p, nome) {
   await p.goto(B + '/aprendiz'); total += await auditar(p, 'meus envios');
   const comp = await p.locator('a[href*="/aprendiz/comprovante/"]').first().getAttribute('href');
   await p.goto(B + '/aprendiz/enviar'); total += await auditar(p, 'enviar');
-  await p.goto(B + '/aprendiz/declaracao'); total += await auditar(p, 'declaração de matrícula');
+  await p.goto(B + '/aprendiz/declaracao'); total += await auditar(p, 'minhas declarações');
+  await p.goto(B + '/aprendiz/pedidos?tipo=outro'); total += await auditar(p, 'pedidos do aprendiz');
   if (comp) { await p.goto(B + comp); total += await auditar(p, 'comprovante'); }
 
   // Equipe no computador
@@ -65,6 +66,9 @@ async function auditar(p, nome) {
   await s.locator('tbody a').first().click();
   await s.waitForURL('**empresa=**');
   total += await auditar(s, 'relatório de uma empresa');
+  for (const v of ['novos', 'andamento', 'concluidos']) {
+    await s.goto(B + '/equipe/pedidos?ver=' + v); total += await auditar(s, 'pedidos ' + v);
+  }
   for (const c of ['aprendizes', 'aprendizes/novo', 'turmas', 'turmas/nova', 'empresas', 'cursos', 'tipos', 'importar', 'equipe', 'equipe/nova', 'auditoria', 'retencao']) {
     await s.goto(B + '/equipe/cadastros/' + c); total += await auditar(s, 'cadastros/' + c);
   }

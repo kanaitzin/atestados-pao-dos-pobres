@@ -9,13 +9,13 @@ const CAMPOS: Record<string, string> = {
   turno: "Turno", dias: "Dias", hora_inicio: "Começa às", hora_fim: "Termina às", ciclo: "Ciclo", curso_id: "Curso", empresa_id: "Empresa", papel: "Papel", senha: "Senha",
   exige_descricao: "Pede descrição", ordem: "Ordem", arquivo: "Arquivo", novos: "Novos", atualizados: "Atualizados",
   ignoradas_por_erro: "Linhas com erro", envios: "Envios", arquivos: "Arquivos", meses: "Retenção (meses)", ate: "Até",
-  lista: "Lista", mes: "Mês", documentos: "Documentos", formato: "Formato", codigo: "Código",
+  lista: "Lista", mes: "Mês", documentos: "Documentos", formato: "Formato", codigo: "Código", situacao: "Situação",
 };
 const ENTIDADES: Record<string, string> = {
   aprendiz: "Aprendiz", turma: "Turma", empresa: "Empresa", curso: "Curso", tipo: "Tipo de documento",
-  equipe: "Equipe", importacao: "Importação", expurgo: "Expurgo", download: "Download", declaracao: "Declaração",
+  equipe: "Equipe", importacao: "Importação", expurgo: "Expurgo", download: "Download", declaracao: "Declaração", pedido: "Pedido",
 };
-const ACOES: Record<string, string> = { criar: "criou", alterar: "alterou", importar: "importou", expurgar: "expurgou", baixar: "baixou", anular: "anulou" };
+const ACOES: Record<string, string> = { criar: "criou", alterar: "alterou", importar: "importou", expurgar: "expurgou", baixar: "baixou", anular: "anulou", responder: "respondeu" };
 const ORDEM = Object.keys(CAMPOS);
 const ordem = (c: string) => (ORDEM.includes(c) ? ORDEM.indexOf(c) : ORDEM.length);
 const LINKS: Record<string, string> = { aprendiz: "aprendizes", turma: "turmas", equipe: "equipe" };

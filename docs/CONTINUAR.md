@@ -20,6 +20,15 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
+## Feito em 22/12/2026 (branch `pedidos`; **esperando o usuário autorizar a junção na `main`**)
+Pedido do usuário: "Fazer tela de pedidos", para o que o sistema ainda não gera sozinho.
+- **Aprendiz** ("Pedidos à secretaria"): escolhe o tipo, explica e acompanha. Pode cancelar enquanto está "Enviado". Até 5 esperando ao mesmo tempo. A resposta aparece como aviso em "Meus envios" até ser lida.
+- **Secretaria** (menu Comunicação › Pedidos, com o número de novos): responde "Estamos fazendo", "Está pronto" ou "Não foi possível". As duas últimas exigem mensagem. Dá para reabrir. Se duas pessoas mexem no mesmo pedido, a segunda é avisada.
+- **E-mail** quando fica pronto ou não é possível, sem o texto do pedido nem da resposta.
+- **Onde fica:** regras e tipos em `src/lib/pedidos.ts`, banco em `pedidos-servidor.ts`, migration `0008`, teste `testes/e2e/pedidos.js`. O expurgo apaga o texto dos pedidos concluídos no mesmo prazo dos atestados.
+- **Cuidado:** `semearHorarios` e `semearPedidos` rodam no site publicado, ao abrir o banco. Se falharem, o site não abre; `src/lib/seed.test.ts` confere as duas.
+- **Não tem:** anexar arquivo na resposta. O documento é retirado na secretaria.
+
 ## Feito em 22/12/2026 (branch `mais-declaracoes`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: "Fazer os dois" (comparecimento e faltas justificadas).
 - **Comparecimento:** só a equipe emite, na ficha do aprendiz (dia, chegada, saída e atividade). Depois aparece em "Minhas declarações" para o aprendiz baixar. Dia futuro é recusado.
@@ -37,13 +46,12 @@ Pedido do usuário: o sistema gerar, para o aluno, um documento dizendo que est�
 - **No lançamento:** rodar a `0006` e preencher dias e horário das turmas. No site de demonstração isso é automático, sem apagar dados.
 - **Escolhas provisórias, para a Fundação confirmar:** usa o nome social, quando há; traz o CPF completo; tem linha para a secretaria assinar, mas não diz se vale sem assinatura; não traz CNPJ nem endereço (não temos).
 
-**Outros documentos que os alunos costumam precisar** (comparecimento e faltas justificadas já foram feitos, ver acima; o usuário escolhe os próximos):
+**Outros documentos que os alunos costumam precisar** (comparecimento, faltas justificadas e a tela de pedidos já foram feitos, ver acima; o usuário escolhe os próximos):
 | Documento | Para quê | O que falta |
 |---|---|---|
 | Declaração com a empresa e o contrato | banco, benefício, transporte | confirmar com a Fundação se pode declarar o vínculo com a empresa |
 | Declaração de frequência | escola, benefícios | chamada: este sistema não tem (o da Aprendizagem tem) |
 | Declaração de conclusão ou certificado | emprego, currículo | carga horária do curso e regra de aprovação |
-| Outro pedido | o que não estiver na lista | tela de pedidos: o aluno escreve, a secretaria responde |
 
 ## Feito em 22/12/2026 (branch `sem-faixa-demonstracao`, na `main` desde 22/12/2026, com autorização do usuário)
 - Pedido do usuário: a faixa "Ambiente de demonstração · Não envie documentos reais" saiu de todas as telas. Não recolocar.

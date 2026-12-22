@@ -23,6 +23,7 @@ const ICONES: Record<string, string> = {
   equipe: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4",
   auditoria: "M9 5h11M9 12h11M9 19h11M4 5h1M4 12h1M4 19h1",
   retencao: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+  pedidos: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
   divulgacao: "M4 10v4h3l8 5V5l-8 5zM19 9v6",
   menu: "M4 6h16M4 12h16M4 18h16",
   fechar: "M6 6l12 12M18 6 6 18",
@@ -83,8 +84,8 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
 
   const grupos = [
     { titulo: "Atestados", itens: ATESTADOS },
+    { titulo: "Comunicação", itens: [{ chave: "pedidos", rotulo: "Pedidos", href: "/equipe/pedidos" }, { chave: "divulgacao", rotulo: "Divulgação", href: "/equipe/divulgacao" }] },
     { titulo: "Cadastros", itens: CADASTROS.map(cadastro) },
-    { titulo: "Comunicação", itens: [{ chave: "divulgacao", rotulo: "Divulgação", href: "/equipe/divulgacao" }] },
     // Por último: é o menos usado, então é o que fica para baixo quando a tela é baixa.
     ...(admin ? [{ titulo: "Administração", itens: ADMINISTRACAO.map(cadastro) }] : []),
   ];
@@ -118,11 +119,11 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
         <nav aria-label="Principal" className="relative flex-1 overflow-y-auto px-3 pb-4 baixa:pb-2">
           {grupos.map((g) => (
             <div key={g.titulo}>
-              <p className="px-3 pb-1 pt-5 text-sm text-lat-suave baixa:pt-3">{g.titulo}</p>
+              <p className="px-3 pb-1 pt-5 text-sm text-lat-suave baixa:pt-2">{g.titulo}</p>
               <ul className="space-y-0.5">
                 {g.itens.map((i, k) => {
                   const ativo = caminho === i.href || caminho.startsWith(`${i.href}/`);
-                  const n = g.itens === ATESTADOS ? contagens[i.chave] : undefined;
+                  const n: number | undefined = contagens[i.chave];
                   return (
                     <li key={i.href} className="relative">
                       {/* Linha que liga as etapas: Triagem, Aceitos, Enviados */}
@@ -133,7 +134,7 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
                         <span className="flex-1">{i.rotulo}</span>
                         <Abrindo />
                         {n !== undefined && (
-                          <span className={`rounded-full px-2 text-sm font-bold tabular-nums ${i.chave === "triagem" && n && !ativo ? "bg-lat-selo text-lat-selo-texto" : ativo ? "ring-1 ring-current" : "bg-lat-passar text-lat"}`}>{n}</span>
+                          <span className={`rounded-full px-2 text-sm font-bold tabular-nums ${(i.chave === "triagem" || i.chave === "pedidos") && n && !ativo ? "bg-lat-selo text-lat-selo-texto" : ativo ? "ring-1 ring-current" : "bg-lat-passar text-lat"}`}>{n}</span>
                         )}
                       </Link>
                     </li>

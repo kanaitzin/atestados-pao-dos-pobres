@@ -58,6 +58,7 @@ export default async function Retencao({ searchParams }: { searchParams: Promise
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
           <li>Apaga os arquivos (fotos e PDFs) do armazenamento.</li>
           <li>Apaga observações do aprendiz e motivos de correção ou recusa, que podem citar o conteúdo do atestado.</li>
+          <li>Apaga o texto dos pedidos à secretaria já concluídos no mesmo prazo.</li>
           <li>Mantém o protocolo, o aprendiz, a turma, o tipo, as datas, a situação e quem decidiu: o suficiente para justificar a falta.</li>
           <li>Registra na auditoria quem fez, quando e quantos envios.</li>
         </ul>

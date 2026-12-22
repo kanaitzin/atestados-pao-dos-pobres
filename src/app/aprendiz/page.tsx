@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { query } from "@/lib/db";
+import { respostasNovas } from "@/lib/pedidos-servidor";
 import { exigirAprendiz } from "@/lib/sessao";
 import { formatarData } from "@/lib/regras";
 import { Status } from "@/components/Status";
@@ -18,6 +19,7 @@ export default async function MeusEnvios() {
       where e.aprendiz_id = $1 order by e.criado_em desc limit 50`,
     [a.id],
   );
+  const respostas = await respostasNovas(a.id);
   // Correção de envio já expurgado pela retenção não tem mais o que corrigir.
   const pendentes = envios.filter((e) => e.status === "correcao" && !e.expurgado);
 
@@ -34,8 +36,16 @@ export default async function MeusEnvios() {
         </div>
       ))}
 
+      {respostas > 0 && (
+        <div role="status" className="mt-6 rounded-2xl border border-ok/30 bg-ok-fundo p-5">
+          <p className="font-bold text-ok">A secretaria atualizou {respostas === 1 ? "seu pedido" : `${respostas} pedidos seus`}</p>
+          <Link href="/aprendiz/pedidos" className="botao-secundario mt-3 w-full">Ver o que mudou</Link>
+        </div>
+      )}
+
       <Link href="/aprendiz/enviar" className="botao-primario mt-6 w-full min-h-14 text-lg">Enviar novo documento</Link>
       <Link href="/aprendiz/declaracao" className="botao-secundario mt-3 w-full">Minhas declarações</Link>
+      <Link href="/aprendiz/pedidos" className="botao-secundario mt-3 w-full">Pedidos à secretaria</Link>
 
       {envios.length === 0 ? (
         <p className="mt-10 rounded-2xl bg-superficie p-6 text-center text-suave">

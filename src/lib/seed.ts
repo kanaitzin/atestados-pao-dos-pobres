@@ -46,6 +46,21 @@ export const semearHorarios = (q: Q) => q(
           hora_inicio = case t.turno when 'manha' then '08:00' else '13:30' end, hora_fim = case t.turno when 'manha' then '12:00' else '17:30' end
      from (select id, row_number() over (order by nome)::int as n from turmas) x where x.id = t.id and t.dias is null`);
 
+/** Pedidos fictícios, só se ainda não houver nenhum. A pessoa do login de teste fica sem, para quem apresentar fazer o primeiro. */
+export const semearPedidos = (q: Q) => q(
+  `insert into pedidos (aprendiz_id, tipo, detalhe, situacao, resposta, respondido_por, respondido_em, criado_em)
+   select a.id, x.tipo, x.detalhe, x.situacao, x.resposta,
+          case when x.situacao <> 'aberto' then (select id from usuarios_equipe where papel = 'secretaria' order by nome limit 1) end,
+          case when x.situacao <> 'aberto' then now() - make_interval(days => x.dias - 1) end, now() - make_interval(days => x.dias)
+     from (values (1, 'certificado', 'É para uma vaga de emprego. Preciso até sexta-feira.', 'aberto', null, 1),
+                  (2, 'frequencia', 'Dos meses de outubro e novembro, para a escola.', 'aberto', null, 2),
+                  (3, 'outro', 'Queria uma segunda via da carteirinha do curso.', 'aberto', null, 3),
+                  (4, 'empresa', 'Para abrir conta no banco.', 'andamento', 'Estamos vendo com a empresa. Avisamos por aqui.', 4),
+                  (5, 'certificado', null, 'pronto', 'Pode buscar na secretaria, das 8h às 17h.', 9),
+                  (6, 'cadastro', 'Meu telefone mudou.', 'pronto', 'Já corrigimos no cadastro.', 12)) as x (n, tipo, detalhe, situacao, resposta, dias)
+     join (select id, row_number() over (order by nome_completo)::int as n from aprendizes where ativo and cpf <> '12345678909') a on a.n = x.n * 7
+    where not exists (select 1 from pedidos)`);
+
 export async function semear(q: Q) {
   faker.seed(2026);
   const hoje = hojeEmPortoAlegre();
@@ -230,4 +245,5 @@ export async function semear(q: Q) {
     if (triadoEm) await q("insert into eventos (envio_id, tipo, motivo, usuario_id, em) values ($1, $2, $3, $4, $5)", [e.id, status, motivo, secretaria.id, triadoEm]);
     if (retiradoEm) await q("insert into eventos (envio_id, tipo, usuario_id, em) values ($1, 'retirado', $2, $3)", [e.id, secretaria.id, retiradoEm]);
   }
+  await semearPedidos(q);
 }

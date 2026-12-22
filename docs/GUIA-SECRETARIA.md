@@ -106,6 +106,14 @@ Como é contado:
 - a empresa é a que o aprendiz tinha quando enviou;
 - **faltas sem documento não aparecem**, porque o sistema só conhece o que foi enviado.
 
+## Pedidos dos aprendizes
+No menu, em **Pedidos**. O número mostra quantos são novos. A resposta aparece no celular de quem pediu.
+- **Estamos fazendo**: avisa que vocês já viram. A mensagem é opcional.
+- **Está pronto**: diga como receber, por exemplo “Pode buscar na secretaria, das 8h às 17h”.
+- **Não foi possível**: diga o motivo.
+- Respondeu errado? Em **Concluídos**, clique em **Reabrir**.
+- Pedido de comparecimento: use o link **emitir na ficha**, faça a declaração e depois volte e marque como pronto.
+
 ## Cadastros
 - **Aprendizes**: novo aprendiz, troca de turma ou empresa, desativar quem saiu do programa. Quem está desativado não consegue entrar.
 - **Turmas**: preencha os **dias de aula e o horário**. Eles saem na declaração de matrícula; onde faltar, a lista mostra “Falta preencher”.

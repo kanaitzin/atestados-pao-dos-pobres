@@ -78,8 +78,8 @@ const CELULAR = { ...devices['Pixel 7'], deviceScaleFactor: 1 };
   const celEquipe = await b.newContext({ ...CELULAR, storageState: await c.storageState() });
   const telas = [
     ...['/', '/entrar', '/equipe/entrar', '/privacidade', '/conferir', '/pagina-que-nao-existe'].map((r) => [cel, r]),
-    ...['/aprendiz', '/aprendiz/enviar', '/aprendiz/declaracao', comprovante].map((r) => [cel, r]),
-    ...['triagem', 'retirada', 'arquivo', 'aprendiz', 'relatorio', 'divulgacao', 'cadastros/aprendizes', 'cadastros/aprendizes/novo', 'cadastros/turmas', 'cadastros/turmas/nova', 'cadastros/importar', 'cadastros/equipe', 'cadastros/auditoria', 'cadastros/retencao'].map((r) => [c, '/equipe/' + r]), [c, envio],
+    ...['/aprendiz', '/aprendiz/enviar', '/aprendiz/declaracao', '/aprendiz/pedidos?tipo=outro', comprovante].map((r) => [cel, r]),
+    ...['triagem', 'retirada', 'arquivo', 'aprendiz', 'relatorio', 'divulgacao', 'cadastros/aprendizes', 'cadastros/aprendizes/novo', 'pedidos', 'pedidos?ver=concluidos', 'cadastros/turmas', 'cadastros/turmas/nova', 'cadastros/importar', 'cadastros/equipe', 'cadastros/auditoria', 'cadastros/retencao'].map((r) => [c, '/equipe/' + r]), [c, envio],
     ...['/equipe/triagem', '/equipe/relatorio', envio].map((r) => [celEquipe, r]),
   ];
   const achados = [];

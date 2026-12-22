@@ -5,7 +5,7 @@ O Supabase (banco e Storage) também já rodou de verdade no site de demonstraç
 
 ## 1. Supabase (banco + arquivos)
 1. Crie um projeto na região **São Paulo (sa-east-1)**.
-2. No SQL Editor, rode em ordem os arquivos de `supabase/migrations/` (`0001` a `0007`), depois `supabase/setup-storage.sql` e por fim `supabase/dados-iniciais.sql` (os 16 cursos, as 38 turmas de 2026 e os tipos de documento; pode rodar de novo sem duplicar).
+2. No SQL Editor, rode em ordem os arquivos de `supabase/migrations/` (`0001` a `0008`), depois `supabase/setup-storage.sql` e por fim `supabase/dados-iniciais.sql` (os 16 cursos, as 38 turmas de 2026 e os tipos de documento; pode rodar de novo sem duplicar).
 3. Cadastre a primeira administradora. Com o login do Google (passo 3), basta o e-mail:
    ```sql
    insert into usuarios_equipe (nome, email, papel) values ('Nome', 'email@paodospobres...', 'admin');

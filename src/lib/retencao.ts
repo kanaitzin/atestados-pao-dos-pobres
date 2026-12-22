@@ -61,6 +61,10 @@ export async function expurgar(meses: number, usuarioId: string | null, lote = 2
     totalArquivos += arquivos.length;
     if (ids.length < lote) break;
   }
+  // Pedidos concluídos: o texto livre sai no mesmo prazo; ficam o tipo, as datas e a situação.
+  await query(
+    `update pedidos set detalhe = null, resposta = null
+      where situacao in ('pronto', 'recusado', 'cancelado') and coalesce(respondido_em, criado_em) < $1::date and (detalhe is not null or resposta is not null)`, [corte]);
   if (totalEnvios) {
     await registrar({ usuarioId, entidade: "expurgo", acao: "expurgar", depois: { meses, ate: corte, envios: totalEnvios, arquivos: totalArquivos } });
   }

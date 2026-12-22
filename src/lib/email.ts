@@ -54,7 +54,7 @@ function modelo(titulo: string, paragrafos: string[], botao: { texto: string; ur
     ${paragrafos.map((p) => `<p style="margin:0 0 14px;line-height:1.5">${p}</p>`).join("")}
     <a href="${botao.url}" style="display:inline-block;margin-top:8px;background:#005993;color:#fff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px">${esc(botao.texto)}</a>
   </div>
-  <p style="margin:20px 0 0;font-size:12px;color:#5b6b80">Você recebeu este e-mail porque enviou um documento ao programa Jovem Aprendiz. Não responda: esta caixa não é lida.</p>
+  <p style="margin:20px 0 0;font-size:12px;color:#5b6b80">Você recebeu este e-mail porque participa do programa Jovem Aprendiz. Não responda: esta caixa não é lida.</p>
 </div></body></html>`;
   const texto = [titulo, "", ...paragrafos.map((p) => p.replace(/<[^>]+>/g, "")), "", `${botao.texto}: ${botao.url}`].join("\n");
   return { html, texto };
@@ -93,4 +93,12 @@ export async function avisarDecisao(envioId: string, decisao: "correcao" | "recu
     { texto: correcao ? "Corrigir agora" : "Ver meus envios", url: correcao ? `${APP_URL()}/aprendiz/enviar?corrigir=${envioId}` : `${APP_URL()}/aprendiz` },
   );
   await enviarEmail({ para: d.email, assunto: `${correcao ? "Correção pedida" : "Documento recusado"} · ${e.protocolo}`, html, texto });
+}
+
+/** Só avisa que há resposta: o texto do pedido e o da secretaria ficam no site. */
+export async function avisarPedidoRespondido(aprendizId: string) {
+  const d = await destinatario(aprendizId);
+  if (!d) return;
+  const { html, texto } = modelo("A secretaria respondeu seu pedido", [`Oi, ${esc(d.primeiroNome)}!`, "Entre no site para ver a resposta."], { texto: "Ver meus pedidos", url: `${APP_URL()}/aprendiz/pedidos` });
+  await enviarEmail({ para: d.email, assunto: "A secretaria respondeu seu pedido", html, texto });
 }
