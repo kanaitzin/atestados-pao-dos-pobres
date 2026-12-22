@@ -1,7 +1,7 @@
 import "server-only";
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import QRCode from "qrcode";
-import { dataPorExtenso, montarFolha, type Declaracao } from "@/lib/declaracao";
+import { RESPONSAVEL, dataPorExtenso, montarFolha, quandoAssinou, type Assinatura, type Declaracao } from "@/lib/declaracao";
 import { formatarCpf } from "@/lib/regras";
 import { LOGO_PNG_BASE64, LOGO_PROPORCAO } from "./logo";
 import { quebrar, winAnsi } from "./medidas";
@@ -14,7 +14,7 @@ const LINHA = rgb(0.84, 0.88, 0.92), FUNDO = rgb(0.965, 0.98, 0.992), TOPO = rgb
  * Folha A4 em pé, margens ABNT (3 cm em cima e à esquerda, 2 cm embaixo e à direita), sempre nas cores da Fundação.
  * O quadro de conferência aparece em todas as folhas: uma lista longa de faltas pode passar de uma.
  */
-export async function declaracaoPdf(d: Declaracao, { codigo, emitidaEm, site }: { codigo: string; emitidaEm: string; site: string }): Promise<Uint8Array> {
+export async function declaracaoPdf(d: Declaracao, { codigo, emitidaEm, assinatura, site }: { codigo: string; emitidaEm: string; assinatura: Assinatura | null; site: string }): Promise<Uint8Array> {
   const folha = montarFolha(d);
   const doc = await PDFDocument.create();
   doc.setTitle(`${folha.titulo}: ${d.dados.nome}`);
@@ -83,9 +83,20 @@ export async function declaracaoPdf(d: Declaracao, { codigo, emitidaEm, site }: 
   // Data e assinatura ficam sempre juntas
   if (y - 130 < chao) continuar();
   escrever(`Porto Alegre, ${dataPorExtenso(emitidaEm)}.`, x0, (y -= 36));
-  y -= folha.tabela ? 62 : 78;
-  risco(y, x0 + larg / 2 - 115, x0 + larg / 2 + 115, 0.8, TINTA);
-  centro("Secretaria do Programa Jovem Aprendiz", y - 16, 11, normal);
+  if (assinatura) {
+    const alto = 74, w = 300;
+    y -= (folha.tabela ? 20 : 36) + alto;
+    p.drawRectangle({ x: x0 + (larg - w) / 2, y, width: w, height: alto, color: FUNDO, borderColor: MARINHO, borderWidth: 0.8 });
+    centro("Assinado eletronicamente por", y + 57, 10, normal, SUAVE);
+    centro(quebrar(assinatura.nome, negrito, 13, w - 24)[0], y + 40, 13, negrito, MARINHO);
+    centro(quebrar(assinatura.cargo, normal, 11, w - 24)[0], y + 25, 11, normal);
+    centro(`em ${quandoAssinou(assinatura.em)} (horário de Brasília)`, y + 10, 10, normal, SUAVE);
+  } else {
+    y -= folha.tabela ? 62 : 78;
+    risco(y, x0 + larg / 2 - 115, x0 + larg / 2 + 115, 0.8, TINTA);
+    centro(RESPONSAVEL.nome, y - 16, 12, negrito);
+    centro(RESPONSAVEL.cargo, y - 30, 11, normal);
+  }
 
   // Conferência: o QR leva à página que mostra os mesmos dados
   const { modules } = QRCode.create(`${site}/conferir?codigo=${codigo}`, { errorCorrectionLevel: "M" });

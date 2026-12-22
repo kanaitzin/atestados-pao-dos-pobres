@@ -102,3 +102,10 @@ export async function avisarPedidoRespondido(aprendizId: string) {
   const { html, texto } = modelo("A secretaria respondeu seu pedido", [`Oi, ${esc(d.primeiroNome)}!`, "Entre no site para ver a resposta."], { texto: "Ver meus pedidos", url: `${APP_URL()}/aprendiz/pedidos` });
   await enviarEmail({ para: d.email, assunto: "A secretaria respondeu seu pedido", html, texto });
 }
+
+export async function avisarAssinatura(aprendizId: string) {
+  const d = await destinatario(aprendizId);
+  if (!d) return;
+  const { html, texto } = modelo("Sua declaração foi assinada", [`Oi, ${esc(d.primeiroNome)}!`, "A coordenação assinou. Entre no site e baixe a folha de novo, agora com a assinatura."], { texto: "Ver minhas declarações", url: `${APP_URL()}/aprendiz/declaracao` });
+  await enviarEmail({ para: d.email, assunto: "Sua declaração foi assinada", html, texto });
+}

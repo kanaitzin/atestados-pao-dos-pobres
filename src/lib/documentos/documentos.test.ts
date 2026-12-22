@@ -151,7 +151,7 @@ describe("documentos", () => {
 });
 
 describe("declaração de faltas em PDF", () => {
-  const emissao = { codigo: "ABCDE-FGHJK", emitidaEm: "2026-12-22", site: "https://exemplo.org" };
+  const emissao = { codigo: "ABCDE-FGHJK", emitidaEm: "2026-12-22", assinatura: null, site: "https://exemplo.org" };
   const folhas = async (n: number) => {
     const periodos = Array.from({ length: n }, (_, i) => ({ de: "2026-11-01", ate: "2026-11-02", protocolo: `ATS-2026-${String(i).padStart(6, "0")}` }));
     const pdf = await declaracaoPdf({ tipo: "faltas", dados: { nome: "Ana Teste Souza", cpf: "12345678909", curso: "Suporte em TI", de: "2026-01-01", ate: "2026-12-22", total: 2, periodos } }, emissao);

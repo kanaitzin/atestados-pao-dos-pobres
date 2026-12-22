@@ -7,7 +7,8 @@ import { exigirAdmin, exigirEquipe } from "@/lib/sessao";
 import { aplicarImportacao, preverImportacao, salvarAprendiz, type PreviaLinha } from "@/lib/cadastros";
 import { interpretarAprendizes, lerPlanilha } from "@/lib/planilha";
 import { diferencas, foto, registrar, type Registro } from "@/lib/auditoria";
-import { TITULOS, normalizarDias, validarHorario, type TipoDeclaracao } from "@/lib/declaracao";
+import { TITULOS, foraDoPdf, normalizarDias, validarHorario, type TipoDeclaracao } from "@/lib/declaracao";
+import { pedirAssinatura } from "@/lib/declaracao-servidor";
 import { googleConfigurado } from "@/lib/google";
 
 const txt = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -57,7 +58,7 @@ export async function salvarAprendizAction(_: { erro?: string }, f: FormData): P
   }, undefined, { usuarioId: u.id });
   if ("erro" in r) return { erro: r.erro };
   revalidatePath("/equipe", "layout");
-  voltar("/equipe/cadastros/aprendizes", { ok: id ? "Aprendiz atualizado." : "Aprendiz cadastrado." });
+  voltar("/equipe/cadastros/aprendizes", { ok: id ? "Aprendiz atualizado." : `Aprendiz cadastrado. ${f.get("ativo") !== "on" ? "Está inativo: ainda não consegue entrar." : `Já pode entrar no site com o CPF e a data de nascimento.${txt(f, "turma_id") ? "" : " Falta escolher a turma: sem ela, a declaração de matrícula não sai."}`}` });
   return {};
 }
 
@@ -102,6 +103,12 @@ export async function anularDeclaracao(f: FormData) {
     if (d) await registrar({ usuarioId: u.id, entidade: "declaracao", entidadeId: id, acao: "anular", depois: { lista: TITULOS[d.tipo], nome: d.nome, codigo: d.codigo } }, q);
   });
   revalidatePath("/equipe/cadastros/aprendizes", "layout");
+}
+
+export async function pedirAssinaturaEquipe(f: FormData) {
+  await exigirEquipe();
+  await pedirAssinatura(txt(f, "id"), null);
+  revalidatePath("/equipe", "layout");
 }
 
 // ---------- Listas simples: empresas, cursos, tipos ----------
@@ -171,10 +178,12 @@ export async function salvarMembro(_: { erro?: string }, f: FormData): Promise<{
   const ativo = f.get("ativo") === "on" || !id;
   const senha = String(f.get("senha") ?? "");
   const semSenha = f.get("sem_senha") === "on";
+  const assina = txt(f, "assina_como").replace(/\s+/g, " ") || null;
   if (nome.length < 3) return { erro: "Informe o nome." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erro: "E-mail inválido." };
   if (!["secretaria", "admin"].includes(papel)) return { erro: "Papel inválido." };
   if (id === eu.id && (papel !== "admin" || !ativo)) return { erro: "Você não pode tirar seu próprio acesso de administradora. Peça a outra admin." };
+  if (assina && (assina.length < 3 || assina.length > 60 || foraDoPdf(assina))) return { erro: "Confira o cargo de quem assina: de 3 a 60 letras, sem símbolos." };
   if (senha && senha.length < 10) return { erro: "A senha precisa ter pelo menos 10 caracteres." };
   if (!id && !senha && !googleConfigurado()) return { erro: "Defina uma senha: o login com Google ainda não está configurado." };
   if (semSenha && !googleConfigurado()) return { erro: "Sem senha, a pessoa só entraria pelo Google, que ainda não está configurado." };
@@ -183,11 +192,11 @@ export async function salvarMembro(_: { erro?: string }, f: FormData): Promise<{
   const hash = senha ? await bcrypt.hash(senha, 10) : null;
   try {
     await gravar(eu.id, "usuarios_equipe", "equipe", id,
-      `update usuarios_equipe set nome = $2, email = $3, papel = $4, ativo = $6,
+      `update usuarios_equipe set nome = $2, email = $3, papel = $4, ativo = $6, assina_como = $8,
               senha_hash = case when $7::boolean then null else coalesce($5::text, senha_hash) end
         where id = $1`,
-      "insert into usuarios_equipe (nome, email, papel, senha_hash, ativo) values ($1, $2, $3, case when $6::boolean then null else $4::text end, $5)",
-      [nome, email, papel, hash, ativo, semSenha && !senha]);
+      "insert into usuarios_equipe (nome, email, papel, senha_hash, ativo, assina_como) values ($1, $2, $3, case when $6::boolean then null else $4::text end, $5, $7)",
+      [nome, email, papel, hash, ativo, semSenha && !senha, assina]);
   } catch (e) {
     return { erro: motivoDaFalha(e, `Já existe alguém da equipe com o e-mail ${email}.`) };
   }

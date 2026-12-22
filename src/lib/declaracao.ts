@@ -114,6 +114,18 @@ export function montarFaltas(quem: { nome: string; cpf: string; curso: string | 
   return { dados: { nome, cpf: quem.cpf, curso: quem.curso, de, ate, total: dias.size, periodos } };
 }
 
+// ---------- Assinatura ----------
+export type Assinatura = { nome: string; cargo: string; em: Date };
+/** Nome na linha para assinar à mão, enquanto a folha não tem a assinatura eletrônica. */
+export const RESPONSAVEL = { nome: "Lisiane Botelho", cargo: "Coordenadora da Aprendizagem" };
+
+/** "22/12/2026 às 10h32", no horário de Porto Alegre. */
+export function quandoAssinou(em: Date) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(new Date(em)).map((x) => [x.type, x.value]));
+  return `${p.day}/${p.month}/${p.year} às ${p.hour}h${p.minute}`;
+}
+
 // ---------- A folha, igual no PDF e na conferência ----------
 export type Declaracao = { tipo: "matricula"; dados: DadosDeclaracao } | { tipo: "comparecimento"; dados: DadosComparecimento } | { tipo: "faltas"; dados: DadosFaltas };
 export type TipoDeclaracao = Declaracao["tipo"];

@@ -120,12 +120,13 @@ No menu, em **Pedidos**. O número mostra quantos são novos. A resposta aparece
 - **Declarações**: ficam na ficha do aprendiz. Quem receber a folha confere pelo QR code se ela é verdadeira.
   - **Matrícula** e **faltas justificadas**: o aprendiz também baixa sozinho pelo celular. A de faltas mostra só os documentos aceitos, sem o motivo.
   - **Comparecimento**: só vocês fazem. Informem o dia, a chegada, a saída e a atividade. Depois ela aparece no celular do aprendiz.
+  - **Assinatura**: em “Já emitidas”, clique em **Pedir assinatura**. O aprendiz também pode pedir. A coordenação assina no menu **Assinaturas**, e a folha passa a sair assinada.
   - **Saiu com erro?** Em “Já emitidas”, clique em **Anular** e faça outra. Quem conferir a antiga vai ver que foi anulada.
 - **Importar planilha**: para cadastrar ou atualizar muitos de uma vez (.xlsx ou .csv). Use o modelo da própria tela. O sistema mostra uma prévia linha a linha antes de gravar.
 - **Turmas, Empresas, Cursos, Tipos de documento**: listas usadas nos filtros e no envio.
 
 Só para administradoras:
-- **Equipe**: quem pode entrar e com qual papel.
+- **Equipe**: quem pode entrar e com qual papel. Para autorizar alguém a assinar declarações, preencha o cargo em “Assina declarações como”. A pessoa assina com o próprio login, que não deve ser emprestado.
 - **Auditoria**: quem mudou o quê nos cadastros e quem baixou listas e relatórios.
 - **Retenção**: apagar os arquivos antigos conforme o prazo combinado com o DPO.
 

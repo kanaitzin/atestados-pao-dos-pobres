@@ -101,7 +101,7 @@ const codigoEm = (t) => t.match(/\b[2-9A-HJ-NP-Z]{5}-[2-9A-HJ-NP-Z]{5}\b/)?.[0];
   const codComp = codigoEm(pdfComp.texto);
   ok(pdfComp.paginas === 1 && ['Ana Demonstração Souza', '01/12/2026, terça-feira', '13h30 às 15h', 'Visita técnica'].every((t) => pdfComp.texto.includes(t)), 'a secretaria emite o comparecimento com dia, horário e atividade');
   await a.goto(B + '/aprendiz/declaracao');
-  const [compAluno] = await Promise.all([a.waitForEvent('download'), a.getByRole('button', { name: /Baixar comparecimento de .*Visita técnica/ }).click()]);
+  const [compAluno] = await Promise.all([a.waitForEvent('download'), a.getByRole('button', { name: /Baixar Declaração de comparecimento.*Visita técnica/ }).click()]);
   await compAluno.saveAs(arquivo);
   ok(codigoEm((await textoDoPdf(fs.readFileSync(arquivo))).texto) === codComp, 'o comparecimento aparece para o aprendiz, que baixa a mesma folha');
 
@@ -131,7 +131,7 @@ const codigoEm = (t) => t.match(/\b[2-9A-HJ-NP-Z]{5}-[2-9A-HJ-NP-Z]{5}\b/)?.[0];
   await s.screenshot({ path: tela('ficha-declaracoes'), fullPage: true });
   const item = s.locator('li', { hasText: 'Visita técnica' });
   const refazer = await item.getByRole('button', { name: /^Baixar/ }).count();
-  const idComp = await s.locator('li', { hasText: 'Visita técnica' }).locator('input[name=id]').inputValue();
+  const idComp = await s.locator('li', { hasText: 'Visita técnica' }).locator('input[name=id]').first().inputValue();
   ok((await a.request.get(`${B}/api/declaracao?id=${idComp}`)).status() === 200 && (await s.request.get(`${B}/api/declaracao?aprendiz=${outro}&id=${idComp}`)).status() === 404, 'uma declaração só abre na ficha da própria pessoa');
   await item.locator('summary').click();
   await item.getByRole('button', { name: 'Confirmar anulação' }).click();

@@ -1,9 +1,10 @@
 import { BaixarDeclaracao, FormComparecimento, FormFaltas } from "@/components/BaixarDeclaracao";
+import { SeloAssinatura } from "@/components/SeloAssinatura";
 import { FormAcao } from "@/components/FormAcao";
 import { FALTA, TITULOS, linhasDaDeclaracao, type montarDeclaracao } from "@/lib/declaracao";
 import type { Emitida } from "@/lib/declaracao-servidor";
 import { formatarData } from "@/lib/regras";
-import { anularDeclaracao } from "../../actions";
+import { anularDeclaracao, pedirAssinaturaEquipe } from "../../actions";
 
 /** Declarações na ficha: emitir as três, baixar de novo uma antiga e anular a que saiu errada. */
 export function Declaracoes({ id, hoje, matricula, emitidas }: { id: string; hoje: string; matricula: ReturnType<typeof montarDeclaracao>; emitidas: Emitida[] }) {
@@ -42,10 +43,17 @@ export function Declaracoes({ id, hoje, matricula, emitidas }: { id: string; hoj
                     <p className={d.anulada ? "text-suave line-through" : "font-bold text-marinho"}>{TITULOS[d.tipo]}</p>
                     <p className="text-suave">{d.resumo}</p>
                     <p className="text-suave">{formatarData(d.emitida_em)}, por {d.por ?? "aprendiz"}. Código <span className="whitespace-nowrap">{d.codigo}</span></p>
+                    {!d.anulada && <p className="mt-1"><SeloAssinatura d={d} />{d.assinatura && <span className="text-suave"> por {d.assinatura.nome}</span>}</p>}
                   </div>
                   {d.anulada ? <span className="rounded-full bg-erro-fundo px-2.5 py-0.5 font-bold text-erro">Anulada</span> : (
                     <div className="flex flex-wrap items-start gap-2">
                       <div><BaixarDeclaracao href={`/api/declaracao?aprendiz=${id}&id=${d.id}`} rotulo="Baixar" nome={`Baixar ${qual}`} className="botao-secundario min-h-10 px-4 text-sm" /></div>
+                      {!d.pedida && (
+                        <FormAcao acao={pedirAssinaturaEquipe}>
+                          <input type="hidden" name="id" value={d.id} />
+                          <button aria-label={`Pedir assinatura: ${qual}`} className="botao-secundario min-h-10 px-4 text-sm">Pedir assinatura</button>
+                        </FormAcao>
+                      )}
                       <details>
                         <summary aria-label={`Anular ${qual}`} className="botao-perigo min-h-10 cursor-pointer list-none px-4 text-sm [&::-webkit-details-marker]:hidden">Anular</summary>
                         <FormAcao acao={anularDeclaracao} className="mt-2 max-w-64">

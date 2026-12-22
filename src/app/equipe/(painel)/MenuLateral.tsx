@@ -24,6 +24,7 @@ const ICONES: Record<string, string> = {
   auditoria: "M9 5h11M9 12h11M9 19h11M4 5h1M4 12h1M4 19h1",
   retencao: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
   pedidos: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
+  assinaturas: "M4 20h16M6 16l1-4 9-9 3 3-9 9zM14 5l3 3",
   divulgacao: "M4 10v4h3l8 5V5l-8 5zM19 9v6",
   menu: "M4 6h16M4 12h16M4 18h16",
   fechar: "M6 6l12 12M18 6 6 18",
@@ -64,7 +65,7 @@ const iniciais = (nome: string) => {
  * Menu sempre na lateral esquerda. A partir de 768 px fica fixo ao lado do conteúdo;
  * no celular abre por cima, também pela esquerda, com o botão Menu.
  */
-export function MenuLateral({ contagens, nome, admin }: { contagens: Record<string, number>; nome: string; admin: boolean }) {
+export function MenuLateral({ contagens, nome, admin, assina }: { contagens: Record<string, number>; nome: string; admin: boolean; assina: boolean }) {
   const caminho = usePathname();
   const [aberto, setAberto] = useState(false);
   const botaoAbrir = useRef<HTMLButtonElement>(null);
@@ -84,7 +85,7 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
 
   const grupos = [
     { titulo: "Atestados", itens: ATESTADOS },
-    { titulo: "Comunicação", itens: [{ chave: "pedidos", rotulo: "Pedidos", href: "/equipe/pedidos" }, { chave: "divulgacao", rotulo: "Divulgação", href: "/equipe/divulgacao" }] },
+    { titulo: "Comunicação", itens: [{ chave: "pedidos", rotulo: "Pedidos", href: "/equipe/pedidos" }, ...(assina ? [{ chave: "assinaturas", rotulo: "Assinaturas", href: "/equipe/assinaturas" }] : []), { chave: "divulgacao", rotulo: "Divulgação", href: "/equipe/divulgacao" }] },
     { titulo: "Cadastros", itens: CADASTROS.map(cadastro) },
     // Por último: é o menos usado, então é o que fica para baixo quando a tela é baixa.
     ...(admin ? [{ titulo: "Administração", itens: ADMINISTRACAO.map(cadastro) }] : []),
@@ -134,7 +135,7 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
                         <span className="flex-1">{i.rotulo}</span>
                         <Abrindo />
                         {n !== undefined && (
-                          <span className={`rounded-full px-2 text-sm font-bold tabular-nums ${(i.chave === "triagem" || i.chave === "pedidos") && n && !ativo ? "bg-lat-selo text-lat-selo-texto" : ativo ? "ring-1 ring-current" : "bg-lat-passar text-lat"}`}>{n}</span>
+                          <span className={`rounded-full px-2 text-sm font-bold tabular-nums ${["triagem", "pedidos", "assinaturas"].includes(i.chave) && n && !ativo ? "bg-lat-selo text-lat-selo-texto" : ativo ? "ring-1 ring-current" : "bg-lat-passar text-lat"}`}>{n}</span>
                         )}
                       </Link>
                     </li>

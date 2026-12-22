@@ -1,6 +1,6 @@
 import "server-only";
 import { query, transacao, type Q } from "./db";
-import { HOJE_SQL, cpfValido, dataValida, hojeEmPortoAlegre, soDigitos } from "./regras";
+import { ERRO_NASCIMENTO, HOJE_SQL, cpfValido, dataValida, nascimentoPossivel, soDigitos } from "./regras";
 import { normalizar, type LinhaAprendiz } from "./planilha";
 import { diferencas, registrar } from "./auditoria";
 
@@ -14,7 +14,7 @@ export function validarAprendiz(d: DadosAprendiz): string | null {
   if (d.nome_completo.trim().split(/\s+/).length < 2) return "Informe o nome completo.";
   if (!cpfValido(d.cpf)) return "CPF inválido.";
   if (!dataValida(d.data_nascimento)) return "Data de nascimento inválida.";
-  if (d.data_nascimento < "1990-01-01" || d.data_nascimento > hojeEmPortoAlegre()) return "Confira o ano de nascimento.";
+  if (!nascimentoPossivel(d.data_nascimento)) return ERRO_NASCIMENTO;
   if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return "E-mail inválido.";
   return null;
 }

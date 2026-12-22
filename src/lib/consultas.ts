@@ -169,13 +169,14 @@ export async function enviosPorIds(ids: string[]) {
   return (await query<LinhaEnvio>(`${SELECT} where e.id = any($1::uuid[]) order by t.nome, a.nome_completo, e.data_inicio`, [ok])).map(comArquivos);
 }
 
-export async function contagens(): Promise<Record<Visao | "pedidos", number>> {
-  const [r] = await query<Record<Visao | "pedidos", number>>(`
+export async function contagens(): Promise<Record<Visao | "pedidos" | "assinaturas", number>> {
+  const [r] = await query<Record<Visao | "pedidos" | "assinaturas", number>>(`
     select count(*) filter (where status = 'enviado')::int as triagem,
            count(*) filter (where status = 'aceito' and retirado_em is null)::int as retirada,
            count(*) filter (where retirado_em is not null)::int as arquivo,
            count(*) filter (where status in ('correcao', 'recusado'))::int as aprendiz,
-           (select count(*)::int from pedidos where situacao = 'aberto') as pedidos
+           (select count(*)::int from pedidos where situacao = 'aberto') as pedidos,
+           (select count(*)::int from declaracoes where assinatura_pedida_em is not null and assinada_em is null and anulada_em is null) as assinaturas
       from envios`);
   return r;
 }

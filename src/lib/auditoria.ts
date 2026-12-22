@@ -6,7 +6,7 @@ export type Registro = {
   usuarioId: string | null;
   entidade: "aprendiz" | "turma" | "empresa" | "curso" | "tipo" | "equipe" | "importacao" | "expurgo" | "download" | "declaracao" | "pedido";
   entidadeId?: string | null;
-  acao: "criar" | "alterar" | "importar" | "expurgar" | "baixar" | "anular" | "responder";
+  acao: "criar" | "alterar" | "importar" | "expurgar" | "baixar" | "anular" | "responder" | "assinar";
   antes?: Record<string, unknown> | null;
   depois?: Record<string, unknown> | null;
 };

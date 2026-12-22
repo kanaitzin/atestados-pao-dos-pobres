@@ -4,6 +4,7 @@ import { Aparencia } from "@/components/Aparencia";
 import { Capa } from "@/components/Capa";
 import { Logo } from "@/components/Logo";
 import { conferirCodigo } from "@/lib/declaracao-servidor";
+import { quandoAssinou } from "@/lib/declaracao";
 import { formatarData } from "@/lib/regras";
 
 export const metadata: Metadata = { title: "Conferir declaração" };
@@ -45,6 +46,9 @@ export default async function Conferir({ searchParams }: { searchParams: Promise
                 <p className="mt-3 text-sm text-suave">{d.folha.tabela.nota}</p>
               </>
             )}
+            <p className="mt-4 rounded-xl bg-azul-claro px-4 py-3 text-marinho">
+              {d.assinatura ? <>Assinada eletronicamente por <strong>{d.assinatura.nome}</strong>, {d.assinatura.cargo}, em {quandoAssinou(d.assinatura.em)}.</> : "Sem assinatura eletrônica."}
+            </p>
             <p className="mt-4 text-sm text-suave">Vale para a data em que foi emitida. Código <span className="whitespace-nowrap">{d.codigo}</span>.</p>
           </div>
         ) : (

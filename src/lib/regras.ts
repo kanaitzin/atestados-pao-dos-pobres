@@ -40,6 +40,10 @@ export function somarDias(dataIso: string, dias: number): string {
 }
 
 /** Volta N meses; se o dia não existe no mês de destino, usa o último dia (31/03 − 1 mês = 28 ou 29/02). */
+/** De 13 a 90 anos. Sem limite de 24: aprendiz com deficiência pode ter mais (CLT, art. 428, § 5º). Pega o ano digitado errado, que impediria a pessoa de entrar. */
+export const nascimentoPossivel = (d: string, hoje = hojeEmPortoAlegre()) => d <= subtrairMeses(hoje, 13 * 12) && d >= subtrairMeses(hoje, 90 * 12);
+export const ERRO_NASCIMENTO = "Confira o ano de nascimento.";
+
 export function subtrairMeses(dataIso: string, meses: number): string {
   const [a, m, d] = dataIso.split("-").map(Number);
   const total = a * 12 + (m - 1) - meses;

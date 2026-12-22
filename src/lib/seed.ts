@@ -41,13 +41,13 @@ function gerarCpf(): string {
 }
 
 /** Dias e horários fictícios para as turmas que ainda não têm (também nos bancos de exemplo criados antes deles existirem). */
-export const semearHorarios = (q: Q) => q(
+const semearHorarios = (q: Q) => q(
   `update turmas t set dias = (array['1,3', '2,4', '3,5', '1,2', '4,5'])[1 + x.n % 5],
           hora_inicio = case t.turno when 'manha' then '08:00' else '13:30' end, hora_fim = case t.turno when 'manha' then '12:00' else '17:30' end
      from (select id, row_number() over (order by nome)::int as n from turmas) x where x.id = t.id and t.dias is null`);
 
 /** Pedidos fictícios, só se ainda não houver nenhum. A pessoa do login de teste fica sem, para quem apresentar fazer o primeiro. */
-export const semearPedidos = (q: Q) => q(
+const semearPedidos = (q: Q) => q(
   `insert into pedidos (aprendiz_id, tipo, detalhe, situacao, resposta, respondido_por, respondido_em, criado_em)
    select a.id, x.tipo, x.detalhe, x.situacao, x.resposta,
           case when x.situacao <> 'aberto' then (select id from usuarios_equipe where papel = 'secretaria' order by nome limit 1) end,
@@ -60,6 +60,16 @@ export const semearPedidos = (q: Q) => q(
                   (6, 'cadastro', 'Meu telefone mudou.', 'pronto', 'Já corrigimos no cadastro.', 12)) as x (n, tipo, detalhe, situacao, resposta, dias)
      join (select id, row_number() over (order by nome_completo)::int as n from aprendizes where ativo and cpf <> '12345678909') a on a.n = x.n * 7
     where not exists (select 1 from pedidos)`);
+
+/** Na demonstração quem assina é a administradora fictícia, nunca o nome de uma pessoa de verdade. */
+const autorizarAssinatura = (q: Q) => q("update usuarios_equipe set assina_como = 'Coordenadora da Aprendizagem' where email = $1 and assina_como is null", [DEMO.admin.email]);
+
+/** O que entrou depois da primeira versão dos exemplos. Roda também nos bancos de demonstração que já existem, sem apagar nada. */
+export async function completarExemplos(q: Q) {
+  await semearHorarios(q);
+  await semearPedidos(q);
+  await autorizarAssinatura(q);
+}
 
 export async function semear(q: Q) {
   faker.seed(2026);
@@ -113,8 +123,6 @@ export async function semear(q: Q) {
     );
     turmaRows.push({ id: r.id, empresa: null });
   }
-
-  await semearHorarios(q);
 
   const tipos: [string, boolean][] = [
     ["Atestado médico", false],
@@ -245,5 +253,5 @@ export async function semear(q: Q) {
     if (triadoEm) await q("insert into eventos (envio_id, tipo, motivo, usuario_id, em) values ($1, $2, $3, $4, $5)", [e.id, status, motivo, secretaria.id, triadoEm]);
     if (retiradoEm) await q("insert into eventos (envio_id, tipo, usuario_id, em) values ($1, 'retirado', $2, $3)", [e.id, secretaria.id, retiradoEm]);
   }
-  await semearPedidos(q);
+  await completarExemplos(q);
 }

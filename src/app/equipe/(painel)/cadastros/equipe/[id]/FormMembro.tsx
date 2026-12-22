@@ -2,7 +2,7 @@
 import { useAcao } from "@/components/useAcao";
 import { salvarMembro } from "../../actions";
 
-export type ValoresMembro = { id: string; nome: string; email: string; papel: string; ativo: boolean; tem_senha: boolean };
+export type ValoresMembro = { id: string; nome: string; email: string; papel: string; ativo: boolean; tem_senha: boolean; assina_como: string | null };
 
 export function FormMembro({ valores: v, google, souEu }: { valores: ValoresMembro | null; google: boolean; souEu: boolean }) {
   const [estado, aoEnviar, salvando] = useAcao(salvarMembro, {});
@@ -29,6 +29,11 @@ export function FormMembro({ valores: v, google, souEu }: { valores: ValoresMemb
           ))}
         </div>
       </fieldset>
+      <div>
+        <label htmlFor="assina_como" className="rotulo">Assina declarações como <span className="font-normal text-suave">(vazio: não assina)</span></label>
+        <input id="assina_como" name="assina_como" maxLength={60} defaultValue={v?.assina_como ?? ""} placeholder="Ex.: Coordenadora da Aprendizagem" className="campo" />
+        <p className="ajuda">O cargo que sai na folha, embaixo do nome. Preencha só para quem pode assinar pela Fundação: a pessoa assina com o próprio login.</p>
+      </div>
       <div>
         <label htmlFor="senha" className="rotulo">
           {v ? "Nova senha" : "Senha"} <span className="font-normal text-suave">{v ? "(deixe vazio para manter)" : google ? "(opcional: sem senha, entra só pelo Google)" : ""}</span>

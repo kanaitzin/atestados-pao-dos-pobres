@@ -14,7 +14,7 @@ export default async function EditarMembro({ params }: { params: Promise<{ id: s
   const nova = id === "nova";
   if (!nova && !/^[0-9a-f-]{36}$/.test(id)) notFound();
   const [atual] = nova ? [] : await query<ValoresMembro>(
-    "select id, nome, email, papel, ativo, senha_hash is not null as tem_senha from usuarios_equipe where id = $1", [id]);
+    "select id, nome, email, papel, ativo, senha_hash is not null as tem_senha, assina_como from usuarios_equipe where id = $1", [id]);
   if (!nova && !atual) notFound();
   return (
     <section className="mx-auto max-w-xl">

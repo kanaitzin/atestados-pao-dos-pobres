@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BaixarDeclaracao, FormFaltas } from "@/components/BaixarDeclaracao";
-import { FALTA, linhasDaDeclaracao } from "@/lib/declaracao";
+import { FormAcao } from "@/components/FormAcao";
+import { SeloAssinatura } from "@/components/SeloAssinatura";
+import { FALTA, TITULOS, linhasDaDeclaracao } from "@/lib/declaracao";
 import { declaracaoDe, emitidas } from "@/lib/declaracao-servidor";
 import { formatarData, hojeEmPortoAlegre } from "@/lib/regras";
 import { exigirAprendiz } from "@/lib/sessao";
+import { pedirAssinaturaDaMinha } from "./actions";
 
 export const metadata: Metadata = { title: "Minhas declarações" };
 
 export default async function Declaracoes() {
   const a = await exigirAprendiz();
   const [r, todas] = await Promise.all([declaracaoDe(a.id), emitidas(a.id)]);
-  const comparecimentos = todas.filter((d) => d.tipo === "comparecimento" && !d.anulada);
+  const folhas = todas.filter((d) => !d.anulada);
   return (
     <main>
       <Link href="/aprendiz" className="text-sm text-suave underline underline-offset-2">Voltar para meus envios</Link>
@@ -47,24 +50,42 @@ export default async function Declaracoes() {
 
       <section aria-labelledby="comparecimento" className="mt-5 cartao p-5">
         <h2 id="comparecimento" className="text-xl font-extrabold">Comparecimento</h2>
-        {comparecimentos.length === 0 ? (
-          <p className="mt-1 text-suave">Precisa provar que esteve na aula, numa reunião ou numa entrevista? A secretaria faz, e a declaração aparece aqui para você baixar.</p>
-        ) : (
-          <ul className="mt-2 divide-y divide-linha">
-            {comparecimentos.map((d) => (
-              <li key={d.id} className="py-3">
-                <p className="font-bold text-marinho">{d.resumo}</p>
-                <p className="mb-2 text-sm text-suave">Feita pela secretaria em {formatarData(d.emitida_em)}</p>
-                <BaixarDeclaracao href={`/api/declaracao?id=${d.id}`} rotulo="Baixar (PDF)" nome={`Baixar comparecimento de ${d.resumo}`} className="botao-secundario min-h-11" />
-              </li>
-            ))}
-          </ul>
-        )}
+        <p className="mt-1 text-suave">Precisa provar que esteve na aula, numa reunião ou numa entrevista? A secretaria faz, e a folha aparece na lista abaixo.</p>
         <Link href="/aprendiz/pedidos?tipo=comparecimento" className="botao-secundario mt-4 w-full">Pedir comparecimento</Link>
       </section>
 
+      {folhas.length > 0 && (
+        <section aria-labelledby="folhas" className="mt-5 cartao p-5">
+          <h2 id="folhas" className="text-xl font-extrabold">Folhas já feitas</h2>
+          <p className="mt-1 text-suave">Pediram a assinatura da coordenação? Toque em “Pedir assinatura” e baixe de novo quando aparecer “Assinada”.</p>
+          <ul className="mt-2 divide-y divide-linha">
+            {folhas.map((d) => {
+              const qual = `${TITULOS[d.tipo]}, ${d.resumo}`;
+              return (
+                <li key={d.id} className="py-4">
+                  <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+                    <h3 className="font-bold">{TITULOS[d.tipo]}</h3>
+                    <SeloAssinatura d={d} />
+                  </div>
+                  <p className="text-sm text-suave">{d.resumo}</p>
+                  <p className="mb-3 text-sm text-suave">Feita {d.por ? "pela secretaria " : ""}em {formatarData(d.emitida_em)}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <div><BaixarDeclaracao href={`/api/declaracao?id=${d.id}`} rotulo="Baixar (PDF)" nome={`Baixar ${qual}`} className="botao-secundario min-h-11 px-4" /></div>
+                    {!d.pedida && (
+                      <FormAcao acao={pedirAssinaturaDaMinha}>
+                        <input type="hidden" name="id" value={d.id} />
+                        <button aria-label={`Pedir assinatura: ${qual}`} className="botao-secundario min-h-11 px-4">Pedir assinatura</button>
+                      </FormAcao>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
       <p className="mt-6 text-sm text-suave">Precisa de outro documento? <Link href="/aprendiz/pedidos" className="underline underline-offset-2">Faça um pedido à secretaria</Link>.</p>
-      <p className="mt-2 text-sm text-suave">Se pedirem assinatura, leve a folha impressa para a secretaria assinar.</p>
     </main>
   );
 }

@@ -69,6 +69,7 @@ async function auditar(p, nome) {
   for (const v of ['novos', 'andamento', 'concluidos']) {
     await s.goto(B + '/equipe/pedidos?ver=' + v); total += await auditar(s, 'pedidos ' + v);
   }
+  await s.goto(B + '/equipe/assinaturas'); total += await auditar(s, 'assinaturas');
   for (const c of ['aprendizes', 'aprendizes/novo', 'turmas', 'turmas/nova', 'empresas', 'cursos', 'tipos', 'importar', 'equipe', 'equipe/nova', 'auditoria', 'retencao']) {
     await s.goto(B + '/equipe/cadastros/' + c); total += await auditar(s, 'cadastros/' + c);
   }

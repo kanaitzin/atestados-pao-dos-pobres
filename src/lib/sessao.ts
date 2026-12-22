@@ -56,7 +56,7 @@ export async function lerTemporario(token: string | undefined): Promise<Record<s
 }
 
 export type Aprendiz ={ id: string; nome: string; turma: string | null; empresa: string | null };
-export type MembroEquipe = { id: string; nome: string; papel: string };
+export type MembroEquipe = { id: string; nome: string; papel: string; /** Cargo com que assina declarações; nulo = não assina */ assina_como: string | null };
 
 export const entrarComoAprendiz = (id: string) => gravar(COOKIE_APRENDIZ, id, 2);
 export const entrarComoEquipe = (id: string) => gravar(COOKIE_EQUIPE, id, 10);
@@ -88,7 +88,7 @@ export async function exigirAprendiz(): Promise<Aprendiz> {
 export const equipeAtual = cache(async (): Promise<MembroEquipe | null> => {
   const id = await ler(COOKIE_EQUIPE);
   if (!id) return null;
-  const [u] = await query<MembroEquipe>("select id, nome, papel from usuarios_equipe where id = $1 and ativo", [id]);
+  const [u] = await query<MembroEquipe>("select id, nome, papel, assina_como from usuarios_equipe where id = $1 and ativo", [id]);
   return u ?? null;
 });
 

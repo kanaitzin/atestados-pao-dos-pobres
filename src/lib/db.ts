@@ -74,8 +74,8 @@ function lerMigrations() {
   return fs.readdirSync(pasta).filter((f) => f.endsWith(".sql")).sort().map((f) => fs.readFileSync(path.join(pasta, f), "utf8"));
 }
 
-/** Aplica todas as migrations (são idempotentes), comando por comando. */
-async function aplicarMigrations(q: Q) {
+/** Aplica todas as migrations (são idempotentes), comando por comando. O ";" precisa ser o fim da linha: comentário, só na linha de cima. */
+export async function aplicarMigrations(q: Q) {
   for (const texto of lerMigrations()) {
     const sql = texto.replace(/^--.*$/gm, "");
     for (const stmt of sql.split(/;\s*$/m).map((s) => s.trim()).filter(Boolean)) await q(stmt);
@@ -134,9 +134,8 @@ async function iniciar(): Promise<Db> {
         await q("delete from demonstracao");
         await q("insert into demonstracao (versao) values ($1)", [VERSAO_DADOS_DEMONSTRACAO]);
       }
-      const { semearHorarios, semearPedidos } = await import("./seed");
-      await semearHorarios(q);
-      await semearPedidos(q);
+      const { completarExemplos } = await import("./seed");
+      await completarExemplos(q);
       await q("update demonstracao set marca = $1", [marcaDaDemonstracao()]);
     });
   } else if (url && process.env.SEMEAR_DEMO === "true" && process.env.VERCEL_ENV !== "production") {

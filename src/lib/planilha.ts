@@ -1,7 +1,7 @@
 // Leitura de planilhas (CSV ou XLSX) e interpretação das linhas de aprendizes.
 // Puro: sem banco. A importação em si fica em cadastros.ts.
 import JSZip from "jszip";
-import { cpfValido, soDigitos } from "./regras";
+import { ERRO_NASCIMENTO, cpfValido, nascimentoPossivel, soDigitos } from "./regras";
 
 export type Celula = string;
 
@@ -174,6 +174,7 @@ export function interpretarAprendizes(tabela: Celula[][]): { linhas: LinhaAprend
     if (r.nome.split(" ").length < 2) r.erros.push("Nome completo incompleto");
     if (!cpfValido(cpf)) r.erros.push("CPF inválido");
     if (!r.nascimento) r.erros.push("Data de nascimento inválida");
+    else if (!nascimentoPossivel(r.nascimento)) r.erros.push(ERRO_NASCIMENTO);
     if (r.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) r.erros.push("E-mail inválido");
     if (!r.turma) r.erros.push("Turma vazia");
     const antes = cpfsVistos.get(cpf);

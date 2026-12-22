@@ -3,7 +3,7 @@ import { randomInt } from "node:crypto";
 import { query } from "./db";
 import {
   LETRAS_DO_CODIGO, montarComparecimento, montarDeclaracao, montarFaltas, montarFolha, normalizarCodigo,
-  type Ausencia, type Declaracao, type Matricula, type PedidoComparecimento, type TipoDeclaracao,
+  type Assinatura, type Ausencia, type Declaracao, type Matricula, type PedidoComparecimento, type TipoDeclaracao,
 } from "./declaracao";
 import { hojeEmPortoAlegre } from "./regras";
 
@@ -42,51 +42,71 @@ export async function faltasDe(aprendizId: string, de: string, ate: string) {
 
 const novoCodigo = () => normalizarCodigo(Array.from({ length: 10 }, () => LETRAS_DO_CODIGO[randomInt(LETRAS_DO_CODIGO.length)]).join(""))!;
 
-export type Emissao = { codigo: string; emitidaEm: string };
+export type Emissao = { codigo: string; emitidaEm: string; assinatura: Assinatura | null };
+type Colunas = { assinada_em: Date | null; assinante_nome: string | null; assinante_cargo: string | null };
+const COLUNAS = "d.assinada_em, d.assinante_nome, d.assinante_cargo";
+const lerAssinatura = (d: Colunas): Assinatura | null => (d.assinada_em ? { nome: d.assinante_nome!, cargo: d.assinante_cargo!, em: d.assinada_em } : null);
 
 /** Registra a declaração e devolve o código. Baixar de novo no mesmo dia, com os mesmos dados, repete o código. */
 export async function emitir(aprendizId: string, { tipo, dados }: Declaracao, equipeId: string | null): Promise<Emissao> {
   const emitidaEm = hojeEmPortoAlegre();
-  const [ja] = await query<{ codigo: string }>(
-    `select codigo from declaracoes where aprendiz_id = $1 and emitida_em = $2 and tipo = $3 and dados = $4::text::jsonb and anulada_em is null
-      order by criado_em limit 1`, [aprendizId, emitidaEm, tipo, JSON.stringify(dados)]);
-  if (ja) return { codigo: ja.codigo, emitidaEm };
+  const [ja] = await query<{ codigo: string } & Colunas>(
+    `select d.codigo, ${COLUNAS} from declaracoes d where d.aprendiz_id = $1 and d.emitida_em = $2 and d.tipo = $3 and d.dados = $4::text::jsonb and d.anulada_em is null
+      order by d.assinada_em, d.criado_em limit 1`, [aprendizId, emitidaEm, tipo, JSON.stringify(dados)]);
+  if (ja) return { codigo: ja.codigo, emitidaEm, assinatura: lerAssinatura(ja) };
   const codigo = novoCodigo();
   await query("insert into declaracoes (codigo, aprendiz_id, emitida_em, emitida_por, tipo, dados) values ($1, $2, $3, $4, $5, $6::text::jsonb)",
     [codigo, aprendizId, emitidaEm, equipeId, tipo, JSON.stringify(dados)]);
-  return { codigo, emitidaEm };
+  return { codigo, emitidaEm, assinatura: null };
 }
 
-export type Emitida = { id: string; tipo: TipoDeclaracao; codigo: string; emitida_em: string; anulada: boolean; por: string | null; resumo: string };
+export type Emitida = { id: string; tipo: TipoDeclaracao; codigo: string; emitida_em: string; anulada: boolean; por: string | null; resumo: string; pedida: boolean; assinatura: Assinatura | null };
 
 /** As últimas declarações de uma pessoa, da mais nova para a mais antiga. */
 export async function emitidas(aprendizId: string): Promise<Emitida[]> {
-  const linhas = await query<Omit<Emitida, "resumo"> & { dados: never }>(
-    `select d.id, d.tipo, d.codigo, d.emitida_em, d.anulada_em is not null as anulada, u.nome as por, d.dados
+  const linhas = await query<Omit<Emitida, "resumo" | "assinatura"> & Colunas & { dados: never }>(
+    `select d.id, d.tipo, d.codigo, d.emitida_em, d.anulada_em is not null as anulada, u.nome as por, d.dados, d.assinatura_pedida_em is not null as pedida, ${COLUNAS}
        from declaracoes d left join usuarios_equipe u on u.id = d.emitida_por
       where d.aprendiz_id = $1 order by d.criado_em desc limit 20`, [aprendizId]);
-  return linhas.map(({ dados, ...l }) => {
-    const { linhas: campos } = montarFolha({ tipo: l.tipo, dados } as Declaracao);
-    const quais = l.tipo === "comparecimento" ? ["Dia", "Horário", "Atividade"] : l.tipo === "faltas" ? ["Período", "Total"] : ["Dias", "Horário"];
-    return { ...l, resumo: campos.filter(([r]) => quais.includes(r)).map(([, t]) => t).join(" · ") };
-  });
+  return linhas.map(({ dados, ...l }) => ({ ...l, assinatura: lerAssinatura(l), resumo: resumir({ tipo: l.tipo, dados } as Declaracao) }));
+}
+
+function resumir(d: Declaracao) {
+  const quais = d.tipo === "comparecimento" ? ["Dia", "Horário", "Atividade"] : d.tipo === "faltas" ? ["Período", "Total"] : ["Curso", "Turno", "Dias", "Horário"];
+  return montarFolha(d).linhas.filter(([r]) => quais.includes(r)).map(([, t]) => t).join(" · ");
+}
+
+/** Põe na fila da coordenação. "dono" limita às do próprio aprendiz; a equipe passa null. */
+export async function pedirAssinatura(id: string, dono: string | null) {
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)) return;
+  await query(
+    `update declaracoes set assinatura_pedida_em = now()
+      where id = $1 and ($2::uuid is null or aprendiz_id = $2::uuid) and assinatura_pedida_em is null and anulada_em is null`, [id, dono]);
+}
+
+/** Fila da coordenação, da mais antiga para a mais nova. */
+export async function esperandoAssinatura() {
+  const linhas = await query<{ id: string; aprendiz_id: string; tipo: TipoDeclaracao; codigo: string; emitida_em: string; dados: { nome: string } }>(
+    `select id, aprendiz_id, tipo, codigo, emitida_em, dados from declaracoes
+      where assinatura_pedida_em is not null and assinada_em is null and anulada_em is null order by assinatura_pedida_em limit 100`);
+  return linhas.map(({ dados, ...l }) => ({ ...l, nome: dados.nome, resumo: resumir({ tipo: l.tipo, dados } as unknown as Declaracao) }));
 }
 
 /** Uma já emitida, para baixar de novo igual. Anulada não baixa. */
 export async function emitidaPorId(id: string) {
-  const [d] = await query<{ aprendiz_id: string; codigo: string; emitida_em: string; tipo: TipoDeclaracao; dados: never }>(
-    "select aprendiz_id, codigo, emitida_em, tipo, dados from declaracoes where id = $1 and anulada_em is null", [id]);
-  return d ? { aprendizId: d.aprendiz_id, emissao: { codigo: d.codigo, emitidaEm: d.emitida_em }, declaracao: { tipo: d.tipo, dados: d.dados } as Declaracao } : null;
+  const [d] = await query<{ aprendiz_id: string; codigo: string; emitida_em: string; tipo: TipoDeclaracao; dados: never } & Colunas>(
+    `select d.aprendiz_id, d.codigo, d.emitida_em, d.tipo, d.dados, ${COLUNAS} from declaracoes d where d.id = $1 and d.anulada_em is null`, [id]);
+  return d ? { aprendizId: d.aprendiz_id, emissao: { codigo: d.codigo, emitidaEm: d.emitida_em, assinatura: lerAssinatura(d) }, declaracao: { tipo: d.tipo, dados: d.dados } as Declaracao } : null;
 }
 
 /** Para quem recebeu o papel: só o que já está nele, e sem o CPF. */
 export async function conferirCodigo(digitado: string) {
   const codigo = normalizarCodigo(digitado);
   if (!codigo) return null;
-  const [d] = await query<{ emitida_em: string; tipo: TipoDeclaracao; dados: { nome: string }; anulada: boolean }>(
-    "select emitida_em, tipo, dados, anulada_em is not null as anulada from declaracoes where codigo = $1", [codigo]);
+  const [d] = await query<{ emitida_em: string; tipo: TipoDeclaracao; dados: { nome: string }; anulada: boolean } & Colunas>(
+    `select d.emitida_em, d.tipo, d.dados, d.anulada_em is not null as anulada, ${COLUNAS} from declaracoes d where d.codigo = $1`, [codigo]);
   if (!d) return null;
   // Anulada: nem o nome aparece
   if (d.anulada) return { codigo, anulada: true as const };
-  return { codigo, anulada: false as const, emitidaEm: d.emitida_em, nome: d.dados.nome, folha: montarFolha({ tipo: d.tipo, dados: d.dados } as Declaracao) };
+  return { codigo, anulada: false as const, emitidaEm: d.emitida_em, nome: d.dados.nome, assinatura: lerAssinatura(d), folha: montarFolha({ tipo: d.tipo, dados: d.dados } as Declaracao) };
 }

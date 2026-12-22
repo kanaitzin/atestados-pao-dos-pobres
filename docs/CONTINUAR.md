@@ -20,6 +20,16 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
+## Feito em 22/12/2026 (branch `assinatura`; **esperando o usuário autorizar a junção na `main`**)
+Pedido do usuário: assinatura eletrônica da coordenadora da aprendizagem, Lisiane Botelho, nas declarações; e conferir se o cadastro de alunos novos funciona.
+- **Assinatura eletrônica:** o aprendiz ou a secretaria toca em "Pedir assinatura" numa folha já feita. Quem foi autorizado vê o menu Assinaturas, confere e assina com o próprio login. A folha, com o mesmo código, passa a sair com nome, cargo, data e hora; `/conferir` mostra quem assinou. Fica na auditoria.
+- **Quem assina:** a administradora preenche "Assina declarações como" (o cargo) em Cadastros › Equipe. O nome vem do cadastro da pessoa. Ninguém assina por outra pessoa, e o sistema não carimba sozinho.
+- **Sem assinatura eletrônica:** a folha traz a linha para assinar à mão, com "Lisiane Botelho, Coordenadora da Aprendizagem" (`RESPONSAVEL`, em `src/lib/declaracao.ts`).
+- **Na demonstração** quem assina é a "Administradora (demonstração)" (`admin@exemplo.org`), de propósito: os logins são públicos e ninguém pode assinar com o nome de uma pessoa de verdade.
+- **Tipo de assinatura:** é a eletrônica simples (Lei 14.063/2020), pelo login. Não é gov.br nem certificado ICP-Brasil. A Fundação precisa confirmar se basta.
+- **Cadastro de aluno novo:** testado do começo ao fim, aqui e no site no ar (`testes/e2e/aluno-novo.js`). Corrigido: ano de nascimento digitado errado (ex.: 2024) era aceito; quem nasceu antes de 1990 era recusado, mas aprendiz com deficiência não tem limite de idade; na planilha, uma pessoa assim derrubava a importação inteira.
+- **No lançamento:** rodar a `0009`, cadastrar a coordenadora na Equipe com o e-mail dela e preencher o cargo.
+
 ## Feito em 22/12/2026 (branch `pedidos`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: "Fazer tela de pedidos", para o que o sistema ainda não gera sozinho.
 - **Aprendiz** ("Pedidos à secretaria"): escolhe o tipo, explica e acompanha. Pode cancelar enquanto está "Enviado". Até 5 esperando ao mesmo tempo. A resposta aparece como aviso em "Meus envios" até ser lida.

@@ -99,7 +99,7 @@ await esperar(B + "/api/cron/limpeza", { headers: { authorization: "Bearer cron-
 
 const roteiros = primeiroDia
   ? ["primeiro-dia.js"]
-  : [...(demonstracao ? ["demonstracao.js"] : []), "fluxo.js", "novos.js", "equipe.js", "relatorio.js", "declaracao.js", "pedidos.js", "erros.js", "limite.js", "acessibilidade.js", "temas.js", "seguranca.js"];
+  : [...(demonstracao ? ["demonstracao.js"] : []), "fluxo.js", "novos.js", "equipe.js", "relatorio.js", "declaracao.js", "pedidos.js", "assinatura.js", "aluno-novo.js", "erros.js", "limite.js", "acessibilidade.js", "temas.js", "seguranca.js"];
 const resultado = [];
 for (const r of roteiros) {
   console.log(`\n===== ${r}`);

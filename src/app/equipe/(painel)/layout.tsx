@@ -14,7 +14,7 @@ export default async function LayoutPainel({ children }: { children: React.React
   after(limparExportacoesDeVezEmQuando); // depois de responder: não atrasa a tela
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[252px_minmax(0,1fr)] print:block">
-      <MenuLateral contagens={n} nome={u.nome} admin={u.papel === "admin"} />
+      <MenuLateral contagens={n} nome={u.nome} admin={u.papel === "admin"} assina={!!u.assina_como} />
       <div className="min-w-0 px-4 py-6 sm:px-6 md:pt-3 lg:pb-8 min-[1360px]:px-8 print:p-0">
         {/* Em monitores grandes, o conteúdo fica no centro em vez de esticar até as bordas */}
         <div className="mx-auto max-w-[1440px] print:max-w-none">
