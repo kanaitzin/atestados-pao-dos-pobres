@@ -5,6 +5,8 @@ import { lerData } from "@/lib/planilha";
 import { cpfValido, soDigitos } from "@/lib/regras";
 import { bloqueadoPorTentativas, entrarComoAprendiz, ipDoPedido, limparTentativas, LIMITE_REDE, registrarFalha } from "@/lib/sessao";
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
 export type EstadoEntrar = { erro?: string; cpf?: string; nascimento?: string };
 
 export async function entrar(_: EstadoEntrar, form: FormData): Promise<EstadoEntrar> {
@@ -30,5 +32,8 @@ export async function entrar(_: EstadoEntrar, form: FormData): Promise<EstadoEnt
   }
   await limparTentativas(`aprendiz:${cpf}`);
   await entrarComoAprendiz(a.id);
+  // Veio do e-mail de correção: vai direto para ela (a página confere se é deste aprendiz)
+  const corrigir = String(form.get("corrigir") ?? "");
+  if (UUID.test(corrigir)) redirect(`/aprendiz/enviar?corrigir=${corrigir}`);
   redirect(String(form.get("destino") ?? "") === "lista" ? "/aprendiz" : "/aprendiz/enviar");
 }

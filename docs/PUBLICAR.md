@@ -22,6 +22,8 @@ O Supabase (banco e Storage) também já rodou de verdade no site de demonstraç
 1. Crie a conta e verifique o domínio de envio (registros DNS).
 2. Gere a chave de API.
 
+Com a chave na Vercel, os e-mails começam a sair, inclusive o **lembrete de correção** (todo dia às 10h, 2 dias depois do pedido). Sem a chave, nada é enviado nem registrado. Precisa também do `CRON_SECRET`. O plano gratuito envia 100 e-mails por dia: o lembrete usa no máximo 80.
+
 ## 3. Google (login da equipe)
 1. Em [console.cloud.google.com](https://console.cloud.google.com), com a conta Google Workspace da Fundação, crie um projeto.
 2. **Tela de consentimento OAuth**: tipo **Interno** (só contas da Fundação).
@@ -48,4 +50,4 @@ Com `RETENCAO_AUTOMATICA=true`, o cron diário faz isso sozinho. Envios que agua
 - [ ] Secretaria entra com o Google institucional; uma conta Gmail pessoal é recusada
 - [ ] Secretaria abre PDF e foto na triagem
 - [ ] Baixar ZIP passa para Enviados à empresa
-- [ ] `https://SEU-SITE/api/cron/limpeza` sem o cabeçalho de autorização responde 401
+- [ ] `https://SEU-SITE/api/cron/limpeza` e `/api/cron/lembretes` sem o cabeçalho de autorização respondem 401

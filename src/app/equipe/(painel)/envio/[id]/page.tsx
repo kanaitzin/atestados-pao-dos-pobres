@@ -14,6 +14,7 @@ export const metadata: Metadata = { title: "Envio" };
 const EVENTO: Record<string, string> = {
   enviado: "Enviado pelo aprendiz", reenviado: "Reenviado pelo aprendiz", aceito: "Aceito", correcao: "Correção pedida",
   recusado: "Recusado", retirado: ENVIADO_A_EMPRESA, devolvido: `Voltou para ${ETAPAS.retirada}`, reaberto: "Voltou para a Triagem",
+  lembrete: "Lembrete da correção enviado por e-mail",
 };
 
 const ACESSO: Record<string, string> = {

@@ -121,7 +121,7 @@ export default async function ListaVisao({ params, searchParams }: { params: Pro
         ordem={f.ordem}
         de={f.de}
         ate={f.ate}
-        linhas={linhas.map((l) => ({ ...l, criado_em: l.criado_em.toISOString(), retirado_em: l.retirado_em?.toISOString() ?? null }))}
+        linhas={linhas.map((l) => ({ ...l, criado_em: l.criado_em.toISOString(), retirado_em: l.retirado_em?.toISOString() ?? null, lembrete_em: l.lembrete_em?.toISOString() ?? null }))}
       />
     </main>
   );

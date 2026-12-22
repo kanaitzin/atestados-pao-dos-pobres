@@ -82,6 +82,10 @@ export type LinhaEnvio = {
   retirado_por: string | null; n_arquivos: number;
   /** Recado que o aprendiz escreveu no envio. */
   observacao: string | null;
+  /** Lembrete da correção pedida, se já saiu. */
+  lembrete_em: Date | null;
+  /** Aprendiz sem e-mail no cadastro: não recebe aviso nenhum. */
+  sem_email: boolean;
   /** Protocolo de outro envio do mesmo aprendiz que cobre algum destes dias (possível repetido). */
   sobreposto: string | null;
   /** Arquivos da versão mais recente do envio (frente, verso...), na ordem em que foram enviados. */
@@ -91,7 +95,8 @@ export type LinhaEnvio = {
 const SELECT = `
   select e.id, e.protocolo, coalesce(a.nome_social, a.nome_completo) as nome, t.nome as turma, t.turno, c.nome as curso,
          emp.nome as empresa, td.nome as tipo, e.descricao_outros, e.data_inicio, e.data_fim, e.criado_em, e.no_prazo,
-         e.status, e.motivo_status, e.retirado_em, ur.nome as retirado_por, e.observacao,
+         e.status, e.motivo_status, e.retirado_em, ur.nome as retirado_por, e.observacao, coalesce(a.email, '') = '' as sem_email,
+         (select max(ev.em) from eventos ev where ev.envio_id = e.id and ev.tipo = 'lembrete' and ev.em >= e.triado_em) as lembrete_em,
          (select o.protocolo from envios o
            where o.aprendiz_id = e.aprendiz_id and o.id <> e.id and o.status in ('enviado', 'aceito')
              and o.data_inicio <= e.data_fim and o.data_fim >= e.data_inicio

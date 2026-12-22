@@ -9,10 +9,11 @@ function mascaraCpf(v: string) {
   return d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
 }
 
-export function FormEntrar() {
+export function FormEntrar({ corrigir }: { corrigir?: string }) {
   const [estado, aoEnviar, enviando] = useAcao(entrar, {} as EstadoEntrar);
   return (
     <form onSubmit={aoEnviar} className="mt-8 space-y-5" noValidate>
+      {corrigir && <input type="hidden" name="corrigir" value={corrigir} />}
       <div>
         <label htmlFor="cpf" className="rotulo">CPF</label>
         <input

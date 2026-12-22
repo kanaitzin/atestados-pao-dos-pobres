@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Comprovante" };
 const ROTULO_EVENTO: Record<string, string> = {
   enviado: "Você enviou", reenviado: "Você reenviou", aceito: "Secretaria aceitou",
   correcao: "Secretaria pediu correção", recusado: "Secretaria recusou", retirado: "Secretaria aceitou", devolvido: "Secretaria aceitou",
-  reaberto: "Secretaria está conferindo de novo",
+  reaberto: "Secretaria está conferindo de novo", lembrete: "Mandamos um lembrete por e-mail",
 };
 
 export default async function Comprovante({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ novo?: string }> }) {

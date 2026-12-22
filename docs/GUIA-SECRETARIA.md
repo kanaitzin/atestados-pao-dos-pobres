@@ -88,6 +88,8 @@ Tudo que já foi baixado para mandar à empresa, com o dia e quem baixou. Dá pa
 ### 4. Com o aprendiz
 Correções pedidas que o aprendiz ainda não reenviou, e documentos recusados. Serve para cobrar quem está pendente.
 
+**O sistema cobra sozinho uma vez:** se o aprendiz não reenviar, ele recebe um lembrete por e-mail 2 dias depois do pedido de correção, às 10h. A lista mostra **Lembrete enviado em** com a data. Se mesmo assim o documento não vier, fale com o aprendiz. Quem está com **Sem e-mail: avise por outro meio** não recebe aviso nenhum: vale completar o cadastro.
+
 ## Relatório mensal: fechar o mês com as empresas
 Em **Relatório mensal**, no menu, está a soma do mês por empresa: aprendizes, documentos, dias e envios fora do prazo. Escolha o mês (**Este mês** e **Mês passado** são atalhos) e, se quiser, uma empresa. Clique no nome da empresa para ver aprendiz por aprendiz.
 

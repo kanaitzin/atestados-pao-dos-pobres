@@ -11,7 +11,7 @@ type Linha = {
   id: string; protocolo: string; nome: string; turma: string | null; turno: string | null; empresa: string | null;
   tipo: string; descricao_outros: string | null; data_inicio: string; data_fim: string; criado_em: string; no_prazo: boolean;
   status: string; retirado_em: string | null; retirado_por: string | null; n_arquivos: number;
-  observacao: string | null; sobreposto: string | null;
+  observacao: string | null; sobreposto: string | null; lembrete_em: string | null; sem_email: boolean;
   arquivos: { id: string; mime: string }[];
 };
 
@@ -254,7 +254,14 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
               {g.linhas.map((l) => {
                 const situacao = visao === "arquivo" && l.retirado_em ? (
                   <span className="text-suave"><span className="whitespace-nowrap">{quando(l.retirado_em)}</span><span className="block text-xs">{l.retirado_por}</span></span>
-                ) : visao === "aprendiz" ? <Status status={l.status} /> : <Prazo noPrazo={l.no_prazo} />;
+                ) : visao === "aprendiz" ? (
+                  <>
+                    <Status status={l.status} />
+                    {l.status === "correcao" && (l.sem_email
+                      ? <span className="mt-1 block text-xs text-aviso">Sem e-mail: avise por outro meio</span>
+                      : l.lembrete_em && <span className="mt-1 block text-xs text-suave">Lembrete enviado em {quando(l.lembrete_em)}</span>)}
+                  </>
+                ) : <Prazo noPrazo={l.no_prazo} />;
                 const n = diasEntre(l.data_inicio, l.data_fim);
                 return (
                   <tr key={l.id} className={`align-top md:align-middle ${marcados.has(l.id) ? "bg-azul-claro/40" : "hover:bg-azul-claro/30"}`}>

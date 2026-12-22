@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { query } from "@/lib/db";
 import { exigirAprendiz } from "@/lib/sessao";
 import { hojeEmPortoAlegre } from "@/lib/regras";
@@ -20,10 +21,10 @@ export default async function Enviar({ searchParams }: { searchParams: Promise<{
          from envios where id = $1 and aprendiz_id = $2 and status = 'correcao' and expurgado_em is null`,
       [corrigir, a.id],
     );
-    if (e) {
-      const { criado_em, ...resto } = e;
-      correcao = { ...resto, enviado_em: hojeEmPortoAlegre(criado_em) };
-    }
+    // Já foi corrigido (ou não é dele): a lista mostra a situação. O formulário em branco criaria um envio repetido.
+    if (!e) redirect("/aprendiz");
+    const { criado_em, ...resto } = e;
+    correcao = { ...resto, enviado_em: hojeEmPortoAlegre(criado_em) };
   }
 
   return (

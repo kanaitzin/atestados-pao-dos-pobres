@@ -14,6 +14,12 @@ type Email = { para: string; assunto: string; texto: string; html: string };
 const APP_URL = () => (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
+/** Na Vercel sem RESEND_API_KEY nada sai de verdade (site de demonstração). */
+export const podeEnviarEmail = () => !!process.env.RESEND_API_KEY || !process.env.VERCEL;
+
+/** Passa pela entrada: a sessão do aprendiz dura 2 horas, e depois do login ele precisa cair na correção certa. */
+const linkDaCorrecao = (envioId: string) => `${APP_URL()}/entrar?corrigir=${envioId}`;
+
 export async function enviarEmail(e: Email): Promise<boolean> {
   const chave = process.env.RESEND_API_KEY;
   try {
@@ -90,7 +96,7 @@ export async function avisarDecisao(envioId: string, decisao: "correcao" | "recu
       `<em>“${esc(motivo)}”</em>`,
       correcao ? "Mande o documento de novo pelo site." : "Se tiver dúvida, fale com a secretaria do programa.",
     ],
-    { texto: correcao ? "Corrigir agora" : "Ver meus envios", url: correcao ? `${APP_URL()}/aprendiz/enviar?corrigir=${envioId}` : `${APP_URL()}/aprendiz` },
+    { texto: correcao ? "Corrigir agora" : "Ver meus envios", url: correcao ? linkDaCorrecao(envioId) : `${APP_URL()}/aprendiz` },
   );
   await enviarEmail({ para: d.email, assunto: `${correcao ? "Correção pedida" : "Documento recusado"} · ${e.protocolo}`, html, texto });
 }
@@ -108,4 +114,21 @@ export async function avisarAssinatura(aprendizId: string) {
   if (!d) return;
   const { html, texto } = modelo("Sua declaração foi assinada", [`Oi, ${esc(d.primeiroNome)}!`, "A coordenação assinou. Entre no site e baixe a folha de novo, agora com a assinatura."], { texto: "Ver minhas declarações", url: `${APP_URL()}/aprendiz/declaracao` });
   await enviarEmail({ para: d.email, assunto: "Sua declaração foi assinada", html, texto });
+}
+
+/** Lembrete de correção que ainda não chegou. O motivo não vai de novo: ele aparece no site, depois do login. */
+export async function avisarLembrete(envioId: string): Promise<boolean> {
+  const [e] = await query<{ aprendiz_id: string; protocolo: string }>("select aprendiz_id, protocolo from envios where id = $1 and status = 'correcao'", [envioId]);
+  const d = e && (await destinatario(e.aprendiz_id));
+  if (!d) return false;
+  const { html, texto } = modelo(
+    "Falta a correção do seu documento",
+    [
+      `Oi, ${esc(d.primeiroNome)}! A secretaria pediu uma correção no protocolo <strong>${esc(e.protocolo)}</strong> e o documento novo ainda não chegou.`,
+      "Entre no site para ver o que precisa mudar e mandar de novo. Enquanto isso, o documento não está aceito.",
+      "Se tiver dúvida, fale com a secretaria do programa.",
+    ],
+    { texto: "Corrigir agora", url: linkDaCorrecao(envioId) },
+  );
+  return enviarEmail({ para: d.email, assunto: `Lembrete: falta a correção · ${e.protocolo}`, html, texto });
 }
