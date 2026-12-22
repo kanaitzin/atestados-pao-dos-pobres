@@ -1,39 +1,68 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BaixarDeclaracao } from "@/components/BaixarDeclaracao";
+import { BaixarDeclaracao, FormFaltas } from "@/components/BaixarDeclaracao";
 import { FALTA, linhasDaDeclaracao } from "@/lib/declaracao";
-import { declaracaoDe } from "@/lib/declaracao-servidor";
+import { declaracaoDe, emitidas } from "@/lib/declaracao-servidor";
+import { formatarData, hojeEmPortoAlegre } from "@/lib/regras";
 import { exigirAprendiz } from "@/lib/sessao";
 
-export const metadata: Metadata = { title: "Declaração de matrícula" };
+export const metadata: Metadata = { title: "Minhas declarações" };
 
-export default async function Declaracao() {
+export default async function Declaracoes() {
   const a = await exigirAprendiz();
-  const r = await declaracaoDe(a.id);
+  const [r, todas] = await Promise.all([declaracaoDe(a.id), emitidas(a.id)]);
+  const comparecimentos = todas.filter((d) => d.tipo === "comparecimento" && !d.anulada);
   return (
     <main>
       <Link href="/aprendiz" className="text-sm text-suave underline underline-offset-2">Voltar para meus envios</Link>
-      <h1 className="mt-3 text-3xl font-extrabold">Declaração de matrícula</h1>
-      <p className="mt-2 text-suave">Mostra que você está no programa, com o curso, o turno, os dias e o horário. Serve para a escola, a empresa ou quem mais pedir.</p>
-      {"falta" in r ? (
-        <p className="mt-6 rounded-2xl border border-aviso/30 bg-aviso-fundo p-5 text-aviso">{FALTA.aprendiz[r.falta]}</p>
-      ) : (
-        <>
-          <dl className="mt-6 divide-y divide-linha rounded-2xl border border-linha bg-superficie">
-            {[["Nome", r.dados.nome], ...linhasDaDeclaracao(r.dados)].map(([rotulo, texto]) => (
-              <div key={rotulo} className="grid grid-cols-[7.5rem_1fr] gap-3 px-5 py-3">
-                <dt className="text-suave">{rotulo}</dt>
-                <dd className="font-bold text-marinho">{texto}</dd>
-              </div>
+      <h1 className="mt-3 text-3xl font-extrabold">Minhas declarações</h1>
+      <p className="mt-2 text-suave">Para a escola, a empresa ou quem mais pedir. Cada folha tem um código para quem receber conferir se ela é verdadeira.</p>
+
+      <section aria-labelledby="matricula" className="mt-6 cartao p-5">
+        <h2 id="matricula" className="text-xl font-extrabold">Matrícula</h2>
+        <p className="mt-1 text-suave">Mostra que você está no programa.</p>
+        {"falta" in r ? (
+          <p className="mt-4 rounded-xl bg-aviso-fundo px-4 py-3 text-aviso">{FALTA.aprendiz[r.falta]}</p>
+        ) : (
+          <>
+            <dl className="mt-3 divide-y divide-linha">
+              {[["Nome", r.dados.nome], ...linhasDaDeclaracao(r.dados)].map(([rotulo, texto]) => (
+                <div key={rotulo} className="grid grid-cols-[7.5rem_1fr] gap-3 py-2.5">
+                  <dt className="text-suave">{rotulo}</dt>
+                  <dd className="font-bold text-marinho">{texto}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2 mb-4 text-sm text-suave">Algum dado errado? Fale com a secretaria antes de baixar.</p>
+            <BaixarDeclaracao href="/api/declaracao" className="botao-primario w-full" />
+          </>
+        )}
+      </section>
+
+      <section aria-labelledby="faltas" className="mt-5 cartao p-5">
+        <h2 id="faltas" className="text-xl font-extrabold">Faltas justificadas</h2>
+        <p className="mt-1 mb-4 text-suave">Lista os dias dos documentos que a secretaria aceitou. O motivo não aparece.</p>
+        <FormFaltas hoje={hojeEmPortoAlegre()} />
+      </section>
+
+      <section aria-labelledby="comparecimento" className="mt-5 cartao p-5">
+        <h2 id="comparecimento" className="text-xl font-extrabold">Comparecimento</h2>
+        {comparecimentos.length === 0 ? (
+          <p className="mt-1 text-suave">Precisa provar que esteve na aula, numa reunião ou numa entrevista? Peça à secretaria. A declaração aparece aqui para você baixar.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-linha">
+            {comparecimentos.map((d) => (
+              <li key={d.id} className="py-3">
+                <p className="font-bold text-marinho">{d.resumo}</p>
+                <p className="mb-2 text-sm text-suave">Feita pela secretaria em {formatarData(d.emitida_em)}</p>
+                <BaixarDeclaracao href={`/api/declaracao?id=${d.id}`} rotulo="Baixar (PDF)" nome={`Baixar comparecimento de ${d.resumo}`} className="botao-secundario min-h-11" />
+              </li>
             ))}
-          </dl>
-          <p className="mt-3 text-sm text-suave">Algum dado errado? Fale com a secretaria antes de baixar.</p>
-          <div className="mt-6"><BaixarDeclaracao href="/api/declaracao" className="botao-primario w-full min-h-14 text-lg" /></div>
-          <p className="mt-6 rounded-2xl border border-linha bg-superficie p-4 text-sm text-suave">
-            A folha tem um código para quem receber conferir se ela é verdadeira. Se pedirem assinatura, leve impressa para a secretaria assinar.
-          </p>
-        </>
-      )}
+          </ul>
+        )}
+      </section>
+
+      <p className="mt-6 text-sm text-suave">Se pedirem assinatura, leve a folha impressa para a secretaria assinar.</p>
     </main>
   );
 }

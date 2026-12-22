@@ -20,6 +20,14 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
+## Feito em 22/12/2026 (branch `mais-declaracoes`; **esperando o usuário autorizar a junção na `main`**)
+Pedido do usuário: "Fazer os dois" (comparecimento e faltas justificadas).
+- **Comparecimento:** só a equipe emite, na ficha do aprendiz (dia, chegada, saída e atividade). Depois aparece em "Minhas declarações" para o aprendiz baixar. Dia futuro é recusado.
+- **Faltas justificadas:** o aprendiz ou a equipe escolhe o período. Entram só os documentos **aceitos**, com datas e protocolo, nunca o motivo nem o tipo. São dias corridos, com a mesma conta do relatório mensal.
+- **Anular:** na ficha, em "Já emitidas". O código passa a dizer "Declaração anulada", sem o nome, e o aprendiz não baixa mais. Fica na auditoria e não dá para desfazer.
+- **Onde fica:** migration `0007` (tipo e anulação). Os textos das três folhas estão em `montarFolha` (`src/lib/declaracao.ts`), usado no PDF e em `/conferir`.
+- **Escolha provisória, para a Fundação confirmar:** a folha de faltas diz que o aprendiz "entregou documentos que justificam as ausências" e mostra o número do protocolo.
+
 ## Feito em 22/12/2026 (branch `declaracoes`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: o sistema gerar, para o aluno, um documento dizendo que está matriculado, com o curso, o turno e os dias; e pensar em outros documentos que os alunos pedem.
 - **Turma** ganhou dias de aula e horário (Cadastros › Turmas; a lista mostra "Falta preencher"). Sem eles a declaração não sai, para ninguém levar uma folha incompleta.
@@ -29,11 +37,9 @@ Pedido do usuário: o sistema gerar, para o aluno, um documento dizendo que est�
 - **No lançamento:** rodar a `0006` e preencher dias e horário das turmas. No site de demonstração isso é automático, sem apagar dados.
 - **Escolhas provisórias, para a Fundação confirmar:** usa o nome social, quando há; traz o CPF completo; tem linha para a secretaria assinar, mas não diz se vale sem assinatura; não traz CNPJ nem endereço (não temos).
 
-**Outros documentos que os alunos costumam precisar** (nenhum feito; o usuário escolhe):
+**Outros documentos que os alunos costumam precisar** (comparecimento e faltas justificadas já foram feitos, ver acima; o usuário escolhe os próximos):
 | Documento | Para quê | O que falta |
 |---|---|---|
-| Declaração de comparecimento | justificar na escola ou na empresa o dia em que esteve no curso, em reunião ou entrevista | nada: a secretaria informa o dia e o horário |
-| Resumo das faltas justificadas | mostrar à escola ou à empresa os períodos aceitos, sem o motivo de saúde | nada: os dados já existem |
 | Declaração com a empresa e o contrato | banco, benefício, transporte | confirmar com a Fundação se pode declarar o vínculo com a empresa |
 | Declaração de frequência | escola, benefícios | chamada: este sistema não tem (o da Aprendizagem tem) |
 | Declaração de conclusão ou certificado | emprego, currículo | carga horária do curso e regra de aprovação |

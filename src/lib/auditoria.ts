@@ -4,9 +4,9 @@ import { query, type Q } from "./db";
 
 export type Registro = {
   usuarioId: string | null;
-  entidade: "aprendiz" | "turma" | "empresa" | "curso" | "tipo" | "equipe" | "importacao" | "expurgo" | "download";
+  entidade: "aprendiz" | "turma" | "empresa" | "curso" | "tipo" | "equipe" | "importacao" | "expurgo" | "download" | "declaracao";
   entidadeId?: string | null;
-  acao: "criar" | "alterar" | "importar" | "expurgar" | "baixar";
+  acao: "criar" | "alterar" | "importar" | "expurgar" | "baixar" | "anular";
   antes?: Record<string, unknown> | null;
   depois?: Record<string, unknown> | null;
 };

@@ -9,6 +9,7 @@ import { ordenarEnvios } from "@/lib/consultas";
 import { dossieXlsx, relatorioXlsx } from "./xlsx";
 import { dossieDocx, relatorioDocx } from "./docx";
 import { dossiePdf, relatorioPdf } from "./pdf";
+import { declaracaoPdf } from "./declaracao-pdf";
 
 const linha = (n: number, nome: string, extra: Partial<LinhaEnvio> = {}): LinhaEnvio => ({
   id: `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`, protocolo: `ATS-2026-${String(n).padStart(6, "0")}`, nome,
@@ -146,5 +147,18 @@ describe("documentos", () => {
       expect(ordenarEnvios(l, "empresa_data").map((x) => x.nome)).toEqual(["Caio", "Zé", "Ana", "Bia"]);
       expect(ordenarEnvios(l, "nome").map((x) => x.nome)).toEqual(["Ana", "Bia", "Caio", "Zé"]);
     });
+  });
+});
+
+describe("declaração de faltas em PDF", () => {
+  const emissao = { codigo: "ABCDE-FGHJK", emitidaEm: "2026-12-22", site: "https://exemplo.org" };
+  const folhas = async (n: number) => {
+    const periodos = Array.from({ length: n }, (_, i) => ({ de: "2026-11-01", ate: "2026-11-02", protocolo: `ATS-2026-${String(i).padStart(6, "0")}` }));
+    const pdf = await declaracaoPdf({ tipo: "faltas", dados: { nome: "Ana Teste Souza", cpf: "12345678909", curso: "Suporte em TI", de: "2026-01-01", ate: "2026-12-22", total: 2, periodos } }, emissao);
+    return (await PDFDocument.load(pdf)).getPageCount();
+  };
+  it("cabe numa folha quando são poucas e continua em outra quando são muitas", async () => {
+    expect(await folhas(5)).toBe(1);
+    expect(await folhas(60)).toBeGreaterThan(1);
   });
 });

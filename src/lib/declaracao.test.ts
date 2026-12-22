@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dataPorExtenso, diasPorExtenso, horarioPorExtenso, montarDeclaracao, normalizarCodigo, normalizarDias, validarHorario, type Matricula } from "./declaracao";
+import { dataPorExtenso, montarComparecimento, montarFaltas, montarFolha, validarIntervalo, diasPorExtenso, horarioPorExtenso, montarDeclaracao, normalizarCodigo, normalizarDias, validarHorario, type Matricula } from "./declaracao";
 
 const m: Matricula = { nome: "Ana Teste Souza", cpf: "12345678909", curso: "Suporte em TI", turno: "tarde", dias: "1,3,5", hora_inicio: "13:30", hora_fim: "17:00", inicio: "2026-03-02" };
 
@@ -42,5 +42,50 @@ describe("declaração de matrícula", () => {
     expect(normalizarCodigo(" abcde fghjk ")).toBe("ABCDE-FGHJK");
     expect(normalizarCodigo("ABCDEFGHJK")).toBe("ABCDE-FGHJK");
     for (const c of ["", "ABC", "ABCDE-FGHJ0", "ABCDE-FGHJKM", "' or 1=1 --"]) expect(normalizarCodigo(c)).toBeNull();
+  });
+});
+
+const quem = { nome: "Ana Teste Souza", cpf: "12345678909", curso: "Suporte em TI" };
+describe("comparecimento", () => {
+  const pedido = { dia: "2026-12-21", inicio: "08:00", fim: "11:30", atividade: "  Reunião   de pais " };
+  const erro = (x: object) => (montarComparecimento(quem, { ...pedido, ...x }, "2026-12-22") as { erro: string }).erro;
+  it("monta a folha com o dia da semana", () => {
+    const r = montarComparecimento(quem, pedido, "2026-12-22");
+    if ("erro" in r) throw new Error(r.erro);
+    expect(montarFolha({ tipo: "comparecimento", dados: r.dados }).linhas).toEqual([["Dia", "21/12/2026, segunda-feira"], ["Horário", "8h às 11h30"], ["Atividade", "Reunião de pais"], ["Curso", "Suporte em TI"]]);
+  });
+  it("recusa o que não pode ser declarado", () => {
+    expect(erro({ dia: "2026-12-23" })).toMatch("ainda não chegou");
+    expect(erro({ dia: "2026-02-31" })).toMatch("Informe o dia");
+    expect(erro({ dia: undefined })).toMatch("Informe o dia");
+    expect(erro({ dia: "2006-12-21" })).toMatch("Confira o ano");
+    expect(erro({ inicio: "" })).toMatch("hora de chegada");
+    expect(erro({ inicio: "12:00" })).toMatch("depois da hora de chegada");
+    expect(erro({ atividade: "" })).toMatch("atividade");
+    expect(erro({ atividade: "x".repeat(81) })).toMatch("80 letras");
+    expect(erro({ atividade: "Festa 🎉" })).toMatch("símbolo");
+    expect(erro({ atividade: { a: 1 } })).toBeUndefined(); // vira texto comum, sem derrubar
+  });
+});
+
+describe("faltas justificadas", () => {
+  const doc = (protocolo: string, data_inicio: string, data_fim: string) => ({ protocolo, data_inicio, data_fim });
+  it("corta no período, põe em ordem e conta uma vez o dia repetido", () => {
+    const r = montarFaltas(quem, [doc("B", "2026-11-10", "2026-11-12"), doc("A", "2026-10-30", "2026-11-02"), doc("C", "2026-11-12", "2026-11-13"), doc("D", "2026-12-01", "2026-12-01")], "2026-11-01", "2026-11-30");
+    if ("erro" in r) throw new Error(r.erro);
+    expect(r.dados.total).toBe(6);
+    expect(r.dados.periodos.map((p) => [p.protocolo, p.de, p.ate])).toEqual([["A", "2026-11-01", "2026-11-02"], ["B", "2026-11-10", "2026-11-12"], ["C", "2026-11-12", "2026-11-13"]]);
+    const f = montarFolha({ tipo: "faltas", dados: r.dados });
+    expect(f.tabela!.linhas[0]).toEqual(["01/11/2026 a 02/11/2026", "2", "A"]);
+    expect(f.linhas).toContainEqual(["Total", "6 dias"]);
+  });
+  it("sem falta no período não sai folha em branco", () => {
+    expect(montarFaltas(quem, [doc("A", "2026-10-30", "2026-10-31")], "2026-11-01", "2026-11-30")).toHaveProperty("erro");
+  });
+  it("confere o período", () => {
+    expect(validarIntervalo("2026-01-01", "2026-12-31")).toBeNull();
+    expect(validarIntervalo(null, "2026-12-31")).toMatch("duas datas");
+    expect(validarIntervalo("2026-12-31", "2026-01-01")).toMatch("antes da primeira");
+    expect(validarIntervalo("2020-01-01", "2026-01-01")).toMatch("dois anos");
   });
 });

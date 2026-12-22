@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Aparencia } from "@/components/Aparencia";
 import { Capa } from "@/components/Capa";
 import { Logo } from "@/components/Logo";
-import { linhasDaDeclaracao } from "@/lib/declaracao";
 import { conferirCodigo } from "@/lib/declaracao-servidor";
 import { formatarData } from "@/lib/regras";
 
@@ -21,18 +20,31 @@ export default async function Conferir({ searchParams }: { searchParams: Promise
       <Link href="/" aria-label="Voltar para o início" className="na-cor-forte mx-auto rounded-lg focus-visible:outline-lat"><Logo largura={140} /></Link>
       <div className="mt-8 rounded-2xl border border-linha bg-superficie p-6 shadow-folha sm:p-8">
         <h1 className="text-center text-3xl font-extrabold">Conferir declaração</h1>
-        {d ? (
+        {d?.anulada ? (
+          <p role="alert" className="mt-5 rounded-xl bg-erro-fundo px-4 py-3 text-erro"><strong>Declaração anulada.</strong> A secretaria anulou a folha com o código <span className="whitespace-nowrap">{d.codigo}</span>. Ela não vale mais.</p>
+        ) : d ? (
           <div role="status">
             <p className="mt-5 rounded-xl bg-ok-fundo px-4 py-3 text-center font-bold text-ok">Declaração verdadeira</p>
-            <p className="mt-4 text-suave">Emitida pela Fundação Pão dos Pobres em {formatarData(d.emitidaEm)}. Os dados do papel precisam ser iguais a estes:</p>
+            <p className="mt-4 text-suave"><strong className="text-marinho">{d.folha.titulo}</strong>, emitida pela Fundação Pão dos Pobres em {formatarData(d.emitidaEm)}. Os dados do papel precisam ser iguais a estes:</p>
             <dl className="mt-4 divide-y divide-linha">
-              {[["Nome", d.dados.nome], ...linhasDaDeclaracao({ ...d.dados, cpf: "" })].map(([rotulo, texto]) => (
+              {[["Nome", d.nome], ...d.folha.linhas].map(([rotulo, texto]) => (
                 <div key={rotulo} className="grid grid-cols-[7.5rem_1fr] gap-3 py-2.5">
                   <dt className="text-suave">{rotulo}</dt>
-                  <dd className="font-bold text-marinho">{texto}</dd>
+                  <dd className="break-words font-bold text-marinho">{texto}</dd>
                 </div>
               ))}
             </dl>
+            {d.folha.tabela && (
+              <>
+                <table className="mt-4 w-full text-left text-sm">
+                  <thead className="bg-azul-claro text-marinho"><tr>{d.folha.tabela.colunas.map((c) => <th key={c} className="px-2 py-2">{c}</th>)}</tr></thead>
+                  <tbody className="divide-y divide-linha">
+                    {d.folha.tabela.linhas.map((l) => <tr key={l.join()}>{l.map((c, i) => <td key={i} className="px-2 py-2">{c}</td>)}</tr>)}
+                  </tbody>
+                </table>
+                <p className="mt-3 text-sm text-suave">{d.folha.tabela.nota}</p>
+              </>
+            )}
             <p className="mt-4 text-sm text-suave">Vale para a data em que foi emitida. Código <span className="whitespace-nowrap">{d.codigo}</span>.</p>
           </div>
         ) : (

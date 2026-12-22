@@ -7,7 +7,7 @@ import { exigirAdmin, exigirEquipe } from "@/lib/sessao";
 import { aplicarImportacao, preverImportacao, salvarAprendiz, type PreviaLinha } from "@/lib/cadastros";
 import { interpretarAprendizes, lerPlanilha } from "@/lib/planilha";
 import { diferencas, foto, registrar, type Registro } from "@/lib/auditoria";
-import { normalizarDias, validarHorario } from "@/lib/declaracao";
+import { TITULOS, normalizarDias, validarHorario, type TipoDeclaracao } from "@/lib/declaracao";
 import { googleConfigurado } from "@/lib/google";
 
 const txt = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -88,6 +88,20 @@ export async function salvarTurma(_: { erro?: string }, f: FormData): Promise<{ 
   revalidatePath("/equipe", "layout");
   voltar("/equipe/cadastros/turmas", { ok: id ? "Turma atualizada." : "Turma criada." });
   return {};
+}
+
+// ---------- Declarações ----------
+/** Para a que saiu com dado errado: o código passa a dizer "anulada" e o aprendiz não baixa mais. */
+export async function anularDeclaracao(f: FormData) {
+  const u = await exigirEquipe();
+  const id = uuidOuNulo(txt(f, "id"));
+  if (!id) return;
+  await transacao(async (q) => {
+    const [d] = await q<{ codigo: string; tipo: TipoDeclaracao; nome: string }>(
+      "update declaracoes set anulada_em = now(), anulada_por = $2 where id = $1 and anulada_em is null returning codigo, tipo, dados->>'nome' as nome", [id, u.id]);
+    if (d) await registrar({ usuarioId: u.id, entidade: "declaracao", entidadeId: id, acao: "anular", depois: { lista: TITULOS[d.tipo], nome: d.nome, codigo: d.codigo } }, q);
+  });
+  revalidatePath("/equipe/cadastros/aprendizes", "layout");
 }
 
 // ---------- Listas simples: empresas, cursos, tipos ----------
