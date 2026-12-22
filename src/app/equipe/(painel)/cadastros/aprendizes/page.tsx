@@ -43,15 +43,15 @@ export default async function Aprendizes({ searchParams }: { searchParams: Promi
   return (
     <section>
       <Aviso ok={f.ok} erro={f.erro} />
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <form method="get" className="flex w-full flex-wrap items-end gap-2 md:w-auto">
+      <div className="cartao flex flex-wrap items-end justify-center gap-3 p-4 lg:justify-between">
+        <form method="get" className="flex w-full flex-wrap items-end justify-center gap-2 md:w-auto">
           <div className="w-full sm:w-auto">
             <label htmlFor="busca" className="mb-1 block text-sm font-bold text-marinho">Nome ou CPF</label>
-            <input id="busca" name="busca" defaultValue={f.busca} className="campo min-h-10 px-3 text-sm sm:w-64" />
+            <input id="busca" name="busca" defaultValue={f.busca} className="campo min-h-10 px-3 text-sm sm:w-56" />
           </div>
           <div>
             <label htmlFor="turma" className="mb-1 block text-sm font-bold text-marinho">Turma</label>
-            <select id="turma" name="turma" defaultValue={f.turma ?? ""} className="campo min-h-10 px-3 text-sm">
+            <select id="turma" name="turma" defaultValue={f.turma ?? ""} className="campo min-h-10 px-3 text-sm sm:w-56">
               <option value="">Todas</option>
               {turmas.map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}
             </select>
@@ -73,10 +73,10 @@ export default async function Aprendizes({ searchParams }: { searchParams: Promi
           Ninguém encontrado. Cadastre um aprendiz ou importe a planilha da turma.
         </p>
       ) : (
-        <div className="mt-3 overflow-x-auto rounded-2xl border border-linha bg-white">
+        <div className="mt-3 overflow-x-auto cartao">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-linha text-marinho">
-              <tr><th className="px-3 py-3">Nome</th><th className={SO_COMPUTADOR}>CPF</th><th className={SO_COMPUTADOR}>Nascimento</th><th className={SO_COMPUTADOR}>Turma</th><th className={SO_COMPUTADOR}>Empresa</th><th className={`${SO_COMPUTADOR} text-right`}>Envios</th></tr>
+              <tr><th className="px-3 py-3">Nome</th><th className={SO_COMPUTADOR}>CPF</th><th className={SO_COMPUTADOR}>Nascimento</th><th className={SO_COMPUTADOR}>Turma</th><th className={SO_COMPUTADOR}>Empresa</th><th className={`${SO_COMPUTADOR} text-center`}>Envios</th></tr>
             </thead>
             <tbody className="divide-y divide-linha/70">
               {lista.map((a) => (
@@ -95,7 +95,7 @@ export default async function Aprendizes({ searchParams }: { searchParams: Promi
                   <td className={`${SO_COMPUTADOR} whitespace-nowrap tabular-nums`}>{formatarData(a.data_nascimento)}</td>
                   <td className={SO_COMPUTADOR}>{a.turma ?? <span className="text-aviso">sem turma</span>}</td>
                   <td className={SO_COMPUTADOR}>{a.empresa ?? <span className="text-suave">Sem empresa</span>}</td>
-                  <td className={`${SO_COMPUTADOR} text-right tabular-nums`}>{a.envios}</td>
+                  <td className={`${SO_COMPUTADOR} text-center tabular-nums`}>{a.envios}</td>
                 </tr>
               ))}
             </tbody>

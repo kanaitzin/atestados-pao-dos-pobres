@@ -9,7 +9,7 @@ export default async function Importar() {
   await exigirEquipe();
   const turmas = await query<{ nome: string }>("select nome from turmas where ativa order by nome");
   return (
-    <section className="max-w-5xl">
+    <section className="mx-auto max-w-5xl">
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <div>
           <h2 className="text-xl font-bold">Importar aprendizes de uma planilha</h2>
@@ -19,7 +19,7 @@ export default async function Importar() {
           </p>
           <Importador />
         </div>
-        <aside className="rounded-2xl border border-linha bg-white p-4 text-sm">
+        <aside className="cartao p-4 text-sm">
           <p className="font-bold text-marinho">Colunas da planilha</p>
           <ul className="mt-2 space-y-1">
             <li><strong>Nome completo</strong> · obrigatória</li>

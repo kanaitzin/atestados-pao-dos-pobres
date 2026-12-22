@@ -17,7 +17,7 @@ export default async function Auditoria({ searchParams }: { searchParams: Promis
   const linhas = await historico({ entidade: valida || undefined, limite: 300 });
   return (
     <section>
-      <p className="max-w-2xl text-sm text-suave">
+      <p className="mx-auto max-w-2xl text-pretty text-center text-sm text-suave">
         Quem mudou o quê nos cadastros, com o valor de antes e o de depois. Serve para conferir correções e responder
         a pedidos de titulares (LGPD). As decisões sobre atestados ficam no histórico de cada envio.
       </p>

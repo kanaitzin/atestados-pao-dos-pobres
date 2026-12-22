@@ -5,13 +5,14 @@ import { listarDoMes, opcoesDoRelatorio } from "@/lib/consultas";
 import { formatarData, plural } from "@/lib/regras";
 import { SEM_EMPRESA, apurarMes, limitesDoMes, mesAnterior, mesAtual, mesValido, mesesParaEscolher, nomeDoMes, pendentesDoMes, totais, type AprendizDoMes, type DocumentoDoMes, type EmpresaDoMes } from "@/lib/relatorio-mensal";
 import { exigirEquipe } from "@/lib/sessao";
+import { Cabecalho } from "@/components/Cabecalho";
 import { BaixarDaEmpresa, BaixarRelatorio } from "./BaixarRelatorio";
 
 export const metadata: Metadata = { title: "Relatório mensal" };
 
 const CAMINHO = "/equipe/relatorio";
 const SO_COMPUTADOR = "hidden px-3 py-2.5 md:table-cell";
-const NUMERO = `${SO_COMPUTADOR} text-right tabular-nums`;
+const NUMERO = `${SO_COMPUTADOR} text-center tabular-nums`;
 const maiuscula = (t: string) => t[0].toUpperCase() + t.slice(1);
 
 export default async function RelatorioMensal({ searchParams }: { searchParams: Promise<{ mes?: string | string[]; empresa?: string | string[] }> }) {
@@ -34,16 +35,12 @@ export default async function RelatorioMensal({ searchParams }: { searchParams: 
 
   return (
     <main>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold sm:text-3xl">Relatório mensal</h1>
-          <p className="mt-1 max-w-2xl text-suave">Afastamentos com documento aceito, somados por empresa.</p>
-        </div>
+      <Cabecalho titulo="Relatório mensal" descricao="Afastamentos com documento aceito, somados por empresa.">
         <BaixarRelatorio key={`${mes} ${chave ?? ""}`} mes={mes} empresa={chave ? { chave, nome: nomeDaEmpresa! } : undefined} vazio={chave ? !empresa : !todas.length} />
-      </header>
+      </Cabecalho>
 
-      <div className="mt-5 rounded-2xl border border-linha bg-white p-4">
-        <Form action={CAMINHO} role="search" aria-label="Escolher o mês e a empresa" className="grid gap-3 sm:grid-cols-[1fr_1.6fr_auto] lg:max-w-3xl">
+      <div className="mt-5 cartao p-4">
+        <Form action={CAMINHO} role="search" aria-label="Escolher o mês e a empresa" className="grid gap-3 sm:grid-cols-[1fr_1.6fr_auto] lg:mx-auto lg:max-w-3xl">
           <div>
             <label htmlFor="mes" className="mb-1 block text-sm font-bold text-marinho">Mês</label>
             <select key={mes} id="mes" name="mes" defaultValue={mes} className="campo min-h-10 px-3 text-sm">
@@ -59,11 +56,11 @@ export default async function RelatorioMensal({ searchParams }: { searchParams: 
           </div>
           <div className="flex items-end"><button className="botao-primario min-h-10 flex-1 px-5 text-sm">Mostrar</button></div>
         </Form>
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2 text-sm">
           <span className="text-suave">Período rápido:</span>
           {atalhos.map((a) => (
             <Link key={a.rotulo} href={endereco({ mes: a.mes, ...(chave ? { empresa: chave } : {}) })} aria-current={a.mes === mes ? "true" : undefined}
-              className={`inline-flex min-h-9 items-center rounded-full border px-3 font-bold ${a.mes === mes ? "border-azul bg-azul text-white" : "border-linha text-marinho hover:border-azul"}`}>
+              className={a.mes === mes ? "chip-ativo" : "chip"}>
               {a.rotulo}
             </Link>
           ))}
@@ -82,18 +79,18 @@ export default async function RelatorioMensal({ searchParams }: { searchParams: 
       )}
 
       {chave && <Link href={endereco({})} className="mt-5 inline-flex min-h-9 items-center text-sm font-bold text-azul underline underline-offset-2">Voltar para todas as empresas</Link>}
-      <h2 className={`${chave ? "mt-1" : "mt-6"} text-xl font-bold`}>{chave ? `${nomeDaEmpresa}, ${nomeDoMes(mes)}` : maiuscula(nomeDoMes(mes))}</h2>
+      <h2 className={`${chave ? "mt-1" : "mt-6"} text-center text-xl font-bold`}>{chave ? `${nomeDaEmpresa}, ${nomeDoMes(mes)}` : maiuscula(nomeDoMes(mes))}</h2>
       {(chave ? !empresa : !todas.length) ? (
         <p className="mt-3 rounded-2xl border border-dashed border-linha bg-white px-6 py-10 text-center text-suave">
           Nenhum documento aceito {chave ? "desta empresa " : ""}em {nomeDoMes(mes)}.
         </p>
       ) : (
-        <div className="mt-3 overflow-x-auto rounded-2xl border border-linha bg-white">
+        <div className="mt-3 overflow-x-auto cartao">
           {empresa ? <Aprendizes empresa={empresa} /> : <Empresas empresas={todas} mes={mes} endereco={(e) => endereco({ empresa: e })} />}
         </div>
       )}
 
-      <p className="mt-4 max-w-3xl text-sm text-suave">
+      <p className="mx-auto mt-5 max-w-3xl text-pretty text-center text-sm text-suave">
         São contados os dias corridos dentro do mês, com fim de semana. Um dia com dois documentos conta uma vez só. Um documento que passa de um mês para o outro aparece nos dois, cada mês com os seus dias. Faltas sem documento não aparecem aqui.
       </p>
     </main>
@@ -121,7 +118,7 @@ function Empresas({ empresas, mes, endereco }: { empresas: EmpresaDoMes[]; mes: 
         <tr>
           <th className="px-3 py-3">Empresa</th>
           <th className={NUMERO}>Aprendizes</th><th className={NUMERO}>Documentos</th><th className={NUMERO}>Dias no mês</th><th className={NUMERO}>Fora do prazo</th>
-          <th className={`${SO_COMPUTADOR} text-right`}>Baixar</th>
+          <th className={`${SO_COMPUTADOR} text-center`}>Baixar</th>
         </tr>
       </thead>
       <tbody className="divide-y divide-linha/70">

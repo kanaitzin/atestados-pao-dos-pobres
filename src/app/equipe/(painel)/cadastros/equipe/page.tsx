@@ -24,7 +24,7 @@ export default async function Equipe({ searchParams }: { searchParams: Promise<{
         </p>
         <Link href="/equipe/cadastros/equipe/nova" className="botao-primario min-h-10 text-sm">Adicionar pessoa</Link>
       </div>
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-linha bg-white">
+      <div className="mt-4 overflow-x-auto cartao">
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead className="border-b border-linha text-marinho">
             <tr><th className="px-3 py-3">Nome</th><th className="px-3 py-3">E-mail</th><th className="px-3 py-3">Papel</th><th className="px-3 py-3">Entra com</th><th className="px-3 py-3">Último acesso</th></tr>

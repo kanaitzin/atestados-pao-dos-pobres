@@ -26,6 +26,9 @@ Pedido do usuário: nomes que mostrem o fluxo, para a secretaria não se perder.
 - Os nomes ficam em `ETAPAS` e `ENVIADO_A_EMPRESA` (`src/lib/regras.ts`). Os endereços (`/equipe/retirada`, `/equipe/arquivo`) e o banco (`retirado_em`, eventos `retirado` e `devolvido`) não mudaram.
 - A data em que o aprendiz mandou agora se chama **Recebido** nas telas da equipe e nos relatórios, para não confundir com o envio à empresa.
 - O sistema não manda nada à empresa sozinho: "Enviado à empresa" é marcado quando a secretaria baixa.
+- **Visual** (pedido do usuário: centralizar e deixar mais moderno): logo no centro do menu, linha ligando Triagem, Aceitos e Enviados, iniciais de quem entrou no rodapé;
+  título no centro (`src/components/Cabecalho.tsx`, usado em todas as telas da equipe); colunas curtas das tabelas no centro; conteúdo com no máximo 1440 px.
+  Estilos novos em `globals.css`: `cartao` (cartão branco com sombra leve), `chip` e `chip-ativo` (opções redondas). Usar estes nas telas novas.
 
 **Achado na conferência de 22/12/2026, ainda sem correção (esperando a resposta do usuário):**
 - [ ] Reenvio de correção recalcula o prazo de 48h pela data do reenvio: quem mandou no prazo vira "fora do prazo", inclusive no relatório da empresa (`src/app/api/envios/route.ts`). O certo é usar a data do primeiro envio (`criado_em`).

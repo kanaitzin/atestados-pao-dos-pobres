@@ -64,7 +64,7 @@ export default async function DetalheEnvio({ params, searchParams }: { params: P
             <p className="text-suave">CPF {formatarCpf(e.cpf)} · {e.protocolo}</p>
           </div>
 
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-2xl border border-linha bg-white p-4 text-sm">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 cartao p-4 text-sm">
             <div className="col-span-2"><dt className="text-suave">Documento</dt><dd className="text-base font-bold text-marinho">{e.tipo}{e.descricao_outros ? `: ${e.descricao_outros}` : ""}</dd></div>
             <div><dt className="text-suave">Período</dt><dd className="font-bold text-marinho">{formatarData(e.data_inicio)}{e.data_fim !== e.data_inicio && <> a {formatarData(e.data_fim)}</>}</dd></div>
             <div><dt className="text-suave">Dias</dt><dd className="font-bold text-marinho">{diasEntre(e.data_inicio, e.data_fim)}{porMes.length > 1 && <span className="font-normal text-suave"> ({porMes.map(([m, n]) => `${n} em ${m.slice(5)}/${m.slice(2, 4)}`).join(", ")})</span>}</dd></div>
@@ -87,7 +87,7 @@ export default async function DetalheEnvio({ params, searchParams }: { params: P
           {outros.length > 0 && (
             <section>
               <h2 className="text-lg font-bold">Outros envios deste aprendiz</h2>
-              <ul className="mt-2 divide-y divide-linha/70 rounded-2xl border border-linha bg-white text-sm">
+              <ul className="mt-2 divide-y divide-linha/70 cartao text-sm">
                 {outros.map((o) => (
                   <li key={o.id}>
                     <Link href={`/equipe/envio/${o.id}`} className="flex items-start justify-between gap-3 px-4 py-2.5 hover:bg-azul-claro/40">

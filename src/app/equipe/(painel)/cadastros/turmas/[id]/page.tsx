@@ -19,7 +19,7 @@ export default async function EditarTurma({ params }: { params: Promise<{ id: st
   ]);
   if (!nova && !atual) notFound();
   return (
-    <section className="max-w-2xl">
+    <section className="mx-auto max-w-2xl">
       <Link href="/equipe/cadastros/turmas" className="text-sm text-suave underline underline-offset-2">Voltar para turmas</Link>
       <h2 className="mt-3 text-2xl font-bold">{nova ? "Nova turma" : atual!.nome}</h2>
       <FormTurma valores={atual ?? null} cursos={cursos} empresas={empresas} ano={new Date().getFullYear()} />

@@ -11,7 +11,7 @@ export function Visualizador({ arquivos }: { arquivos: Arq[] }) {
   const imagem = a.mime.startsWith("image/") && a.mime !== "image/heic";
 
   return (
-    <div className="self-start overflow-hidden rounded-2xl border border-linha bg-white">
+    <div className="self-start overflow-hidden cartao">
       <div className="flex flex-wrap items-center gap-2 border-b border-linha px-3 py-2 text-sm">
         {arquivos.map((x, i) => (
           <button key={x.id} type="button" onClick={() => setAtual(i)} aria-pressed={i === atual}

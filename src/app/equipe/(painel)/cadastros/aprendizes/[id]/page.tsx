@@ -28,7 +28,7 @@ export default async function EditarAprendiz({ params }: { params: Promise<{ id:
   const alteracoes = novo ? [] : await historicoAuditoria({ entidade: "aprendiz", entidadeId: id, limite: 50 });
 
   return (
-    <section className="max-w-2xl">
+    <section className="mx-auto max-w-2xl">
       <Link href="/equipe/cadastros/aprendizes" className="text-sm text-suave underline underline-offset-2">Voltar para aprendizes</Link>
       <h2 className="mt-3 text-2xl font-bold">{novo ? "Novo aprendiz" : atual!.nome_completo}</h2>
       {!novo && <p className="text-suave">CPF {formatarCpf(atual!.cpf)}</p>}

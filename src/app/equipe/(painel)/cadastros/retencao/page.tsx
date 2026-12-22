@@ -13,7 +13,7 @@ export default async function Retencao({ searchParams }: { searchParams: Promise
   const meses = mesesDeRetencao();
   if (!meses) {
     return (
-      <section className="max-w-2xl space-y-3">
+      <section className="mx-auto max-w-2xl space-y-3">
         <h2 className="text-2xl font-bold">Retenção dos atestados</h2>
         <p>
           A retenção ainda <strong>não está ligada</strong>: nenhum arquivo é apagado automaticamente.
@@ -31,7 +31,7 @@ export default async function Retencao({ searchParams }: { searchParams: Promise
   }
   const p = await previaExpurgo(meses);
   return (
-    <section className="max-w-2xl">
+    <section className="mx-auto max-w-2xl">
       <Aviso ok={ok} />
       <h2 className="text-2xl font-bold">Retenção dos atestados</h2>
       <p className="mt-2">
@@ -44,7 +44,7 @@ export default async function Retencao({ searchParams }: { searchParams: Promise
           ["Arquivos", p.arquivos.toLocaleString("pt-BR")],
           ["Espaço", `${p.megabytes.toLocaleString("pt-BR")} MB`],
         ].map(([r, v]) => (
-          <div key={r} className="rounded-2xl border border-linha bg-white p-4">
+          <div key={r} className="cartao p-4">
             <dt className="text-sm text-suave">{r}</dt><dd className="text-2xl font-extrabold text-marinho tabular-nums">{v}</dd>
           </div>
         ))}
@@ -53,7 +53,7 @@ export default async function Retencao({ searchParams }: { searchParams: Promise
         Afastamentos que terminaram antes de {formatarData(p.corte)}
         {p.maisAntigo ? ` (o mais antigo terminou em ${formatarData(p.maisAntigo)})` : ""}.
       </p>
-      <div className="mt-6 rounded-2xl border border-linha bg-white p-5">
+      <div className="mt-6 cartao p-5">
         <h3 className="text-lg font-bold">O que o expurgo faz</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
           <li>Apaga os arquivos (fotos e PDFs) do armazenamento.</li>

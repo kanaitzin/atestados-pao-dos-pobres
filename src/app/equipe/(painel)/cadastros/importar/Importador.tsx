@@ -68,7 +68,7 @@ export function Importador() {
               </label>
             )}
           </div>
-          <div className="mt-3 max-h-[60vh] overflow-auto rounded-2xl border border-linha bg-white">
+          <div className="mt-3 max-h-[60vh] overflow-auto cartao">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="sticky top-0 border-b border-linha bg-white text-marinho">
                 <tr><th className="px-3 py-2">Linha</th><th className="px-3 py-2">Situação</th><th className="px-3 py-2">Nome</th><th className="px-3 py-2">Turma</th><th className="px-3 py-2">Detalhe</th></tr>

@@ -47,18 +47,18 @@ export function MenuBaixar({ rotulo, destaque, desativado, espera, children }: {
   }, [aberto]);
 
   return (
-    <div ref={caixa} className="relative flex flex-col gap-2 sm:items-end">
+    <div ref={caixa} className="relative flex flex-col items-center gap-2 xl:items-end">
       <button ref={botao} type="button" aria-expanded={aberto} aria-controls={id} disabled={!!preparando || desativado} onClick={() => setAberto((a) => !a)}
         className={`${destaque ? "botao-primario" : "botao-secundario"} min-h-11 px-4`}>
         <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14" /></svg>
         {preparando ? `Preparando ${preparando}…` : rotulo}
       </button>
       {aberto && (
-        <div id={id} className="absolute left-0 top-full z-20 mt-2 w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-linha bg-white p-3 text-left shadow-[0_18px_40px_-16px_rgba(0,50,98,.45)] sm:left-auto sm:right-0">
+        <div id={id} className="absolute left-1/2 top-full -translate-x-1/2 z-20 mt-2 whitespace-normal w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-linha bg-white p-3 text-left shadow-[0_18px_40px_-16px_rgba(0,50,98,.45)] xl:left-auto xl:right-0 xl:translate-x-0">
           {children((...pedido) => { setAberto(false); baixar(...pedido); })}
         </div>
       )}
-      <div aria-live="polite" className="max-w-md text-sm">
+      <div aria-live="polite" className="max-w-md whitespace-normal text-sm">
         {preparando && <p className="text-suave">{espera}</p>}
         {erro && <p role="alert" className="rounded-xl bg-erro-fundo px-4 py-3 text-erro">{erro}</p>}
       </div>

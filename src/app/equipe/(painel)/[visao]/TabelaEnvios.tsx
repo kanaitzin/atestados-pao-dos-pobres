@@ -29,6 +29,8 @@ const documentos = (n: number) => plural(n, "documento", "documentos");
 const quando = (iso: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(iso));
 const CAIXA = "size-5 accent-azul";
 const SO_COMPUTADOR = "hidden px-3 py-2.5 md:table-cell";
+/** Colunas curtas (datas, dias, situação) ficam no centro; nomes e textos, à esquerda, para ler de cima a baixo. */
+const CENTRO = `${SO_COMPUTADOR} text-center`;
 
 export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, ate }: {
   visao: string; linhas: Linha[]; total: number; ano: string; consulta: string; ordem?: string; de?: string; ate?: string;
@@ -168,6 +170,7 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
         {previa}
         {mensagens}
         <div className="rounded-2xl border border-dashed border-linha bg-white px-6 py-10 text-center text-suave">
+          <svg aria-hidden viewBox="0 0 24 24" className="mx-auto mb-3 size-10 text-azul/60" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 13h4l2 3h4l2-3h4M4 13l3-8h10l3 8v6H4z" /></svg>
           <p>{vazio[visao]}</p>
           {consulta && <Link href={`/equipe/${visao}`} className="botao-secundario mt-4 min-h-10 text-sm">Limpar filtros</Link>}
         </div>
@@ -191,7 +194,7 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
       </div>
 
       {selecionados.length > 0 && (
-        <div role="region" aria-label="Documentos selecionados" className="sticky top-[calc(var(--faixa,0px)+4.5rem)] z-10 mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl md:top-[calc(var(--faixa,0px)+.5rem)] bg-marinho px-3 py-2 text-white shadow-[0_12px_28px_-14px_rgba(0,50,98,.7)]">
+        <div role="region" aria-label="Documentos selecionados" className="sticky top-[calc(var(--faixa,0px)+4.5rem)] z-10 mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl md:top-[calc(var(--faixa,0px)+.5rem)] bg-marinho px-3 py-2 text-white shadow-[0_12px_28px_-14px_rgba(0,50,98,.7)]">
           <span className="px-1 text-sm font-bold" aria-live="polite">{plural(selecionados.length, "selecionado", "selecionados")}</span>
           {/* No celular, os botões ficam numa linha que rola para o lado: a barra não cobre a lista */}
           <div className="order-2 -mx-3 flex w-[calc(100%+1.5rem)] gap-2 overflow-x-auto px-3 py-1 lg:order-none lg:m-0 lg:w-auto lg:overflow-visible lg:p-0">
@@ -214,7 +217,7 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-2xl border border-linha bg-white">
+      <div className="overflow-x-auto cartao">
         <table className="w-full text-left text-sm md:min-w-[940px]">
           <thead className="border-b border-linha bg-fundo text-marinho">
             <tr>
@@ -225,15 +228,15 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
                   </label>
                 </th>
               )}
-              <th className="w-20 px-3 py-3">Ver</th>
+              <th className="w-20 px-3 py-3 text-center">Ver</th>
               <th className="px-3 py-3">Aprendiz</th>
               {visao !== "retirada" && <th className={SO_COMPUTADOR}>Turma</th>}
               <th className={SO_COMPUTADOR}>Empresa</th>
               <th className={SO_COMPUTADOR}>Documento</th>
-              <th className={SO_COMPUTADOR}>Período</th>
-              <th className={`${SO_COMPUTADOR} text-right`}>Dias</th>
-              <th className={SO_COMPUTADOR}>Recebido</th>
-              <th className={SO_COMPUTADOR}>{visao === "arquivo" ? ENVIADO_A_EMPRESA : "Situação"}</th>
+              <th className={CENTRO}>Período</th>
+              <th className={CENTRO}>Dias</th>
+              <th className={CENTRO}>Recebido</th>
+              <th className={CENTRO}>{visao === "arquivo" ? ENVIADO_A_EMPRESA : "Situação"}</th>
             </tr>
           </thead>
           {grupos.map((g) => (
@@ -278,10 +281,10 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
                     {visao !== "retirada" && <td className={SO_COMPUTADOR}>{l.turma ?? <span className="text-suave">Sem turma</span>}</td>}
                     <td className={SO_COMPUTADOR}>{l.empresa ?? <span className="text-suave">Sem empresa</span>}</td>
                     <td className={SO_COMPUTADOR}>{documento(l)}</td>
-                    <td className={`${SO_COMPUTADOR} whitespace-nowrap tabular-nums`}>{periodo(l)}</td>
-                    <td className={`${SO_COMPUTADOR} text-right tabular-nums`}>{n}</td>
-                    <td className={`${SO_COMPUTADOR} whitespace-nowrap tabular-nums`}>{quando(l.criado_em)}</td>
-                    <td className={SO_COMPUTADOR}>{situacao}</td>
+                    <td className={`${CENTRO} whitespace-nowrap tabular-nums`}>{periodo(l)}</td>
+                    <td className={`${CENTRO} tabular-nums`}>{n}</td>
+                    <td className={`${CENTRO} whitespace-nowrap tabular-nums`}>{quando(l.criado_em)}</td>
+                    <td className={CENTRO}>{situacao}</td>
                   </tr>
                 );
               })}

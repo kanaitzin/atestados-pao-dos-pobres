@@ -25,7 +25,7 @@ export function FormTurma({ valores: v, cursos, empresas, ano }: {
     if (!nomeEditado) setNome(sugestao(s));
   };
   return (
-    <form onSubmit={aoEnviar} className="mt-6 grid gap-4 rounded-2xl border border-linha bg-white p-5 sm:grid-cols-2">
+    <form onSubmit={aoEnviar} className="mt-6 grid gap-4 cartao p-5 sm:grid-cols-2">
       <input type="hidden" name="id" value={v?.id ?? ""} />
       <div>
         <label htmlFor="curso_id" className="rotulo">Curso</label>

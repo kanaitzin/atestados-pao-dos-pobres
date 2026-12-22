@@ -6,9 +6,9 @@ export function ListaSimples({ itens, acao, comSigla, rotuloNovo, ok, erro }: {
   acao: (f: FormData) => Promise<void>; comSigla?: boolean; rotuloNovo: string; ok?: string; erro?: string;
 }) {
   return (
-    <section className="max-w-3xl">
+    <section className="mx-auto max-w-3xl">
       <Aviso ok={ok} erro={erro} />
-      <form action={acao} className="flex flex-wrap items-end gap-2 rounded-2xl border border-linha bg-white p-4">
+      <form action={acao} className="flex flex-wrap items-end gap-2 cartao p-4">
         <div className="min-w-full flex-1 sm:min-w-0">
           <label htmlFor="novo-nome" className="mb-1 block text-sm font-bold text-marinho">{rotuloNovo}</label>
           <input id="novo-nome" name="nome" required className="campo min-h-10 px-3 text-sm" />
@@ -21,7 +21,7 @@ export function ListaSimples({ itens, acao, comSigla, rotuloNovo, ok, erro }: {
         )}
         <button className="botao-primario min-h-10 text-sm">Adicionar</button>
       </form>
-      <ul className="mt-4 divide-y divide-linha/70 rounded-2xl border border-linha bg-white">
+      <ul className="mt-4 divide-y divide-linha/70 cartao">
         {itens.map((i) => (
           <li key={i.id}>
             <form action={acao} className="flex flex-wrap items-center gap-2 px-4 py-2.5">

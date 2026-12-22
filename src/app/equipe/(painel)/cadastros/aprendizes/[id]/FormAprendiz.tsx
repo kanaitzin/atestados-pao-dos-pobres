@@ -20,7 +20,7 @@ export function FormAprendiz({ valores: v, turmas, empresas }: {
     </div>
   );
   return (
-    <form onSubmit={aoEnviar} className="mt-6 grid gap-4 rounded-2xl border border-linha bg-white p-5 sm:grid-cols-2">
+    <form onSubmit={aoEnviar} className="mt-6 grid gap-4 cartao p-5 sm:grid-cols-2">
       <input type="hidden" name="id" value={v?.id ?? ""} />
       <div className="sm:col-span-2">{campo("nome_completo", "Nome completo", { required: true, autoComplete: "off" })}</div>
       {campo("nome_social", "Nome social (opcional)")}

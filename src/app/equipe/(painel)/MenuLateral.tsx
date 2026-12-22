@@ -52,6 +52,12 @@ const ATESTADOS = [
   { chave: "relatorio", rotulo: "Relatório mensal", href: "/equipe/relatorio" },
 ];
 
+/** "Lidiane Teste" vira "LT". Só letras: "Secretaria (demonstração)" vira "S". */
+const iniciais = (nome: string) => {
+  const p = nome.split(/\s+/).filter((x) => /^\p{L}/u.test(x));
+  return ((p[0]?.[0] ?? "") + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase();
+};
+
 /**
  * Menu sempre na lateral esquerda. A partir de 768 px fica fixo ao lado do conteúdo;
  * no celular abre por cima, também pela esquerda, com o botão Menu.
@@ -95,14 +101,12 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
       {aberto && <div aria-hidden onClick={fechar} className="fixed inset-0 z-40 bg-marinho/50 md:hidden" />}
 
       <aside id="menu-lateral" aria-label="Menu da secretaria"
-        className={`${aberto ? "flex" : "hidden"} fixed inset-y-0 left-0 z-50 w-72 flex-col bg-marinho text-white md:sticky md:top-[var(--faixa,0px)] md:bottom-auto md:z-auto md:flex md:h-[calc(100dvh-var(--faixa,0px))] md:w-auto print:hidden`}>
-        <div className="flex items-center justify-between gap-3 border-b border-linha bg-white px-5 py-4 baixa:py-3">
-          <div>
-            <Logo largura={96} />
-            <p className="mt-2 text-sm text-suave baixa:hidden">Atestados · Jovem Aprendiz</p>
-          </div>
+        className={`${aberto ? "flex" : "hidden"} fixed inset-y-0 left-0 z-50 w-72 flex-col bg-linear-to-b from-marinho to-[#00264b] text-white md:sticky md:top-[var(--faixa,0px)] md:bottom-auto md:z-auto md:flex md:h-[calc(100dvh-var(--faixa,0px))] md:w-auto print:hidden`}>
+        <div className="relative flex flex-col items-center border-b border-linha bg-white px-5 py-5 text-center baixa:py-3">
+          <Logo largura={128} className="h-auto w-32 baixa:w-24" />
+          <p className="mt-2.5 text-sm text-suave baixa:hidden">Atestados · Jovem Aprendiz</p>
           <button ref={botaoFechar} type="button" aria-label="Fechar menu" onClick={fechar}
-            className="grid size-11 place-items-center self-start rounded-lg text-marinho hover:bg-azul-claro md:hidden">
+            className="absolute right-3 top-3 grid size-11 place-items-center rounded-lg text-marinho hover:bg-azul-claro md:hidden">
             <Icone nome="fechar" />
           </button>
         </div>
@@ -112,13 +116,15 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
             <div key={g.titulo}>
               <p className="px-3 pb-1 pt-5 text-sm text-white/70 baixa:pt-3">{g.titulo}</p>
               <ul className="space-y-0.5">
-                {g.itens.map((i) => {
+                {g.itens.map((i, k) => {
                   const ativo = caminho === i.href || caminho.startsWith(`${i.href}/`);
                   const n = g.itens === ATESTADOS ? contagens[i.chave] : undefined;
                   return (
-                    <li key={i.href}>
+                    <li key={i.href} className="relative">
+                      {/* Linha que liga as etapas: Triagem, Aceitos, Enviados */}
+                      {g.itens === ATESTADOS && k < 2 && <span aria-hidden className="pointer-events-none absolute left-[21px] top-[calc(50%+13px)] z-10 h-[calc(100%-24px)] w-0.5 rounded-full bg-[#5f9fd3]" />}
                       <Link href={i.href} aria-current={ativo ? "page" : undefined} onClick={() => setAberto(false)}
-                        className={`flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 baixa:min-h-9 baixa:py-1.5 focus-visible:outline-white ${ativo ? "bg-white font-bold text-marinho" : "text-white/90 hover:bg-white/10 hover:text-white"}`}>
+                        className={`flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 transition-colors baixa:min-h-9 baixa:py-1.5 focus-visible:outline-white ${ativo ? "bg-white font-bold text-marinho shadow-[0_6px_16px_-8px_rgba(0,0,0,.6)]" : "text-white/90 hover:bg-white/10 hover:text-white"}`}>
                         <Icone nome={i.chave} />
                         <span className="flex-1">{i.rotulo}</span>
                         <Abrindo />
@@ -134,10 +140,11 @@ export function MenuLateral({ contagens, nome, admin }: { contagens: Record<stri
           ))}
         </nav>
 
-        <div className="flex items-center justify-between gap-3 border-t border-white/15 px-5 py-3 text-sm">
-          <p className="min-w-0 truncate font-bold" title={nome}>{nome}</p>
+        <div className="flex items-center gap-2.5 border-t border-white/15 py-2.5 pl-4 pr-2 text-sm">
+          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-white/15 font-bold">{iniciais(nome)}</span>
+          <p className="line-clamp-2 min-w-0 flex-1 break-words font-bold leading-tight" title={nome}>{nome}</p>
           <form action="/sair?quem=equipe" method="post">
-            <button className="min-h-11 rounded-lg px-3 text-white/90 underline underline-offset-2 hover:text-white focus-visible:outline-white">Sair</button>
+            <button className="min-h-11 rounded-lg px-3 text-white/90 underline underline-offset-2 hover:bg-white/10 hover:text-white focus-visible:outline-white">Sair</button>
           </form>
         </div>
       </aside>

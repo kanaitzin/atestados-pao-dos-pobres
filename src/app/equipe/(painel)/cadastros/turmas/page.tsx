@@ -20,10 +20,10 @@ export default async function Turmas({ searchParams }: { searchParams: Promise<{
     <section>
       <Aviso ok={f.ok} erro={f.erro} />
       <div className="flex justify-end"><Link href="/equipe/cadastros/turmas/nova" className="botao-primario min-h-10 text-sm">Nova turma</Link></div>
-      <div className="mt-3 overflow-x-auto rounded-2xl border border-linha bg-white">
+      <div className="mt-3 overflow-x-auto cartao">
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead className="border-b border-linha text-marinho">
-            <tr><th className="px-3 py-3">Turma</th><th className="px-3 py-3">Curso</th><th className="px-3 py-3">Empresa</th><th className="px-3 py-3">Turno</th><th className="px-3 py-3">Ciclo</th><th className="px-3 py-3 text-right">Aprendizes</th></tr>
+            <tr><th className="px-3 py-3">Turma</th><th className="px-3 py-3">Curso</th><th className="px-3 py-3">Empresa</th><th className="px-3 py-3">Turno</th><th className="px-3 py-3">Ciclo</th><th className="px-3 py-3 text-center">Aprendizes</th></tr>
           </thead>
           <tbody className="divide-y divide-linha/70">
             {turmas.map((t) => (
@@ -36,7 +36,7 @@ export default async function Turmas({ searchParams }: { searchParams: Promise<{
                 <td className="px-3 py-2.5">{t.empresa ?? "Várias"}</td>
                 <td className="px-3 py-2.5">{TURNOS[t.turno]}</td>
                 <td className="px-3 py-2.5">{t.ciclo}</td>
-                <td className="px-3 py-2.5 text-right tabular-nums">
+                <td className="px-3 py-2.5 text-center tabular-nums">
                   <Link href={`/equipe/cadastros/aprendizes?turma=${t.id}`} className="hover:underline">{t.aprendizes}</Link>
                 </td>
               </tr>

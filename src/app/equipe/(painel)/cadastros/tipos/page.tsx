@@ -24,11 +24,11 @@ export default async function Tipos({ searchParams }: { searchParams: Promise<{ 
     </form>
   );
   return (
-    <section className="max-w-3xl">
+    <section className="mx-auto max-w-3xl">
       <Aviso ok={f.ok} erro={f.erro} />
       <p className="mb-3 text-sm text-suave">É a lista que o aprendiz vê no formulário, nesta ordem. Desative em vez de apagar: os envios antigos continuam com o tipo.</p>
-      <div className="rounded-2xl border border-linha bg-white">{linha()}</div>
-      <ul className="mt-4 divide-y divide-linha/70 rounded-2xl border border-linha bg-white">
+      <div className="cartao">{linha()}</div>
+      <ul className="mt-4 divide-y divide-linha/70 cartao">
         {tipos.map((t) => <li key={t.id}>{linha(t)}</li>)}
       </ul>
     </section>

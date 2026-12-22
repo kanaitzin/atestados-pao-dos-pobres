@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { exigirEquipe } from "@/lib/sessao";
 import { LIMITE_LISTA, VISOES, contarEnvios, limparFiltros, listarEnvios, opcoesFiltro, type Filtros, type Visao } from "@/lib/consultas";
 import { dataValida, hojeEmPortoAlegre, somarDias } from "@/lib/regras";
+import { Cabecalho } from "@/components/Cabecalho";
 import { AtualizarSozinho } from "./AtualizarSozinho";
 import { BaixarLista } from "./BaixarLista";
 import { FormFiltros } from "./FormFiltros";
@@ -49,13 +50,9 @@ export default async function ListaVisao({ params, searchParams }: { params: Pro
 
   return (
     <main>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold sm:text-3xl">{VISOES[v].titulo}</h1>
-          <p className="mt-1 max-w-2xl text-suave">{VISOES[v].descricao}</p>
-        </div>
+      <Cabecalho titulo={VISOES[v].titulo} descricao={VISOES[v].descricao}>
         <BaixarLista consulta={qs({ visao: v })} total={total} destaque={v !== "triagem"} />
-      </header>
+      </Cabecalho>
 
       <FormFiltros
         caminho={`/equipe/${v}`}
@@ -106,7 +103,7 @@ export default async function ListaVisao({ params, searchParams }: { params: Pro
             <span className="text-suave sm:ml-2">Período rápido:</span>
             {atalhos.map((a) => (
               <Link key={a.rotulo} href={`/equipe/${v}?${qs({ de: a.de, ate: a.ate })}`} aria-current={f.de === a.de && f.ate === a.ate ? "true" : undefined}
-                className={`inline-flex min-h-9 items-center rounded-full border px-3 font-bold ${f.de === a.de && f.ate === a.ate ? "border-azul bg-azul text-white" : "border-linha text-marinho hover:border-azul"}`}>
+                className={f.de === a.de && f.ate === a.ate ? "chip-ativo" : "chip"}>
                 {a.rotulo}
               </Link>
             ))}

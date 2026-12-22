@@ -17,7 +17,7 @@ export default async function EditarMembro({ params }: { params: Promise<{ id: s
     "select id, nome, email, papel, ativo, senha_hash is not null as tem_senha from usuarios_equipe where id = $1", [id]);
   if (!nova && !atual) notFound();
   return (
-    <section className="max-w-xl">
+    <section className="mx-auto max-w-xl">
       <Link href="/equipe/cadastros/equipe" className="text-sm text-suave underline underline-offset-2">Voltar para a equipe</Link>
       <h2 className="mt-3 text-2xl font-bold">{nova ? "Adicionar pessoa à equipe" : atual!.nome}</h2>
       <FormMembro valores={atual ?? null} google={googleConfigurado()} souEu={atual?.id === eu.id} />

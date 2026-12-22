@@ -6,7 +6,7 @@ import { reabrir } from "./actions";
 export function Reabrir({ id, avisado }: { id: string; avisado: boolean }) {
   const [estado, aoEnviar, enviando] = useAcao(reabrir, {});
   return (
-    <form onSubmit={aoEnviar} className="rounded-2xl border border-linha bg-white p-4">
+    <form onSubmit={aoEnviar} className="cartao p-4">
       <input type="hidden" name="id" value={id} />
       <p className="text-sm text-suave">
         Decisão errada? O envio volta para a Triagem e pode ser decidido de novo.

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import QRCode from "qrcode";
+import { Cabecalho } from "@/components/Cabecalho";
 import { Logo } from "@/components/Logo";
 import { exigirEquipe } from "@/lib/sessao";
 import { CopiarMensagem, Imprimir } from "./Acoes";
@@ -38,13 +39,9 @@ export default async function Divulgacao() {
   return (
     <main>
       <div className="print:hidden">
-        <h1 className="text-3xl font-extrabold">Divulgação</h1>
-        <p className="mt-1 max-w-2xl text-suave">
-          Cartaz para imprimir e colar nas salas, e mensagem pronta para os grupos das turmas. O QR code leva para {curto}.
-        </p>
-        <div className="mt-5 flex flex-wrap gap-3">
+        <Cabecalho titulo="Divulgação" descricao={`Cartaz para imprimir e colar nas salas, e mensagem pronta para os grupos das turmas. O QR code leva para ${curto}.`}>
           <Imprimir />
-        </div>
+        </Cabecalho>
       </div>
 
       {/* Cartaz A4 */}
@@ -78,9 +75,9 @@ export default async function Divulgacao() {
         <p className="mt-1 text-center text-sm text-suave print:text-[11pt]">Seus documentos vão direto para a secretaria do programa. Não precisa mais entregar ao professor.</p>
       </article>
 
-      <section className="mt-10 max-w-2xl print:hidden">
-        <h2 className="text-xl font-bold">Mensagem para o WhatsApp das turmas</h2>
-        <pre className="mt-3 whitespace-pre-wrap rounded-2xl border border-linha bg-white p-4 font-sans text-sm">{mensagem}</pre>
+      <section className="mx-auto mt-10 max-w-[680px] print:hidden">
+        <h2 className="text-center text-xl font-bold">Mensagem para o WhatsApp das turmas</h2>
+        <pre className="mt-3 whitespace-pre-wrap cartao p-4 font-sans text-sm">{mensagem}</pre>
         <CopiarMensagem texto={mensagem} />
       </section>
     </main>

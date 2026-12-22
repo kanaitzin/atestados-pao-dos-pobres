@@ -7,7 +7,7 @@ export type ValoresMembro = { id: string; nome: string; email: string; papel: st
 export function FormMembro({ valores: v, google, souEu }: { valores: ValoresMembro | null; google: boolean; souEu: boolean }) {
   const [estado, aoEnviar, salvando] = useAcao(salvarMembro, {});
   return (
-    <form onSubmit={aoEnviar} className="mt-6 space-y-4 rounded-2xl border border-linha bg-white p-5">
+    <form onSubmit={aoEnviar} className="mt-6 space-y-4 cartao p-5">
       <input type="hidden" name="id" value={v?.id ?? ""} />
       <div>
         <label htmlFor="nome" className="rotulo">Nome</label>

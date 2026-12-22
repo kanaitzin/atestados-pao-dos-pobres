@@ -31,8 +31,8 @@ export function FormFiltros({ caminho, ativos, ativosExtras, busca, principais, 
 
   const campos = aberto ? "contents" : "hidden";
   return (
-    <form method="get" action={caminho} onSubmit={filtrar} role="search" aria-label="Filtrar a lista" className="mt-5 rounded-2xl border border-linha bg-white p-4">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.6fr_1fr_1fr_1.2fr_1.2fr_1.4fr_auto]">
+    <form method="get" action={caminho} onSubmit={filtrar} role="search" aria-label="Filtrar a lista" className="mt-5 cartao p-4">
+      <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.6fr_1fr_1fr_1.2fr_1.2fr_1.4fr_auto]">
         {busca}
         <div id={`${id}-principais`} className={`${campos} sm:contents`}>{principais}</div>
         <div className="flex items-end gap-2">
@@ -41,9 +41,9 @@ export function FormFiltros({ caminho, ativos, ativosExtras, busca, principais, 
         </div>
         <div id={`${id}-extras`} className={campos}>{extras}</div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+      <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2 text-sm">
         <button type="button" aria-expanded={aberto} aria-controls={`${id}-principais ${id}-extras`} onClick={() => setAberto((a) => !a)}
-          className="inline-flex min-h-9 items-center gap-2 rounded-full border border-linha px-3 font-bold text-marinho hover:border-azul">
+          className="chip">
           {aberto ? "Menos filtros" : "Mais filtros"}
           {ativos > 0 && <span className="rounded-full bg-azul px-2 text-xs text-white sm:hidden">{ativos}</span>}
           {ativosExtras > 0 && <span className="hidden rounded-full bg-azul px-2 text-xs text-white sm:inline">{ativosExtras}</span>}

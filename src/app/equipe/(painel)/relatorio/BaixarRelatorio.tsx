@@ -30,7 +30,7 @@ export function BaixarRelatorio({ mes, empresa, vazio }: { mes: string; empresa?
 export function BaixarDaEmpresa({ mes, chave, nome }: { mes: string; chave: string; nome: string }) {
   const { preparando, erro, baixar } = useBaixar();
   return (
-    <div className="md:text-right">
+    <div className="md:text-center">
       <div className="inline-flex gap-2">
         {[["pdf", "PDF"], ["xlsx", "Excel"]].map(([formato, rotulo]) => (
           <button key={formato} type="button" disabled={!!preparando} aria-label={`${rotulo} de ${nome}`}
@@ -40,7 +40,7 @@ export function BaixarDaEmpresa({ mes, chave, nome }: { mes: string; chave: stri
           </button>
         ))}
       </div>
-      {erro && <p role="alert" className="mt-1 max-w-60 rounded-lg bg-erro-fundo px-3 py-2 text-left text-erro md:ml-auto">{erro}</p>}
+      {erro && <p role="alert" className="mt-1 max-w-60 rounded-lg bg-erro-fundo px-3 py-2 text-left text-erro md:mx-auto">{erro}</p>}
     </div>
   );
 }
