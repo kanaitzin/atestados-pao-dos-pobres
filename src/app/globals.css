@@ -48,6 +48,7 @@ h1, h2, h3 { font-family: var(--font-titulo); color: var(--color-marinho); line-
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
+@keyframes correr { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
 @keyframes girar { to { transform: rotate(360deg); } }
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sair-do-envelope {

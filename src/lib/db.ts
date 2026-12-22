@@ -12,6 +12,9 @@ import { comNovaTentativa } from "./nova-tentativa";
  *  - com DATABASE_URL → Postgres do Supabase
  * Datas (tipo date) voltam sempre como texto "AAAA-MM-DD" para evitar erro de fuso.
  */
+/** O Postgres recusa o caractere nulo em textos: vindo de um endereço adulterado, derrubaria a tela. */
+const semNulo = (p: unknown[] = []) => p.map((v) => (typeof v === "string" ? v.replaceAll("\0", "") : v));
+
 export type Q = <T = Record<string, unknown>>(sql: string, params?: unknown[]) => Promise<T[]>;
 type Db = { query: Q; tx: <T>(fn: (q: Q) => Promise<T>) => Promise<T> };
 
@@ -30,10 +33,10 @@ async function criarPglite(): Promise<Db> {
   const dir = path.join(process.env.PASTA_DADOS || path.join(process.cwd(), ".data"), "pglite");
   fs.mkdirSync(dir, { recursive: true });
   const pg = new PGlite(dir, { parsers: { [DATE_OID]: (v: string) => v } });
-  const query: Q = async (sql, params) => (await pg.query(sql, params as unknown[])).rows as never;
+  const query: Q = async (sql, params) => (await pg.query(sql, semNulo(params))).rows as never;
   return {
     query,
-    tx: (fn) => pg.transaction((t) => fn(async (sql, params) => (await t.query(sql, params as unknown[])).rows as never)),
+    tx: (fn) => pg.transaction((t) => fn(async (sql, params) => (await t.query(sql, semNulo(params))).rows as never)),
   };
 }
 
@@ -59,10 +62,10 @@ async function criarPostgres(url: string): Promise<Db> {
     const { attachDatabasePool } = await import("@vercel/functions");
     attachDatabasePool(sql);
   }
-  const query: Q = async (text, params) => (await sql.unsafe(text, (params ?? []) as never[])) as never;
+  const query: Q = async (text, params) => (await sql.unsafe(text, semNulo(params) as never[])) as never;
   return {
     query,
-    tx: (fn) => sql.begin((t) => fn(async (text, params) => (await t.unsafe(text, (params ?? []) as never[])) as never)) as never,
+    tx: (fn) => sql.begin((t) => fn(async (text, params) => (await t.unsafe(text, semNulo(params) as never[])) as never)) as never,
   };
 }
 

@@ -121,8 +121,9 @@ export const termoDeBusca = (busca: string) => `%${busca.trim().replace(/[\\%_]/
 export const cpfNaBusca = (busca: string) => (/^[\d.\-\s]+$/.test(busca) && busca.replace(/\D/g, "").length >= 3 ? busca.replace(/\D/g, "").slice(0, 11) : null);
 
 /** O endereço pode repetir um parâmetro (?busca=a&busca=b): fica o primeiro valor. */
-export function limparFiltros(f: Record<string, string | string[] | undefined>): Filtros {
-  return Object.fromEntries(Object.entries(f).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]).filter(([, v]) => v)) as Filtros;
+/** Parâmetro repetido no endereço vira um só (o primeiro), e texto enorme é cortado. */
+export function limparFiltros<T = Filtros>(f: Record<string, string | string[] | undefined>): T {
+  return Object.fromEntries(Object.entries(f).map(([k, v]) => [k, (Array.isArray(v) ? v[0] : v)?.slice(0, 200)]).filter(([, v]) => v)) as T;
 }
 
 function montarWhere(visao: Visao | null, f: Filtros, params: unknown[]) {

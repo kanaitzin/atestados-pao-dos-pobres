@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { baixarResposta, mensagemDeErro } from "./baixar";
+import { baixarResposta, mensagemDeErro, prazoDoDownload } from "./baixar";
 
 /** Pede o arquivo ao servidor, dizendo que está preparando e, se falhar, o motivo. */
 export type Baixar = (url: string, rotulo: string, reserva: string) => void;
@@ -12,7 +12,7 @@ export function useBaixar() {
     setErro(null);
     setPreparando(rotulo);
     try {
-      await baixarResposta(await fetch(url), reserva);
+      await baixarResposta(await fetch(url, { signal: prazoDoDownload() }), reserva);
     } catch (e) {
       setErro(mensagemDeErro(e));
     } finally {

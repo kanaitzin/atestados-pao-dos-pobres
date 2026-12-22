@@ -3,7 +3,8 @@ vi.mock("server-only", () => ({}));
 import JSZip from "jszip";
 import { PDFDocument } from "pdf-lib";
 import type { LinhaEnvio } from "@/lib/consultas";
-import { montarRelatorio, semTravessao } from "./relatorio";
+import { fontesDeMedida, largurasDaTabela } from "./medidas";
+import { dataDoExcel, montarRelatorio, periodoEmTexto, semTravessao } from "./relatorio";
 import { ordenarEnvios } from "@/lib/consultas";
 import { dossieXlsx, relatorioXlsx } from "./xlsx";
 import { dossieDocx, relatorioDocx } from "./docx";
@@ -26,9 +27,40 @@ describe("documentos", () => {
   it("relatório tem os dias divididos por mês e nenhum travessão", () => {
     expect(r.porMes.meses).toEqual(["2026-11", "2026-12"]);
     expect(r.porMes.valores[0]).toEqual([3, 2]);
-    const tudo = [r.titulo, ...r.detalhes, ...r.linhas.flat(), r.fonte].join(" ");
+    const tudo = JSON.stringify(r);
     expect(tudo).not.toMatch(/[—–]| - /);
     expect(semTravessao("Turma A — manhã - B")).toBe("Turma A, manhã, B");
+  });
+
+  it("tira da tabela o que é igual em todas as linhas e diz no alto", () => {
+    expect(r.colunas.map((c) => c.titulo)).toEqual(["Nº", "Aprendiz", "Turma", "Documento", "Período", "Dias", "Recebido em", "Prazo", "Protocolo"]);
+    expect(r.linhas[0]).toHaveLength(9);
+    expect(r.detalhes[0]).toEqual({ rotulo: "Empresa", texto: "Empresa Modelo & Cia <teste>" });
+    expect(r.linhas[0][4]).toBe("28/11 a 02/12/2026");
+    expect(periodoEmTexto("2026-12-30", "2027-01-02")).toBe("30/12/2026 a 02/01/2027");
+    const misto = relatorio([linha(1, "Ana"), linha(2, "Bia", { empresa: "Alfa", no_prazo: false, status: "enviado" })]);
+    expect(misto.colunas).toHaveLength(11);
+    expect(misto.numeros.map((n) => n.valor)).toEqual([2, 10, 2, 1]);
+  });
+
+  it("protocolo, datas e prazo cabem inteiros na coluna, e a tabela na folha", async () => {
+    const f = await fontesDeMedida();
+    for (const x of [r, relatorio([linha(1, "Ana"), linha(2, "Maria das Dores Albuquerque Cavalcanti", { empresa: "Alfa", no_prazo: false, status: "enviado" })]), relatorio([linha(1, "A".repeat(300)), linha(2, "Bia")])]) {
+      const l = largurasDaTabela(x, f, 700, 8);
+      expect(l.reduce((s, n) => s + n, 0)).toBeCloseTo(700, 0);
+      if (x.linhas[0][1].length < 300) x.colunas.forEach((c, i) => c.fixa && x.linhas.forEach((y) => expect(f.normal.widthOfTextAtSize(y[i], 9)).toBeLessThan(l[i])));
+    }
+  });
+
+  it("Excel leva datas e números como valores, com total que acompanha o filtro", async () => {
+    const zip = await JSZip.loadAsync(await relatorioXlsx(r));
+    const sheet = await zip.file("xl/worksheets/sheet1.xml")!.async("string");
+    expect(dataDoExcel("2026-11-28")).toBe(46354);
+    expect(sheet).toMatch(/<c r="G9" s="\d+"><v>46354<\/v>/);
+    expect(sheet).toMatch(/<f>SUBTOTAL\(109,I9:I68\)<\/f><v>300<\/v>/);
+    expect(sheet).toContain('<autoFilter ref="A8:N68"/>');
+    const total = Number((await zip.file("xl/styles.xml")!.async("string")).match(/<cellXfs count="(\d+)"/)![1]);
+    for (const [, s] of sheet.matchAll(/ s="(\d+)"/g)) expect(Number(s)).toBeLessThan(total);
   });
 
   it("Excel abre como planilha válida, com logo e texto escapado", async () => {
@@ -84,7 +116,8 @@ describe("documentos", () => {
 
     it("separa a relação em blocos por empresa", () => {
       expect(r2.blocos.map((b) => b.inicio)).toEqual([0, 1]);
-      expect(r2.blocos[0].titulo).toBe("Empresa: Beta. 1 documento, 5 dias.");
+      expect(r2.blocos[0].titulo).toBe("Beta · 1 documento, 5 dias");
+      expect(r2.colunas.map((c) => c.titulo)).not.toContain("Empresa");
     });
 
     it("Excel completo tem a aba Documentos com a folha e links para os anexos", async () => {
@@ -95,7 +128,7 @@ describe("documentos", () => {
       expect(rels1).toContain('Target="anexos/001_ARQUIVO.jpg" TargetMode="External"');
       const sheet1 = await zip.file("xl/worksheets/sheet1.xml")!.async("string");
       expect(sheet1).toMatch(/location="'Documentos'!A\d+"/);
-      expect(sheet1).toContain("Empresa: Alfa");
+      expect(sheet1).toContain("Alfa · 1 documento, 5 dias");
       expect(await zip.file("xl/drawings/_rels/drawing2.xml.rels")!.async("string")).toContain("../media/doc1.jpg");
     });
 

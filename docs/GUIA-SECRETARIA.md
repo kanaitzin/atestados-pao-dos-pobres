@@ -63,7 +63,9 @@ Em todas as listas, no alto à direita, clique em **Baixar esta lista**:
 - **Com os documentos: PDF completo, Word completo, Excel completo** gera, com os filtros que estão na tela, a relação seguida da folha de cada documento (como no passo 2 acima), sem precisar marcar nada.
 - **Só a lista, sem os documentos: Excel, Word, PDF** gera só a relação.
 
-Os três saem no padrão ABNT (folha A4 deitada, margens de 3 cm em cima e à esquerda e de 2 cm embaixo e à direita, Times New Roman, página numerada no canto) e com o símbolo do Pão dos Pobres. No Excel, os dias de falta vêm separados por mês (um atestado de 30/10 a 02/11 conta dias em outubro e em novembro).
+Os três saem no padrão ABNT (folha A4 deitada, margens de 3 cm em cima e à esquerda e de 2 cm embaixo e à direita, Times New Roman, página numerada no canto) e com o símbolo do Pão dos Pobres. No alto vêm os números em destaque (documentos, dias, empresas e quantos chegaram fora do prazo). O que é igual em todas as linhas, como a situação ou a empresa, sai da tabela e aparece uma vez só no alto.
+
+No Excel, as datas e os números servem para ordenar, filtrar e somar: ao filtrar, o total embaixo acompanha. Quando a lista pega mais de um mês, os dias de falta vêm também separados por mês (um atestado de 30/10 a 02/11 conta dias em outubro e em novembro).
 
 O nome do arquivo leva os filtros escolhidos, por exemplo `Atestados - Aceitos - Empresa X - Suporte em TI - novembro de 2026.xlsx`. Sem período escolhido, leva a data em que foi emitido.
 
@@ -89,7 +91,7 @@ Em **Relatório mensal**, no menu, está a soma do mês por empresa: aprendizes,
 
 Em **Baixar relatório**:
 - **Um arquivo por empresa**: um ZIP com um arquivo para cada empresa. É o que vai para o RH: cada arquivo tem só os aprendizes daquela empresa. Mande a cada uma só o arquivo dela, nunca o ZIP inteiro.
-- **Resumo de todas as empresas**: só os totais, sem nomes de aprendizes, para uso interno.
+- **Resumo de todas as empresas**: só os totais, sem nomes de aprendizes, com a comparação com o mês anterior, para uso interno.
 
 Para uma empresa só, use os botões **PDF** e **Excel** na linha dela.
 

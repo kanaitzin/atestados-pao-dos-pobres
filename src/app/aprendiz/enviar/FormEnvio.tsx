@@ -48,6 +48,12 @@ function subir(destino: { url: string; metodo: string; headers: Record<string, s
     xhr.upload.onprogress = (ev) => ev.lengthComputable && onPct(Math.round((ev.loaded / ev.total) * 100));
     xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? ok() : falha(new Error(`O arquivo “${arquivo.name}” não subiu. Confira a internet e tente de novo.`)));
     xhr.onerror = () => falha(new Error("Sem conexão. Confira a internet e tente de novo."));
+    // Conexão que trava no meio: avisa, em vez de deixar a barra parada para sempre
+    let parada: ReturnType<typeof setTimeout>;
+    const vigiar = () => { clearTimeout(parada); parada = setTimeout(() => { xhr.abort(); falha(new Error("A internet está muito lenta e o envio parou. Tente de novo, de preferência no Wi-Fi.")); }, 60_000); };
+    xhr.upload.addEventListener("progress", vigiar);
+    xhr.addEventListener("loadend", () => clearTimeout(parada));
+    vigiar();
     xhr.send(arquivo);
   });
 }

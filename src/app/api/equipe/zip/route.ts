@@ -30,8 +30,8 @@ export async function POST(req: Request) {
 
 async function gerar(req: Request) {
   const u = await equipeAtual();
-  if (!u) return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });
-  const corpo = await req.json().catch(() => ({}));
+  if (!u) return NextResponse.json({ erro: "Sessão expirada. Entre de novo." }, { status: 401 });
+  const corpo = (await req.json().catch(() => null)) ?? {};
   const { ids, mover, formato, ordem, de, ate } = corpo as { ids: string[]; mover?: boolean; formato?: string; ordem?: string; de?: string; ate?: string };
   if (!Array.isArray(ids) || !ids.length || ids.length > 300) return NextResponse.json({ erro: "Selecione de 1 a 300 documentos." }, { status: 400 });
 
@@ -46,13 +46,13 @@ async function gerar(req: Request) {
     const r = montarRelatorio({
       lista: mover ? "Documentos enviados à empresa" : "Documentos selecionados",
       linhas: envios,
-      filtros: [],
+      filtros: ["documentos marcados na tela"],
+      notas: ["Depois da relação vem uma cópia de cada documento, na mesma ordem."],
       ordem: rotuloOrdem("retirada", ordemValida),
       geradoPor: u.nome,
       nomeArquivo: nomeBase,
       porEmpresa: porEmpresa(ordemValida),
     });
-    r.detalhes[1] = "Relação seguida de uma cópia de cada documento, na mesma ordem.";
     gerado = await gerarCompleto(formato, r, envios);
   } else {
     gerado = await zipPorTurma(envios, `${nomeBase}.zip`);
@@ -112,7 +112,7 @@ async function zipPorTurma(envios: Awaited<ReturnType<typeof enviosPorIds>>, nom
 /** PATCH { ids }: devolve documentos de Enviados à empresa para Aceitos. */
 export async function PATCH(req: Request) {
   const u = await equipeAtual();
-  if (!u) return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });
+  if (!u) return NextResponse.json({ erro: "Sessão expirada. Entre de novo." }, { status: 401 });
   const { ids } = (await req.json().catch(() => ({}))) as { ids?: unknown };
   const ok = (Array.isArray(ids) ? ids : []).filter((i): i is string => typeof i === "string" && /^[0-9a-f-]{36}$/.test(i));
   if (!ok.length) return NextResponse.json({ erro: "Selecione pelo menos um documento." }, { status: 400 });

@@ -1,7 +1,8 @@
 import "server-only";
-import { PDFDocument, PDFFont, PDFPage, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, type PDFFont, type PDFPage, StandardFonts, rgb } from "pdf-lib";
 import { LOGO_PNG_BASE64, LOGO_PROPORCAO } from "./logo";
-import { INSTITUICAO, SEM_LINHAS, SETOR, fichaDoEnvio, semTravessao, tituloDoAnexo, type Relatorio } from "./relatorio";
+import { TAM_TABELA, grupos, largurasDaTabela, quebrar, winAnsi, type Fontes } from "./medidas";
+import { INSTITUICAO, SEM_LINHAS, SETOR, fichaDoEnvio, pedeAtencao, tituloDoAnexo, type Relatorio } from "./relatorio";
 import type { EnvioComAnexos } from "./anexos";
 
 const CM = 72 / 2.54;
@@ -10,133 +11,168 @@ const TINTA = rgb(0.106, 0.165, 0.239);
 const LINHA = rgb(0.84, 0.88, 0.92);
 const CABECALHO = rgb(0.89, 0.933, 0.969);
 const BLOCO = rgb(0.80, 0.87, 0.94);
+const ZEBRA = rgb(0.965, 0.98, 0.992);
+const AZUL = rgb(0, 0.349, 0.576);
+const SUAVE = rgb(0.357, 0.42, 0.502);
+const ALERTA = rgb(0.659, 0.137, 0.106);
+const ALERTA_FUNDO = rgb(0.984, 0.902, 0.894);
 
 // Margens ABNT: 3 cm em cima e à esquerda, 2 cm embaixo e à direita
 const PAISAGEM: [number, number] = [29.7 * CM, 21 * CM];
 const RETRATO: [number, number] = [21 * CM, 29.7 * CM];
 const M = { cima: 3 * CM, esquerda: 3 * CM, baixo: 2 * CM, direita: 2 * CM };
 
-type Fontes = { normal: PDFFont; negrito: PDFFont };
-
-/** As fontes padrão do PDF usam WinAnsi: troca o que não existe nela, para nunca quebrar a geração. */
-const winAnsi = (t: string) =>
-  semTravessao(t).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[^\x20-\x7E -ÿ]/g, "?");
-
-function quebrar(texto: string, fonte: PDFFont, tamanho: number, largura: number): string[] {
-  const linhas: string[] = [];
-  for (const paragrafo of texto.split("\n").map(winAnsi)) {
-    let atual = "";
-    for (const palavra of paragrafo.split(" ")) {
-      const tentativa = atual ? `${atual} ${palavra}` : palavra;
-      if (fonte.widthOfTextAtSize(tentativa, tamanho) <= largura || !atual) atual = tentativa;
-      else { linhas.push(atual); atual = palavra; }
-      // Palavra maior que a coluna: corta em pedaços
-      while (fonte.widthOfTextAtSize(atual, tamanho) > largura && atual.length > 1) {
-        let n = atual.length - 1;
-        while (n > 1 && fonte.widthOfTextAtSize(atual.slice(0, n), tamanho) > largura) n--;
-        linhas.push(atual.slice(0, n));
-        atual = atual.slice(n);
-      }
-    }
-    linhas.push(atual);
-  }
-  return linhas;
-}
-
-function numerar(doc: PDFDocument, f: Fontes) {
-  // Numeração no canto superior direito, a 2 cm das bordas (a capa também conta, como manda a ABNT)
-  doc.getPages().forEach((p, i) => {
+/** Número da página no canto superior direito, a 2 cm da borda (a primeira também conta), e o aviso embaixo. */
+function numerar(doc: PDFDocument, f: Fontes, r: Relatorio, nossas: Set<PDFPage>) {
+  const paginas = doc.getPages();
+  paginas.forEach((p, i) => {
     const { width, height } = p.getSize();
-    const t = String(i + 1);
-    p.drawText(t, { x: width - 2 * CM - f.normal.widthOfTextAtSize(t, 10), y: height - 2 * CM, size: 10, font: f.normal, color: TINTA });
+    const t = `Página ${i + 1} de ${paginas.length}`;
+    p.drawText(t, { x: width - M.direita - f.normal.widthOfTextAtSize(t, 10), y: height - 2 * CM, size: 10, font: f.normal, color: TINTA });
+    if (!nossas.has(p)) return; // folha do próprio documento enviado
+    const aviso = winAnsi(r.rodape);
+    p.drawText(aviso, { x: (width - f.normal.widthOfTextAtSize(aviso, 8)) / 2, y: 1.1 * CM, size: 8, font: f.normal, color: SUAVE });
   });
 }
 
+/** Logo ao lado do título, os números em destaque e, embaixo, filtros, ordem e quem emitiu. */
 async function cabecalho(doc: PDFDocument, p: PDFPage, f: Fontes, r: Relatorio): Promise<number> {
   const { width, height } = p.getSize();
-  const logo = await doc.embedPng(Buffer.from(LOGO_PNG_BASE64, "base64"));
-  const larguraLogo = 3.2 * CM;
-  let y = height - M.cima;
-  p.drawImage(logo, { x: (width - larguraLogo) / 2, y: y - larguraLogo * LOGO_PROPORCAO, width: larguraLogo, height: larguraLogo * LOGO_PROPORCAO });
-  y -= larguraLogo * LOGO_PROPORCAO + 14;
-  const centro = (t: string, fonte: PDFFont, tam: number) => {
-    const s = winAnsi(t);
-    p.drawText(s, { x: (width - fonte.widthOfTextAtSize(s, tam)) / 2, y, size: tam, font: fonte, color: MARINHO });
-    y -= tam * 1.5;
-  };
-  centro(INSTITUICAO, f.negrito, 12);
-  centro(SETOR, f.normal, 12);
-  y -= 6;
-  centro(r.titulo, f.negrito, 12);
-  y -= 4;
   const largura = width - M.esquerda - M.direita;
-  for (const d of r.detalhes) {
-    for (const l of quebrar(d, f.normal, 12, largura)) {
-      p.drawText(l, { x: M.esquerda, y, size: 12, font: f.normal, color: TINTA });
-      y -= 18; // entrelinha 1,5
-    }
+  const logo = await doc.embedPng(Buffer.from(LOGO_PNG_BASE64, "base64"));
+  const larguraLogo = 3.2 * CM, alturaLogo = larguraLogo * LOGO_PROPORCAO;
+  const topo = height - M.cima + 8;
+  p.drawImage(logo, { x: M.esquerda, y: topo - alturaLogo, width: larguraLogo, height: alturaLogo });
+
+  const x = M.esquerda + larguraLogo + 16;
+  let y = topo - 9;
+  p.drawText(winAnsi(`${INSTITUICAO} · ${SETOR}`), { x, y, size: 9, font: f.normal, color: SUAVE });
+  y -= 20;
+  p.drawText(winAnsi(r.titulo), { x, y, size: 16, font: f.negrito, color: MARINHO });
+  for (const l of quebrar(r.lista, f.normal, 12, largura - larguraLogo - 16)) {
+    y -= 16;
+    p.drawText(l, { x, y, size: 12, font: f.normal, color: TINTA });
   }
-  return y - 6;
+  y = Math.min(y - 14, topo - alturaLogo - 10);
+
+  const vao = 8, larg = (largura - vao * (r.numeros.length - 1)) / r.numeros.length, alt = 40;
+  r.numeros.forEach((n, i) => {
+    const atencao = n.alerta && n.valor > 0;
+    const x0 = M.esquerda + i * (larg + vao);
+    const centro = (t: string, fonte: PDFFont, tam: number, yy: number, color: typeof TINTA) =>
+      p.drawText(t, { x: x0 + (larg - fonte.widthOfTextAtSize(t, tam)) / 2, y: yy, size: tam, font: fonte, color });
+    p.drawRectangle({ x: x0, y: y - alt, width: larg, height: alt, color: atencao ? ALERTA_FUNDO : CABECALHO });
+    centro(String(n.valor), f.negrito, 18, y - 20, atencao ? ALERTA : MARINHO);
+    centro(winAnsi(n.rotulo), f.normal, 9, y - 33, TINTA);
+  });
+  y -= alt + 15;
+
+  // Um ao lado do outro enquanto cabem; o que não cabe desce inteiro
+  let xd = M.esquerda;
+  for (const d of r.detalhes) {
+    const rotulo = winAnsi(`${d.rotulo}: `), largRotulo = f.negrito.widthOfTextAtSize(rotulo, 10);
+    const [inicio, ...resto] = quebrar(`${d.texto}.`, f.normal, 10, largura - largRotulo);
+    const larg = largRotulo + f.normal.widthOfTextAtSize(inicio, 10);
+    if (xd > M.esquerda && (resto.length || xd + larg > M.esquerda + largura)) { xd = M.esquerda; y -= 13; }
+    p.drawText(rotulo, { x: xd, y, size: 10, font: f.negrito, color: TINTA });
+    p.drawText(inicio, { x: xd + largRotulo, y, size: 10, font: f.normal, color: TINTA });
+    xd += larg + 14;
+    for (const l of resto) { y -= 13; p.drawText(l, { x: M.esquerda + largRotulo, y, size: 10, font: f.normal, color: TINTA }); xd = M.esquerda + largura; }
+  }
+  y -= 13;
+  return y + 3;
 }
 
-/** Tabela com quebra de linha nas células e o cabeçalho repetido em cada página. */
-async function tabela(doc: PDFDocument, f: Fontes, r: Relatorio, primeira: PDFPage, yInicial: number) {
+/**
+ * Tabela com quebra de linha nas células e o cabeçalho repetido em cada página.
+ * A última linha, o total, a fonte e as notas ficam sempre juntos: nunca sobra um total sozinho numa folha.
+ */
+function tabela(doc: PDFDocument, f: Fontes, r: Relatorio, primeira: PDFPage, yInicial: number) {
   const [w, h] = PAISAGEM;
   const largura = w - M.esquerda - M.direita;
-  const somaPesos = r.colunas.reduce((s, c) => s + c.peso, 0);
-  const larguras = r.colunas.map((c) => (c.peso / somaPesos) * largura);
-  const TAM = 9, ALT = TAM * 1.25, PAD = 3;
+  const TAM = TAM_TABELA, ALT = TAM * 1.25, PAD = 4;
+  const larguras = largurasDaTabela(r, f, largura, 2 * PAD);
+  const xs = larguras.map((_, i) => M.esquerda + larguras.slice(0, i).reduce((s, l) => s + l, 0));
+  const maximos = r.colunas.map((c, i) => (c.barra ? Math.max(1, ...r.linhas.map((l) => Number(l[i]))) : 0));
+  const grupo = grupos(r.linhas);
   let p = primeira, y = yInicial;
 
-  const linhaTabela = (celulas: string[], fonte: PDFFont, fundo?: typeof CABECALHO) => {
-    const quebras = celulas.map((c, i) => quebrar(c, fonte, TAM, larguras[i] - 2 * PAD));
-    const altura = Math.max(...quebras.map((q) => q.length)) * ALT + 2 * PAD;
-    return { quebras, altura, fonte, fundo };
+  type Linha = { quebras: string[][]; altura: number; negrito?: boolean; fundo?: typeof CABECALHO; valores: string[]; dados?: boolean };
+  const montar = (valores: string[], opcoes: Partial<Linha> = {}): Linha => {
+    const quebras = valores.map((c, i) => quebrar(c, opcoes.negrito || r.colunas[i].alerta ? f.negrito : f.normal, TAM, larguras[i] - 2 * PAD + 0.5));
+    return { quebras, altura: Math.max(...quebras.map((q) => q.length)) * ALT + 2 * PAD, valores, ...opcoes };
   };
-  const desenhar = (l: ReturnType<typeof linhaTabela>) => {
-    let x = M.esquerda;
-    if (l.fundo) p.drawRectangle({ x, y: y - l.altura, width: largura, height: l.altura, color: l.fundo });
-    l.quebras.forEach((linhas, i) => {
-      linhas.forEach((t, k) => {
-        const tx = r.colunas[i].direita ? x + larguras[i] - PAD - l.fonte.widthOfTextAtSize(t, TAM) : x + PAD;
-        p.drawText(t, { x: tx, y: y - PAD - TAM - k * ALT + 2, size: TAM, font: l.fonte, color: TINTA });
+  const desenhar = (l: Linha, riscoDe = 0) => {
+    if (l.fundo) p.drawRectangle({ x: M.esquerda, y: y - l.altura, width: largura, height: l.altura, color: l.fundo });
+    l.quebras.forEach((textos, i) => {
+      const c = r.colunas[i];
+      const atencao = l.dados && c.alerta && pedeAtencao(l.valores[i]);
+      const fonte = l.negrito || atencao ? f.negrito : f.normal;
+      const alto = (l.altura - textos.length * ALT) / 2; // no meio da linha
+      // Com barra: o número fica à esquerda, e a barra ao lado dele
+      const faixa = c.barra ? 26 : larguras[i];
+      textos.forEach((t, k) => {
+        const x = c.centro || (c.barra && l.dados) || (c.barra && l.valores === r.total) ? xs[i] + (faixa - fonte.widthOfTextAtSize(t, TAM)) / 2 : xs[i] + PAD;
+        p.drawText(t, { x, y: y - alto - TAM - k * ALT + 1.5, size: TAM, font: fonte, color: atencao ? ALERTA : TINTA });
       });
-      x += larguras[i];
+      if (c.barra && l.dados && Number(l.valores[i]) > 0) {
+        p.drawRectangle({ x: xs[i] + faixa + 2, y: y - l.altura / 2 - 3.5, width: ((larguras[i] - faixa - 2 - PAD) * Number(l.valores[i])) / maximos[i], height: 7, color: AZUL });
+      }
     });
-    p.drawLine({ start: { x: M.esquerda, y: y - l.altura }, end: { x: M.esquerda + largura, y: y - l.altura }, thickness: 0.6, color: LINHA });
+    p.drawLine({ start: { x: xs[riscoDe], y: y - l.altura }, end: { x: M.esquerda + largura, y: y - l.altura }, thickness: 0.6, color: LINHA });
     y -= l.altura;
   };
-  const topo = linhaTabela(r.colunas.map((c) => c.titulo), f.negrito, CABECALHO);
-  desenhar(topo);
+  const topo = montar(r.colunas.map((c) => c.titulo), { negrito: true, fundo: CABECALHO });
+  const virar = () => {
+    p = doc.addPage(PAISAGEM);
+    // De que relatório é esta folha, na mesma linha do número da página
+    const [dizer] = quebrar(`${r.titulo} · ${r.lista}`, f.normal, 10, largura - 90);
+    p.drawText(dizer, { x: M.esquerda, y: h - 2 * CM, size: 10, font: f.normal, color: SUAVE });
+    y = h - M.cima + 8;
+  };
+
+  const notas = r.notas.flatMap((n) => quebrar(n, f.normal, 9, largura));
+  const total = r.total && r.linhas.length ? montar(r.total, { negrito: true, fundo: BLOCO }) : null;
+  const alturaFinal = (total?.altura ?? 0) + 18 + (notas.length ? notas.length * 11.5 + 6 : 0);
   const blocoEm = new Map(r.blocos.map((b) => [b.inicio, b.titulo]));
-  for (const [i, celulas] of r.linhas.entries()) {
-    const l = linhaTabela(celulas, f.normal);
+
+  desenhar(topo);
+  let nomeDoGrupo: string[] = [];
+  r.linhas.forEach((celulas, i) => {
+    if (celulas[0]) nomeDoGrupo = celulas;
+    const opcoes = { dados: true, fundo: grupo[i] % 2 ? ZEBRA : undefined };
+    let l = montar(celulas, opcoes);
     const titulo = blocoEm.get(i);
-    const alturaBloco = titulo ? TAM * 1.25 + 2 * PAD + 4 : 0;
-    if (y - l.altura - alturaBloco < M.baixo + 30) {
-      p = doc.addPage(PAISAGEM);
-      y = h - M.cima;
+    const alturaBloco = titulo ? TAM * 1.25 + 2 * PAD + 2 : 0;
+    if (y - l.altura - alturaBloco - (i === r.linhas.length - 1 ? alturaFinal : 0) < M.baixo) {
+      virar();
       desenhar(topo);
+      // A pessoa que continua de uma folha para a outra aparece de novo com o nome
+      if (r.agrupado && !celulas[0]) l = montar(celulas.map((c, k) => (k === 1 ? `${nomeDoGrupo[1]} (continuação)` : k < 3 ? nomeDoGrupo[k] : c)), opcoes);
     }
     if (titulo) {
       // Linha da empresa, de ponta a ponta da tabela
       p.drawRectangle({ x: M.esquerda, y: y - alturaBloco, width: largura, height: alturaBloco, color: BLOCO });
-      p.drawText(winAnsi(titulo), { x: M.esquerda + PAD, y: y - alturaBloco + PAD + 3, size: TAM + 1, font: f.negrito, color: MARINHO });
+      p.drawText(winAnsi(titulo), { x: M.esquerda + PAD, y: y - alturaBloco + PAD + 2.5, size: TAM + 1, font: f.negrito, color: MARINHO });
       y -= alturaBloco;
     }
-    desenhar(l);
-  }
+    // Entre documentos da mesma pessoa, o risco começa na coluna do documento
+    desenhar(l, r.agrupado && r.linhas[i + 1]?.[0] === "" ? 3 : 0);
+  });
   if (!r.linhas.length) {
-    p.drawText(winAnsi(r.vazio ?? SEM_LINHAS), { x: M.esquerda + PAD, y: y - 14, size: 10, font: f.normal, color: TINTA });
-    y -= 20;
+    const t = winAnsi(r.vazio ?? SEM_LINHAS);
+    p.drawText(t, { x: M.esquerda + (largura - f.normal.widthOfTextAtSize(t, 11)) / 2, y: y - 26, size: 11, font: f.normal, color: TINTA });
+    y -= 44;
+    p.drawLine({ start: { x: M.esquerda, y }, end: { x: M.esquerda + largura, y }, thickness: 0.6, color: LINHA });
   }
-  if (r.total) {
-    const l = linhaTabela(r.total, f.negrito, BLOCO);
-    if (y - l.altura < M.baixo + 30) { p = doc.addPage(PAISAGEM); y = h - M.cima; desenhar(topo); }
-    desenhar(l);
+  if (total) desenhar(total);
+  y -= 13;
+  p.drawText(winAnsi(r.fonte), { x: M.esquerda, y, size: 10, font: f.normal, color: TINTA });
+  y -= 6;
+  for (const n of notas) {
+    y -= 11.5;
+    p.drawText(n, { x: M.esquerda, y, size: 9, font: f.normal, color: SUAVE });
   }
-  if (y < M.baixo + 20) { p = doc.addPage(PAISAGEM); y = h - M.cima; }
-  p.drawText(winAnsi(r.fonte), { x: M.esquerda, y: y - 14, size: 10, font: f.normal, color: TINTA });
 }
 
 async function novoDocumento(r: Relatorio) {
@@ -146,13 +182,13 @@ async function novoDocumento(r: Relatorio) {
   doc.setCreator("Sistema de Atestados");
   const f = { normal: await doc.embedFont(StandardFonts.TimesRoman), negrito: await doc.embedFont(StandardFonts.TimesRomanBold) };
   const p = doc.addPage(PAISAGEM);
-  await tabela(doc, f, r, p, await cabecalho(doc, p, f, r));
-  return { doc, f };
+  tabela(doc, f, r, p, await cabecalho(doc, p, f, r));
+  return { doc, f, nossas: new Set(doc.getPages()) };
 }
 
 export async function relatorioPdf(r: Relatorio): Promise<Uint8Array> {
-  const { doc, f } = await novoDocumento(r);
-  numerar(doc, f);
+  const { doc, f, nossas } = await novoDocumento(r);
+  numerar(doc, f, r, nossas);
   return doc.save();
 }
 
@@ -162,13 +198,14 @@ export async function relatorioPdf(r: Relatorio): Promise<Uint8Array> {
  * Fotos ocupam uma página A4 em pé; PDFs entram com as próprias páginas.
  */
 export async function dossiePdf(r: Relatorio, itens: EnvioComAnexos[]): Promise<Uint8Array> {
-  const { doc, f } = await novoDocumento(r);
+  const { doc, f, nossas } = await novoDocumento(r);
   const [w, h] = RETRATO;
   const larguraUtil = w - M.esquerda - M.direita;
 
   /** Página em pé com o título e a ficha do envio; devolve onde o conteúdo pode começar. */
   const paginaComFicha = (titulo: string, ficha: string) => {
     const p = doc.addPage(RETRATO);
+    nossas.add(p);
     let y = h - M.cima;
     for (const t of quebrar(titulo, f.negrito, 12, larguraUtil)) {
       p.drawText(t, { x: M.esquerda, y, size: 12, font: f.negrito, color: MARINHO });
@@ -215,6 +252,6 @@ export async function dossiePdf(r: Relatorio, itens: EnvioComAnexos[]): Promise<
       }
     }
   }
-  numerar(doc, f);
+  numerar(doc, f, r, nossas);
   return doc.save();
 }

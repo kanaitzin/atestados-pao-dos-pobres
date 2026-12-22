@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { query } from "@/lib/db";
-import { cpfNaBusca, semAcento, termoDeBusca } from "@/lib/consultas";
+import { cpfNaBusca, limparFiltros, semAcento, termoDeBusca } from "@/lib/consultas";
 import { exigirEquipe } from "@/lib/sessao";
 import { formatarCpf, formatarData, plural } from "@/lib/regras";
 import { Aviso } from "../Aviso";
@@ -15,7 +15,7 @@ type P = { busca?: string; turma?: string; inativos?: string; ok?: string; erro?
 
 export default async function Aprendizes({ searchParams }: { searchParams: Promise<P> }) {
   await exigirEquipe();
-  const f = await searchParams;
+  const f: P = limparFiltros(await searchParams);
   const params: unknown[] = [];
   const cond: string[] = [];
   if (!f.inativos) cond.push("a.ativo");

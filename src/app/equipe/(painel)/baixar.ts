@@ -16,6 +16,10 @@ export async function baixarResposta(r: Response, reserva: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+/** O servidor desiste em 2 minutos; o navegador, um pouco depois, para a tela não ficar em "Preparando…" para sempre. */
+export const prazoDoDownload = () => AbortSignal.timeout(150_000);
+
 /** Erro de rede do navegador ("Failed to fetch") em português. */
 export const mensagemDeErro = (e: unknown) =>
-  e instanceof TypeError ? "Sem conexão. Confira a internet e tente de novo." : (e as Error).message;
+  (e as Error)?.name === "TimeoutError" ? "Demorou demais para preparar o arquivo. Escolha um período menor e tente de novo."
+    : e instanceof TypeError ? "Sem conexão. Confira a internet e tente de novo." : (e as Error).message;

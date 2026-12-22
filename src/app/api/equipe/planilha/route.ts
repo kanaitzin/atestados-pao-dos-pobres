@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { VISOES, listarEnvios, opcoesFiltro, porEmpresa, rotuloOrdem, type Filtros, type LinhaEnvio, type Visao } from "@/lib/consultas";
+import { VISOES, limparFiltros, listarEnvios, opcoesFiltro, porEmpresa, rotuloOrdem, type Filtros, type LinhaEnvio, type Visao } from "@/lib/consultas";
 import { query } from "@/lib/db";
 import { registrar } from "@/lib/auditoria";
 import { equipeAtual } from "@/lib/sessao";
@@ -38,7 +38,7 @@ function nomeDaLista(visao: Visao, f: Filtros, o: Opcoes) {
 function filtrosEmTexto(f: Filtros, o: Opcoes) {
   const t: string[] = [];
   if (f.busca) t.push(`busca "${f.busca}"`);
-  if (f.de || f.ate) t.push(`período ${f.de ? `de ${formatarData(f.de)}` : ""}${f.de && f.ate ? " " : ""}${f.ate ? `até ${formatarData(f.ate)}` : ""}`);
+  if (f.de || f.ate) t.push(f.de && f.ate ? `período de ${formatarData(f.de)} a ${formatarData(f.ate)}` : f.de ? `a partir de ${formatarData(f.de)}` : `até ${formatarData(f.ate!)}`);
   if (nome(o.cursos, f.curso)) t.push(`curso ${nome(o.cursos, f.curso)}`);
   if (nome(o.turmas, f.turma)) t.push(`turma ${nome(o.turmas, f.turma)}`);
   if (f.turno && TURNOS[f.turno]) t.push(`turno ${TURNOS[f.turno].toLowerCase()}`);
@@ -86,8 +86,8 @@ export async function GET(req: Request) {
 
 async function gerar(req: Request) {
   const u = await equipeAtual();
-  if (!u) return NextResponse.json({ erro: "Sessão expirada." }, { status: 401 });
-  const p = Object.fromEntries(new URL(req.url).searchParams) as Filtros & { visao?: string; formato?: string };
+  if (!u) return NextResponse.json({ erro: "Sessão expirada. Entre de novo." }, { status: 401 });
+  const p = limparFiltros<Filtros & { visao?: string; formato?: string }>(Object.fromEntries(new URL(req.url).searchParams));
   if (!dataValida(p.de)) delete p.de;
   if (!dataValida(p.ate)) delete p.ate;
   const visao = (p.visao && p.visao in VISOES ? p.visao : "retirada") as Visao;

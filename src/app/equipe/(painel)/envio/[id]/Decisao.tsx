@@ -39,6 +39,8 @@ export function Decisao({ id, aoDecidir }: { id: string; aoDecidir?: (decisao: s
           Depois de decidir, abrir o próximo da fila
         </label>
       )}
+      {/* Em cima dos botões: embaixo, em tela baixa, o aviso ficaria fora da vista */}
+      {estado.erro && <p role="alert" className="rounded-xl bg-erro-fundo px-4 py-3 text-sm text-erro">{estado.erro}</p>}
       {!modo ? (
         <div className="grid gap-2">
           <button name="decisao" value="aceito" disabled={parado} className="botao w-full bg-ok text-white hover:bg-ok/90">
@@ -69,7 +71,6 @@ export function Decisao({ id, aoDecidir }: { id: string; aoDecidir?: (decisao: s
           </div>
         </div>
       )}
-      {estado.erro && <p role="alert" className="rounded-xl bg-erro-fundo px-4 py-3 text-sm text-erro">{estado.erro}</p>}
     </form>
   );
 }

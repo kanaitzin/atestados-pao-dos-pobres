@@ -3,7 +3,7 @@ import { listarDoMes } from "@/lib/consultas";
 import { direto, entregar, falhaAoGerar } from "@/lib/documentos/entrega";
 import { relatorioDaEmpresa, resumoDoMes, umArquivoPorEmpresa } from "@/lib/documentos/mensal";
 import { ehSimples, gerarSimples } from "@/lib/documentos/pacote";
-import { apurarMes, mesValido, pendentesDoMes, totais } from "@/lib/relatorio-mensal";
+import { apurarMes, mesAnterior, mesValido, pendentesDoMes, totais } from "@/lib/relatorio-mensal";
 import { registrar } from "@/lib/auditoria";
 import { equipeAtual } from "@/lib/sessao";
 
@@ -36,7 +36,7 @@ async function gerar(req: Request) {
   // Quem baixou fica na auditoria: os relatórios por empresa têm nomes de aprendizes
   const anotar = (oQue: string, documentos: number) =>
     registrar({ usuarioId: u.id, entidade: "download", acao: "baixar", depois: { lista: "Relatório mensal", mes: mes.split("-").reverse().join("/"), empresa: oQue, documentos, formato } });
-  if (tipo === "resumo") return direto(await gerarSimples(resumoDoMes(empresas, mes, u.nome, pendentesDoMes(envios)), formato));
+  if (tipo === "resumo") return direto(await gerarSimples(resumoDoMes(empresas, mes, u.nome, pendentesDoMes(envios), apurarMes(await listarDoMes(mesAnterior(mes)), mesAnterior(mes))), formato));
   if (!empresas.length) return recusar("Nenhum documento aceito neste mês.", 404);
   if (tipo === "empresas") {
     await anotar("Todas, um arquivo por empresa", totais(empresas).documentos);

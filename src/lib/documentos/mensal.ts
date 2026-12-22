@@ -1,90 +1,120 @@
 import "server-only";
 import JSZip from "jszip";
 import { montarNome } from "@/lib/nome-arquivo";
-import { formatarData, hojeEmPortoAlegre, plural } from "@/lib/regras";
-import { limitesDoMes, nomeDoMes, totais, type DocumentoDoMes, type EmpresaDoMes } from "@/lib/relatorio-mensal";
+import { hojeEmPortoAlegre, plural } from "@/lib/regras";
+import { SEM_EMPRESA, limitesDoMes, mesAnterior, nomeDoMes, totais, type EmpresaDoMes } from "@/lib/relatorio-mensal";
 import { gerarSimples, type ArquivoGerado, type FormatoSimples } from "./pacote";
-import { emitidoEm, fonteDoSistema, semTravessao, type Relatorio } from "./relatorio";
+import { COM_NOMES, SEM_NOMES, dataDoExcel, emitidoEm, fonteDoSistema, periodoEmTexto, prazoEmTexto, semTravessao, type Relatorio } from "./relatorio";
 
 const COMO_CONTA = "Entram os documentos aceitos pela secretaria. São contados os dias corridos dentro do mês, e um dia com dois documentos conta uma vez só.";
-/** Quem mandou muitos documentos continua na linha seguinte, para a linha caber na folha. */
-const DOCS_POR_LINHA = 10;
+const FORA_DO_PRAZO = "Fora do prazo: documento enviado depois de 48 horas da data dele.";
 
-const somaEmTexto = (t: { aprendizes: number; documentos: number; dias: number; foraDoPrazo: number }) =>
-  `${plural(t.aprendizes, "aprendiz", "aprendizes")}, ${plural(t.documentos, "documento", "documentos")}, ${plural(t.dias, "dia", "dias")} de afastamento no mês e ${plural(t.foraDoPrazo, "envio", "envios")} fora do prazo de 48 horas`;
+const numeros = (t: { aprendizes: number; documentos: number; dias: number; foraDoPrazo: number }) => [
+  { rotulo: t.aprendizes === 1 ? "Aprendiz" : "Aprendizes", valor: t.aprendizes },
+  { rotulo: t.documentos === 1 ? "Documento" : "Documentos", valor: t.documentos },
+  { rotulo: "Dias de afastamento no mês", valor: t.dias },
+  { rotulo: "Fora do prazo de 48 horas", valor: t.foraDoPrazo, alerta: true },
+];
 
-const referencia = (mes: string) =>
-  `Mês de referência: ${nomeDoMes(mes)}${hojeEmPortoAlegre() <= limitesDoMes(mes).ate ? ", ainda em andamento: os totais podem mudar" : ""}.`;
+const andamento = (mes: string) => (hojeEmPortoAlegre() <= limitesDoMes(mes).ate ? ["O mês ainda está em andamento: os totais podem mudar."] : []);
+const maiuscula = (t: string) => t[0].toUpperCase() + t.slice(1);
 
-const documentoEmTexto = (d: DocumentoDoMes) =>
-  `${d.tipo}, ${d.data_inicio === d.data_fim ? formatarData(d.data_inicio) : `${formatarData(d.data_inicio)} a ${formatarData(d.data_fim)}`}, ${plural(d.dias, "dia", "dias")}${d.parcial ? " neste mês" : ""}${d.no_prazo ? "" : ", fora do prazo"} (${d.protocolo})`;
-
-const base = (geradoPor: string) => ({ blocos: [], fonte: fonteDoSistema(), emitido: emitidoEm(geradoPor) });
-
-/** Um relatório por empresa, para mandar ao RH dela: uma linha por aprendiz. */
+/** Um relatório por empresa, para mandar ao RH dela: uma linha por documento, juntas por aprendiz. */
 export function relatorioDaEmpresa(empresa: EmpresaDoMes, mes: string, geradoPor: string): Relatorio {
-  const { emitido, ...resto } = base(geradoPor);
-  const linhas = empresa.aprendizes.flatMap((a, i) => {
-    const partes = Array.from({ length: Math.ceil(a.documentos.length / DOCS_POR_LINHA) }, (_, k) => a.documentos.slice(k * DOCS_POR_LINHA, (k + 1) * DOCS_POR_LINHA));
-    return partes.map((docs, k) => {
-      const texto = docs.map((d) => semTravessao(documentoEmTexto(d))).join("\n");
-      return k
-        ? ["", `${semTravessao(a.nome)} (continuação)`, "", texto, "", ""]
-        : [String(i + 1), semTravessao(a.nome), semTravessao(a.turma ?? "Sem turma"), texto, String(a.dias), String(a.foraDoPrazo)];
-    });
-  });
   const t = totais([empresa]);
+  const parcial = empresa.aprendizes.some((a) => a.documentos.some((d) => d.parcial));
+  const linhas = empresa.aprendizes.flatMap((a, i) => a.documentos.map((d, k) => [
+    ...(k ? ["", "", ""] : [String(i + 1), a.nome, a.turma ?? "Sem turma"]),
+    d.tipo, `${periodoEmTexto(d.data_inicio, d.data_fim)}${d.parcial ? " *" : ""}`, String(d.dias), prazoEmTexto(d.no_prazo), d.protocolo, k ? "" : String(a.dias),
+  ].map(semTravessao)));
   return {
-    ...resto,
-    titulo: "RELATÓRIO MENSAL DE AFASTAMENTOS",
-    lista: `${empresa.nome}, ${nomeDoMes(mes)}`,
-    detalhes: [`Empresa: ${empresa.nome}. ${referencia(mes)}`, `Total: ${somaEmTexto(t)}.`, COMO_CONTA, emitido].map(semTravessao),
+    titulo: "Relatório mensal de afastamentos",
+    lista: semTravessao(`${empresa.nome} · ${maiuscula(nomeDoMes(mes))}`),
+    numeros: numeros(t),
+    detalhes: [emitidoEm(geradoPor)],
+    notas: [...andamento(mes), ...(parcial ? ["* O período passa do mês: aqui contam só os dias deste mês."] : []), COMO_CONTA, FORA_DO_PRAZO],
     colunas: [
-      { titulo: "Nº", peso: 4, direita: true },
+      { titulo: "Nº", peso: 4, centro: true, fixa: true },
       { titulo: "Aprendiz", peso: 20 },
-      { titulo: "Turma", peso: 18 },
-      { titulo: "Documentos do mês", peso: 46 },
-      { titulo: "Dias no mês", peso: 7, direita: true },
-      { titulo: "Fora do prazo", peso: 7, direita: true },
+      { titulo: "Turma", peso: 20 },
+      { titulo: "Documento", peso: 18 },
+      { titulo: "Período", peso: 12, centro: true, fixa: true },
+      { titulo: "Dias", peso: 5, centro: true, fixa: true },
+      { titulo: "Prazo", peso: 8, centro: true, fixa: true, alerta: true },
+      { titulo: "Protocolo", peso: 10, centro: true, fixa: true },
+      { titulo: "Total no mês", peso: 7, centro: true },
     ],
     linhas,
-    total: ["", "Total", "", plural(t.documentos, "documento", "documentos"), String(t.dias), String(t.foraDoPrazo)],
+    agrupado: true,
+    total: ["", "Total", "", plural(t.documentos, "documento", "documentos"), "", "", t.foraDoPrazo ? `${t.foraDoPrazo} fora` : "", "", plural(t.dias, "dia", "dias")],
     vazio: "Nenhum documento aceito neste mês.",
+    blocos: [],
+    fonte: fonteDoSistema(),
+    rodape: COM_NOMES,
     nomeArquivo: montarNome(["Relatório mensal", empresa.nome], nomeDoMes(mes)),
+    // Na planilha o nome se repete em cada linha, para filtrar e ordenar; o total fica só na primeira, para a soma bater
+    planilha: {
+      colunas: [
+        { titulo: "Nº", largura: 6, centro: true },
+        { titulo: "Aprendiz", largura: 32 },
+        { titulo: "Turma", largura: 34 },
+        { titulo: "Documento", largura: 30 },
+        { titulo: "Início", largura: 13, centro: true, tipo: "data" },
+        { titulo: "Fim", largura: 13, centro: true, tipo: "data" },
+        { titulo: "Dias no mês", largura: 10, centro: true },
+        { titulo: "Prazo", largura: 15, centro: true, alerta: true },
+        { titulo: "Protocolo", largura: 18, centro: true },
+        { titulo: "Total do aprendiz no mês", largura: 15, centro: true },
+      ],
+      linhas: empresa.aprendizes.flatMap((a, i) => a.documentos.map((d, k) => [
+        i + 1, semTravessao(a.nome), semTravessao(a.turma ?? "Sem turma"), semTravessao(d.tipo), dataDoExcel(d.data_inicio), dataDoExcel(d.data_fim), d.dias, prazoEmTexto(d.no_prazo), d.protocolo, k ? "" : a.dias,
+      ])),
+      total: ["", "Total", "", plural(t.documentos, "documento", "documentos"), "", "", "", t.foraDoPrazo ? `${t.foraDoPrazo} fora` : "", "", t.dias],
+    },
     porMes: { meses: [], valores: linhas.map(() => []) },
   };
 }
 
 /** Uma linha por empresa, só com os totais (sem nomes de aprendizes), para uso interno da Fundação. */
-export function resumoDoMes(empresas: EmpresaDoMes[], mes: string, geradoPor: string, pendentes: { triagem: number; correcao: number }): Relatorio {
-  const { emitido, ...resto } = base(geradoPor);
+export function resumoDoMes(empresas: EmpresaDoMes[], mes: string, geradoPor: string, pendentes: { triagem: number; correcao: number }, anteriores: EmpresaDoMes[] = []): Relatorio {
   const t = totais(empresas);
   const faltam = pendentes.triagem + pendentes.correcao;
-  const linhas = empresas.map((e, i) => [i + 1, semTravessao(e.nome), e.aprendizes.length, e.documentos, e.dias, e.foraDoPrazo].map(String));
+  const mesPassado = nomeDoMes(mesAnterior(mes));
+  const antes = new Map(anteriores.map((e) => [e.chave, e.dias]));
+  // Quem teve afastamento só no mês anterior também aparece: a queda para zero é notícia
+  const sumiram = anteriores.filter((e) => !empresas.some((x) => x.chave === e.chave)).map((e) => ({ ...e, aprendizes: [], documentos: 0, dias: 0, foraDoPrazo: 0 }));
+  const lista = [...empresas, ...sumiram];
+  const valores = lista.map((e, i) => [i + 1, semTravessao(e.nome), e.aprendizes.length, e.documentos, e.dias, antes.get(e.chave) ?? 0, e.foraDoPrazo]);
+  const total = ["", "Total", t.aprendizes, t.documentos, t.dias, totais(anteriores).dias, t.foraDoPrazo];
+  const colunas = [
+    { titulo: "Nº", peso: 5, largura: 6, centro: true },
+    { titulo: "Empresa", peso: 32, largura: 40 },
+    { titulo: "Aprendizes", peso: 11, largura: 14, centro: true },
+    { titulo: "Documentos", peso: 11, largura: 14, centro: true },
+    { titulo: "Dias no mês", peso: 21, largura: 26, barra: true },
+    { titulo: "Dias no mês anterior", peso: 11, largura: 16, centro: true },
+    { titulo: "Fora do prazo", peso: 11, largura: 14, centro: true, alerta: true },
+  ];
   return {
-    ...resto,
-    titulo: "RESUMO MENSAL DE AFASTAMENTOS POR EMPRESA",
-    lista: nomeDoMes(mes),
-    detalhes: [
-      referencia(mes),
-      `Total: ${plural(empresas.filter((e) => e.chave !== "sem").length, "empresa", "empresas")}, ${somaEmTexto(t)}.`,
-      COMO_CONTA,
+    titulo: "Resumo mensal de afastamentos por empresa",
+    lista: maiuscula(nomeDoMes(mes)),
+    numeros: [{ rotulo: "Empresas", valor: empresas.filter((e) => e.chave !== SEM_EMPRESA).length }, ...numeros(t)],
+    detalhes: [emitidoEm(geradoPor)],
+    notas: [
+      ...andamento(mes),
       ...(faltam ? [`Fora desta conta: ${plural(faltam, "documento do mês que ainda não foi aceito", "documentos do mês que ainda não foram aceitos")}.`] : []),
-      emitido,
-    ].map(semTravessao),
-    colunas: [
-      { titulo: "Nº", peso: 5, direita: true },
-      { titulo: "Empresa", peso: 40 },
-      { titulo: "Aprendizes", peso: 13, direita: true },
-      { titulo: "Documentos", peso: 13, direita: true },
-      { titulo: "Dias no mês", peso: 13, direita: true },
-      { titulo: "Fora do prazo", peso: 13, direita: true },
+      `Mês anterior: ${mesPassado}.`, COMO_CONTA, FORA_DO_PRAZO,
     ],
-    linhas,
-    total: ["", "Total", String(t.aprendizes), String(t.documentos), String(t.dias), String(t.foraDoPrazo)],
+    colunas,
+    linhas: valores.map((l) => l.map(String)),
+    total: total.map(String),
     vazio: "Nenhum documento aceito neste mês.",
+    blocos: [],
+    fonte: fonteDoSistema(),
+    rodape: SEM_NOMES,
     nomeArquivo: montarNome(["Relatório mensal", "Resumo por empresa"], nomeDoMes(mes)),
-    porMes: { meses: [], valores: linhas.map(() => []) },
+    planilha: { colunas, linhas: valores, total },
+    porMes: { meses: [], valores: valores.map(() => []) },
   };
 }
 

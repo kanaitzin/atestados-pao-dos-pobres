@@ -2,6 +2,7 @@
 import { plural } from "@/lib/regras";
 import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
+import { mensagemDaAcao } from "@/components/falhas";
 import { importar, type ResultadoImportacao } from "../actions";
 
 const ACAO = {
@@ -12,7 +13,13 @@ const ACAO = {
 };
 
 export function Importador() {
-  const [estado, acao, processando] = useActionState<ResultadoImportacao, FormData>(importar, {});
+  const [estado, acao, processando] = useActionState<ResultadoImportacao, FormData>(async (antes, f) => {
+    try {
+      return await importar(antes, f);
+    } catch (e) {
+      return { previa: antes.previa, erroGeral: mensagemDaAcao(e) }; // a prévia continua na tela para tentar de novo
+    }
+  }, {});
   const [filtro, setFiltro] = useState<"todos" | "erro">("todos");
   // O arquivo fica guardado aqui: o React limpa o formulário depois de cada ação.
   const [arquivo, setArquivo] = useState<File | null>(null);

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Prazo, Status } from "@/components/Status";
 import { ENVIADO_A_EMPRESA, ETAPAS, diasEntre, plural } from "@/lib/regras";
-import { baixarResposta, mensagemDeErro } from "../baixar";
+import { baixarResposta, mensagemDeErro, prazoDoDownload } from "../baixar";
 import { JanelaPrevia, Olhinho } from "./PreviaEnvio";
 
 type Linha = {
@@ -108,7 +108,7 @@ export function TabelaEnvios({ visao, linhas, total, ano, consulta, ordem, de, a
     setOcupado(`Preparando ${rotulo} com ${documentos(n)}${moverAgora ? ` e passando para ${ETAPAS.arquivo}` : ""}…`);
     setAviso(null);
     try {
-      const r = await fetch("/api/equipe/zip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: selecionados, mover: moverAgora, formato, ordem, de, ate }) });
+      const r = await fetch("/api/equipe/zip", { method: "POST", signal: prazoDoDownload(), headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: selecionados, mover: moverAgora, formato, ordem, de, ate }) });
       await baixarResposta(r, `Atestados.${formato === "pdf_completo" ? "pdf" : "zip"}`);
       const baixou = `${documentos(n)} ${n === 1 ? "baixado" : "baixados"}`;
       setAviso({ erro: false, texto: moverAgora ? `${baixou} e ${n === 1 ? "passado" : "passados"} para ${ETAPAS.arquivo}.` : `${baixou}.` });

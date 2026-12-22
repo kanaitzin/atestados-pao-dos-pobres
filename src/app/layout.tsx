@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible, Bricolage_Grotesque } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
+import { Navegacao } from "@/components/Navegacao";
 import { emDemonstracao } from "@/lib/demo";
 
 const atkinson = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-atkinson" });
@@ -26,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </aside>
         )}
         {children}
+        <Suspense><Navegacao /></Suspense>
       </body>
     </html>
   );
