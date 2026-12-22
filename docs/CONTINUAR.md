@@ -20,7 +20,7 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
-## Feito em 22/12/2026 (branch `mais-declaracoes`; **esperando o usuário autorizar a junção na `main`**)
+## Feito em 22/12/2026 (branch `mais-declaracoes`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: "Fazer os dois" (comparecimento e faltas justificadas).
 - **Comparecimento:** só a equipe emite, na ficha do aprendiz (dia, chegada, saída e atividade). Depois aparece em "Minhas declarações" para o aprendiz baixar. Dia futuro é recusado.
 - **Faltas justificadas:** o aprendiz ou a equipe escolhe o período. Entram só os documentos **aceitos**, com datas e protocolo, nunca o motivo nem o tipo. São dias corridos, com a mesma conta do relatório mensal.
