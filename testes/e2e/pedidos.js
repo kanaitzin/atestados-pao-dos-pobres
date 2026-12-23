@@ -112,6 +112,54 @@ const { B, tela, ok, fim, quebrou, emailsLog } = require('./comum');
   await s.waitForURL('**ver=andamento**');
   ok((await doAluno(s, 'até quinta').getByRole('textbox').inputValue()) === 'Pode buscar na secretaria.', 'reabrir devolve o pedido com a resposta para corrigir');
 
+  // Documento junto com a resposta
+  const doc = doAluno(s, 'até quinta');
+  const arquivo = doc.getByLabel(/^(Anexar documento|Trocar o documento)/);
+  await arquivo.setInputFiles({ name: 'grande.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(4.2 * 1024 * 1024, '%PDF-1.4 ') });
+  ok(await doc.getByText('O documento passa de 4 MB.').isVisible(), 'arquivo grande demais é avisado antes de mandar');
+  await arquivo.setInputFiles({ name: 'falso.pdf', mimeType: 'application/pdf', buffer: Buffer.from('isto não é um PDF') });
+  await doc.getByRole('textbox').fill('');
+  await doc.getByRole('button', { name: 'Está pronto' }).click();
+  await doc.getByRole('alert').getByText('precisa ser PDF, JPG ou PNG').waitFor();
+  ok(true, 'arquivo que só tem o nome de PDF é recusado');
+  const pdf = Buffer.concat([Buffer.from('%PDF-1.4\n% certificado fictício\n'), Buffer.alloc(3.5 * 1024 * 1024, 'x')]);
+  await arquivo.setInputFiles({ name: 'Certificado: Ana "2026".pdf', mimeType: 'application/pdf', buffer: pdf });
+  await doc.getByRole('button', { name: 'Está pronto' }).click();
+  await s.getByText('Resposta enviada.').waitFor();
+  ok(true, 'com o documento (3,5 MB), a mensagem é opcional');
+  await a.goto(B + '/aprendiz/pedidos');
+  const doLado = a.locator('main li', { hasText: 'até quinta' });
+  const [descida] = await Promise.all([a.waitForEvent('download'), doLado.getByRole('button', { name: /^Baixar documento/ }).click()]);
+  ok(descida.suggestedFilename() === 'Certificado Ana 2026.pdf' && fs.readFileSync(await descida.path()).equals(pdf), `o aprendiz baixa o mesmo arquivo (${descida.suggestedFilename()})`);
+  await a.screenshot({ path: tela('pedidos-anexo-aluno'), fullPage: true });
+  await s.goto(B + '/equipe/pedidos?ver=concluidos');
+  const caminho = await doc.getByRole('link', { name: 'Certificado Ana 2026.pdf' }).getAttribute('href');
+  const alheio = await b.newContext({ locale: 'pt-BR' });
+  ok((await alheio.request.get(B + caminho)).status() === 401, 'sem entrar, o documento não abre');
+  const outroPedido = await s.goto(B + '/equipe/pedidos').then(() => doAluno(s, 'segunda via da carteirinha').locator('input[name=id]').inputValue());
+  ok((await a.request.get(`${B}/api/pedidos/${outroPedido}/anexo`)).status() === 404 && (await a.request.get(`${B}/api/pedidos/x/anexo`)).status() === 404, 'pedido de outra pessoa, ou inventado, não entrega nada');
+  // Outra pessoa: um aprendiz de verdade no sistema, com o endereço certo do documento
+  await s.goto(B + '/equipe/cadastros/aprendizes?busca=Beatriz');
+  const [cpf, nasc] = (await s.locator('tbody tr').first().locator('td').allInnerTexts()).slice(1, 3);
+  const b2 = await (await b.newContext({ ...devices['iPhone 14'], locale: 'pt-BR' })).newPage();
+  await b2.goto(B + '/entrar');
+  await b2.getByLabel('CPF').fill(cpf);
+  await b2.getByLabel('Data de nascimento').pressSequentially(nasc.replace(/\D/g, ''));
+  await b2.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await b2.waitForURL('**/aprendiz/**');
+  ok((await b2.request.get(B + caminho)).status() === 404, 'outro aprendiz não baixa, nem com o endereço certo');
+  // Anexou errado: reabrir esconde na hora, e tirar apaga
+  await s.goto(B + '/equipe/pedidos?ver=concluidos');
+  await doc.getByRole('button', { name: /^Reabrir/ }).click();
+  await s.waitForURL('**ver=andamento**');
+  ok((await a.request.get(B + caminho)).status() === 404, 'reaberto, o aprendiz já não baixa o documento');
+  await s.screenshot({ path: tela('pedidos-anexo-equipe'), fullPage: true });
+  await doc.getByLabel('Tirar este documento da resposta').check();
+  await doc.getByRole('textbox').fill('Pode buscar na secretaria.');
+  await doc.getByRole('button', { name: 'Está pronto' }).click();
+  await s.getByText('Resposta enviada.').waitFor();
+  ok((await s.request.get(B + caminho)).status() === 404, 'tirado, nem a secretaria baixa mais');
+
   // Atalhos entre as telas
   await a.goto(B + '/aprendiz/declaracao');
   await a.getByRole('link', { name: 'Pedir comparecimento' }).click();

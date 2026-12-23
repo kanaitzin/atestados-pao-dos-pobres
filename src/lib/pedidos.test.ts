@@ -29,3 +29,12 @@ describe("resposta da secretaria", () => {
     for (const s of ["aberto", "cancelado", "", null]) expect(validarResposta(s, "abc")).toHaveProperty("erro");
   });
 });
+
+describe("resposta com documento", () => {
+  it("com o documento anexado, a mensagem é opcional; o que foi escrito vale", () => {
+    expect(validarResposta("pronto", " ", true)).toEqual({ situacao: "pronto", resposta: "Seu documento está pronto. É só baixar." });
+    expect(validarResposta("pronto", "Confira o nome.", true)).toEqual({ situacao: "pronto", resposta: "Confira o nome." });
+    expect(validarResposta("pronto", " ")).toHaveProperty("erro");
+  });
+  it("não foi possível continua pedindo o motivo", () => expect(validarResposta("recusado", "", true)).toHaveProperty("erro"));
+});

@@ -20,6 +20,13 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
+## Feito em 23/12/2026 (branch `anexo-pedidos`, feita em cima da `tela-hoje`; **esperando o usuário autorizar a junção na `main`**)
+- **Documento na resposta dos pedidos:** a secretaria anexa um PDF ou foto (até 4 MB), e o aprendiz baixa em "Pedidos à secretaria". Com o documento, a mensagem é opcional.
+- O aprendiz só baixa com o pedido concluído. **Reabrir** já esconde o documento, e aí dá para trocar ou tirar. Só quem pediu e a equipe abrem; cada abertura fica em `log_acesso`.
+- **Limpeza:** o arquivo passa por `uploads`, então o que sobrar sai na limpeza diária. No expurgo, sai no mesmo prazo do texto do pedido.
+- **Onde fica:** `src/lib/anexo-pedido.ts`, `/api/pedidos/[id]/anexo` e a migration `0010`. No lançamento, rodar a `0010`.
+- **Defeito antigo corrigido:** importar planilha de mais de 1 MB falhava, pelo limite padrão do Next. Agora vai até 4 MB (`bodySizeLimit` em `next.config.ts`; a Vercel aceita 4,5 MB).
+
 ## Feito em 23/12/2026 (branch `tela-hoje`; **esperando o usuário autorizar a junção na `main`**)
 - **Tela Hoje** (`/equipe/hoje`), a primeira depois de entrar: conferir documentos, mandar às empresas, responder pedidos, assinar (só para quem assina), correções paradas há 3 dias ou mais e quem está afastado hoje. Mostra os três mais antigos de cada fila e há quantos dias esperam. Dados em `src/lib/hoje.ts`, testes em `hoje.test.ts` e `testes/e2e/hoje.js`. Sem mudança no banco.
 - A espera conta do último passo: do envio ou reenvio na Triagem, do aceite em Aceitos.
@@ -62,7 +69,7 @@ Pedido do usuário: "Fazer tela de pedidos", para o que o sistema ainda não ger
 - **E-mail** quando fica pronto ou não é possível, sem o texto do pedido nem da resposta.
 - **Onde fica:** regras e tipos em `src/lib/pedidos.ts`, banco em `pedidos-servidor.ts`, migration `0008`, teste `testes/e2e/pedidos.js`. O expurgo apaga o texto dos pedidos concluídos no mesmo prazo dos atestados.
 - **Cuidado:** `semearHorarios` e `semearPedidos` rodam no site publicado, ao abrir o banco. Se falharem, o site não abre; `src/lib/seed.test.ts` confere as duas.
-- **Não tem:** anexar arquivo na resposta. O documento é retirado na secretaria.
+- **Documento na resposta:** veja a branch `anexo-pedidos`, acima.
 
 ## Feito em 22/12/2026 (branch `mais-declaracoes`, na `main` desde 22/12/2026, com autorização do usuário)
 Pedido do usuário: "Fazer os dois" (comparecimento e faltas justificadas).

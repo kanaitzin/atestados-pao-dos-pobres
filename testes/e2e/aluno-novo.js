@@ -146,6 +146,13 @@ const NOME = 'Aluno Fictício de Teste', CPF = '111.444.777-35'; // CPF de exemp
   await s.getByText('Importação concluída').waitFor();
   ok(true, 'e importa mesmo assim');
 
+  // Planilha de mais de 1 MB: o limite padrão do Next recusava, com um aviso que não dizia o motivo
+  const linhas = Array.from({ length: 1500 }, () => `${NOME};${CPF};10/05/1960;Gastronomia · tarde;${'x'.repeat(1000)}`);
+  await s.goto(B + '/equipe/cadastros/importar');
+  await s.getByLabel('Planilha').setInputFiles({ name: 'grande.csv', mimeType: 'text/csv', buffer: Buffer.from(['Nome completo;CPF;Data de nascimento;Turma;Observação', ...linhas].join('\n')) });
+  await s.getByRole('button', { name: 'Ver prévia' }).click();
+  ok(await s.locator('table tbody tr').first().waitFor({ timeout: 20000 }).then(() => true, () => false), 'planilha de 1,5 MB abre a prévia');
+
   // 5. Saiu do programa
   await abrirFicha();
   await s.getByLabel('Data de nascimento').fill('2009-03-16');

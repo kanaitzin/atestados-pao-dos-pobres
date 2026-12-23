@@ -59,8 +59,9 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
                     </p>
                   )}
                   {!pendente && p.resposta && <p className="mt-3 whitespace-pre-line break-words rounded-xl bg-azul-claro px-4 py-3">{p.resposta}</p>}
+                  {!pendente && p.anexo_nome && <p className="mt-2">Documento: <a href={`/api/pedidos/${p.id}/anexo`} className="break-words font-bold text-azul underline underline-offset-2">{p.anexo_nome}</a></p>}
                   {p.respondido_em && p.por && <p className="mt-2 text-sm text-suave">Respondido por {p.por}, {dia(p.respondido_em)}{!pendente && !p.novo && ". O aprendiz já viu"}.</p>}
-                  {pendente ? <Responder id={p.id} de={p.situacao as "aberto" | "andamento"} resposta={p.resposta} nome={p.nome} /> : p.situacao !== "cancelado" && <ReabrirPedido id={p.id} rotulo={`${rotulo}, ${p.nome}`} />}
+                  {pendente ? <Responder key={String(p.respondido_em)} anexo={p.anexo_nome} id={p.id} de={p.situacao as "aberto" | "andamento"} resposta={p.resposta} nome={p.nome} /> : p.situacao !== "cancelado" && <ReabrirPedido id={p.id} rotulo={`${rotulo}, ${p.nome}`} />}
                 </li>
               );
             })}

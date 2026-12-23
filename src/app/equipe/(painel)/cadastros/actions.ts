@@ -227,7 +227,7 @@ export type ResultadoImportacao = { erroGeral?: string; previa?: PreviaLinha[]; 
 async function lerArquivo(f: FormData) {
   const arq = f.get("planilha");
   if (!(arq instanceof File) || !arq.size) return { erroGeral: "Escolha uma planilha (.csv ou .xlsx)." };
-  if (arq.size > 5 * 1024 * 1024) return { erroGeral: "Planilha grande demais (máximo 5 MB)." };
+  if (arq.size > 4 * 1024 * 1024) return { erroGeral: "Planilha grande demais (máximo 4 MB)." };
   try {
     const tabela = await lerPlanilha(new Uint8Array(await arq.arrayBuffer()), arq.name);
     const { linhas, erroGeral } = interpretarAprendizes(tabela);

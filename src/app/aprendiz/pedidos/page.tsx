@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { after } from "next/server";
+import { BaixarDeclaracao } from "@/components/BaixarDeclaracao";
 import { Selo } from "@/components/Status";
 import { SITUACOES, TIPOS_PEDIDO, ehTipo } from "@/lib/pedidos";
 import { marcarVistos, pedidosDe } from "@/lib/pedidos-servidor";
@@ -46,6 +47,12 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
                   <div className="mt-3 rounded-xl bg-azul-claro px-4 py-3">
                     <p className="text-sm font-bold text-marinho">Resposta da secretaria{p.respondido_em && `, ${dia(p.respondido_em)}`}</p>
                     <p className="whitespace-pre-line break-words text-tinta">{p.resposta}</p>
+                  </div>
+                )}
+                {p.anexo_nome && (
+                  <div className="mt-3">
+                    <BaixarDeclaracao href={`/api/pedidos/${p.id}/anexo`} rotulo="Baixar documento" nome={`Baixar documento: ${p.anexo_nome}`} className="botao-primario w-full" />
+                    <p className="mt-1.5 break-words text-center text-sm text-suave">{p.anexo_nome}</p>
                   </div>
                 )}
                 {p.situacao === "aberto" && <Cancelar id={p.id} rotulo={rotulo} />}

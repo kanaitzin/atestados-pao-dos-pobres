@@ -2,13 +2,16 @@ import "server-only";
 import { query, transacao } from "./db";
 import { MAX_ABERTOS, type Situacao, type TipoPedido } from "./pedidos";
 
-export type Pedido = { id: string; tipo: TipoPedido; detalhe: string | null; situacao: Situacao; resposta: string | null; respondido_em: Date | null; criado_em: Date; novo: boolean };
+export type Pedido = { id: string; tipo: TipoPedido; detalhe: string | null; situacao: Situacao; resposta: string | null; respondido_em: Date | null; criado_em: Date; novo: boolean; /** Documento que veio com a resposta */ anexo_nome: string | null };
 
 /** Resposta que o aprendiz ainda não abriu. */
 const NOVA = "(p.respondido_em is not null and (p.visto_em is null or p.visto_em < p.respondido_em))";
 
+/** O aprendiz só recebe o documento com o pedido concluído: se a secretaria anexou o arquivo errado, reabrir já o esconde. */
+export const ANEXO_LIBERADO = "p.situacao in ('pronto', 'recusado')";
+
 export const pedidosDe = (aprendizId: string) => query<Pedido>(
-  `select p.id, p.tipo, p.detalhe, p.situacao, p.resposta, p.respondido_em, p.criado_em, ${NOVA} as novo
+  `select p.id, p.tipo, p.detalhe, p.situacao, p.resposta, p.respondido_em, p.criado_em, case when ${ANEXO_LIBERADO} then p.anexo_nome end as anexo_nome, ${NOVA} as novo
      from pedidos p where p.aprendiz_id = $1 order by novo desc, p.criado_em desc limit 50`, [aprendizId]);
 
 export async function respostasNovas(aprendizId: string) {
@@ -51,7 +54,7 @@ export async function listarPedidos(lista: Lista) {
   const { onde, ordem } = LISTAS[lista];
   const [pedidos, [totais]] = await Promise.all([
     query<PedidoDaEquipe>(
-      `select p.id, p.tipo, p.detalhe, p.situacao, p.resposta, p.respondido_em, p.criado_em, ${NOVA} as novo,
+      `select p.id, p.tipo, p.detalhe, p.situacao, p.resposta, p.respondido_em, p.criado_em, p.anexo_nome, ${NOVA} as novo,
               p.aprendiz_id, coalesce(a.nome_social, a.nome_completo) as nome, t.nome as turma, u.nome as por
          from pedidos p join aprendizes a on a.id = p.aprendiz_id
          left join vinculos_atuais v on v.aprendiz_id = a.id left join turmas t on t.id = v.turma_id

@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   // O motor de PDF é lido do disco em tempo de execução: garante que ele vá junto para a Vercel
   outputFileTracingIncludes: { "/api/**": ["./node_modules/@hyzyla/pdfium/dist/pdfium.wasm"] },
   poweredByHeader: false,
+  // Formulários com arquivo (planilha de importação, anexo dos pedidos). O padrão é 1 MB; a Vercel aceita até 4,5 MB por pedido.
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   async headers() {
     return [
       {

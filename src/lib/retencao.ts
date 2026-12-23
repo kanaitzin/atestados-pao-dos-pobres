@@ -61,6 +61,17 @@ export async function expurgar(meses: number, usuarioId: string | null, lote = 2
     totalArquivos += arquivos.length;
     if (ids.length < lote) break;
   }
+  // Documentos anexados às respostas: mesmo prazo, e primeiro o armazenamento, como acima
+  const anexos = await query<{ anexo_path: string }>(
+    `select anexo_path from pedidos where anexo_path is not null and situacao in ('pronto', 'recusado', 'cancelado') and coalesce(respondido_em, criado_em) < $1::date limit 500`, [corte]);
+  if (anexos.length) {
+    const caminhos = anexos.map((a) => a.anexo_path);
+    await armazenamento.apagar(caminhos);
+    await transacao(async (q) => {
+      await q("update pedidos set anexo_path = null, anexo_nome = null, anexo_mime = null where anexo_path = any($1::text[])", [caminhos]);
+      await q("delete from uploads where storage_path = any($1::text[])", [caminhos]);
+    });
+  }
   // Pedidos concluídos: o texto livre sai no mesmo prazo; ficam o tipo, as datas e a situação.
   await query(
     `update pedidos set detalhe = null, resposta = null

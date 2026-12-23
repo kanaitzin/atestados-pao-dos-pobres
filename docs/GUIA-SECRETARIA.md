@@ -115,6 +115,7 @@ Como é contado:
 No menu, em **Pedidos**. O número mostra quantos são novos. A resposta aparece no celular de quem pediu.
 - **Estamos fazendo**: avisa que vocês já viram. A mensagem é opcional.
 - **Está pronto**: diga como receber, por exemplo “Pode buscar na secretaria, das 8h às 17h”.
+- **Anexar documento**: mande o PDF ou a foto junto com a resposta, até 4 MB. O aprendiz baixa pelo celular, e a mensagem passa a ser opcional. Para trocar ou tirar depois, use **Reabrir**.
 - **Não foi possível**: diga o motivo.
 - Respondeu errado? Em **Concluídos**, clique em **Reabrir**.
 - Pedido de comparecimento: use o link **emitir na ficha**, faça a declaração e depois volte e marque como pronto.

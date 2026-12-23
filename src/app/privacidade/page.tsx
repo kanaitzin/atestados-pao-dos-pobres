@@ -39,7 +39,7 @@ export default function Privacidade() {
             <li>Seu cadastro: nome (e nome social, se houver), CPF, data de nascimento, e-mail, telefone, turma e empresa.</li>
             <li>Os documentos que você envia (foto ou PDF), o tipo, as datas e a situação de cada envio.</li>
             <li>As declarações que você baixa ou que a secretaria faz para você: a data, o que estava escrito nelas e quem assinou.</li>
-            <li>Os pedidos que você faz à secretaria e as respostas dela.</li>
+            <li>Os pedidos que você faz à secretaria, as respostas dela e os documentos que ela mandar.</li>
             <li>Tentativas de entrada com dados errados (CPF e endereço de rede), por até 2 dias, para impedir que alguém tente adivinhar os seus dados.</li>
           </ul>
         </section>

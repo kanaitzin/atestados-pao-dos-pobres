@@ -22,6 +22,8 @@ export const SITUACOES: Record<Situacao, { rotulo: string; tom: "neutro" | "ok" 
 };
 
 export const MAX_TEXTO = 500;
+/** Tamanho do documento que a secretaria manda na resposta. A Vercel recusa pedidos de mais de 4,5 MB. */
+export const ANEXO_MB = 4;
 /** Pedidos esperando resposta ao mesmo tempo, por pessoa. */
 export const MAX_ABERTOS = 5;
 
@@ -37,10 +39,10 @@ export function validarPedido(tipo: unknown, detalhe: unknown): { tipo: TipoPedi
 }
 
 /** A equipe responde com uma destas três. "Pronto" e "não foi possível" precisam dizer algo ao aprendiz. */
-export function validarResposta(situacao: unknown, resposta: unknown): { situacao: "andamento" | "pronto" | "recusado"; resposta: string | null } | { erro: string } {
+export function validarResposta(situacao: unknown, resposta: unknown, temAnexo = false): { situacao: "andamento" | "pronto" | "recusado"; resposta: string | null } | { erro: string } {
   if (situacao !== "andamento" && situacao !== "pronto" && situacao !== "recusado") return { erro: "Ação inválida." };
-  const texto = limpar(resposta);
-  if (situacao === "pronto" && texto.length < 3) return { erro: "Escreva como receber. Por exemplo: “Pode buscar na secretaria, das 8h às 17h.”" };
+  const texto = limpar(resposta) || (temAnexo && situacao === "pronto" ? "Seu documento está pronto. É só baixar." : "");
+  if (situacao === "pronto" && texto.length < 3) return { erro: "Anexe o documento ou escreva como receber. Por exemplo: “Pode buscar na secretaria, das 8h às 17h.”" };
   if (situacao === "recusado" && texto.length < 3) return { erro: "Escreva o motivo. O aprendiz vai ver essa mensagem." };
   if (texto.length > MAX_TEXTO) return { erro: `Escreva menos: o limite é de ${MAX_TEXTO} letras.` };
   return { situacao, resposta: texto || null };
