@@ -77,7 +77,8 @@ const out = (n) => tela(n);
   await s.getByLabel('E-mail').fill('secretaria@exemplo.org');
   await s.getByLabel('Senha').fill('atestados2026');
   await s.getByRole('button', { name: 'Entrar' }).click();
-  await s.waitForURL('**/equipe/triagem');
+  await s.waitForURL('**/equipe/hoje');
+  await s.goto(B + '/equipe/triagem');
   if (process.env.SUPABASE_URL) {
     // Abrir uma tela da equipe já apaga as exportações vencidas, sem esperar a limpeza diária
     let guardadas = [];
@@ -173,8 +174,8 @@ const out = (n) => tela(n);
   const aviso = await s.locator('p.text-ok').innerText().catch(() => '-');
   ok(/para Enviados à empresa\.$/.test(aviso), `ao baixar, passa para Enviados à empresa (${aviso})`);
   await s.goto(B + '/equipe/arquivo');
-  const etapas = (await s.getByRole('navigation', { name: 'Principal' }).getByRole('link').allInnerTexts()).slice(0, 4).map((x) => x.split('\n')[0]);
-  ok(etapas.join(' > ') === 'Triagem > Aceitos > Enviados > Com o aprendiz', `menu na ordem das etapas (${etapas.join(' > ')})`);
+  const etapas = (await s.getByRole('navigation', { name: 'Principal' }).getByRole('link').allInnerTexts()).slice(0, 5).map((x) => x.split('\n')[0]);
+  ok(etapas.join(' > ') === 'Hoje > Triagem > Aceitos > Enviados > Com o aprendiz', `menu na ordem das etapas (${etapas.join(' > ')})`);
   // Passou por engano: volta para Aceitos, e de novo para Enviados à empresa
   await s.locator('tbody tr td input[type=checkbox]').first().check();
   await s.getByRole('button', { name: 'Voltar para Aceitos' }).click();

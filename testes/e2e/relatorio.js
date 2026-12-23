@@ -17,7 +17,8 @@ const daPlanilha = async (bytes) => (await JSZip.loadAsync(bytes)).file('xl/work
   await p.getByLabel('E-mail').fill('secretaria@exemplo.org');
   await p.getByLabel('Senha').fill('atestados2026');
   await p.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await p.waitForURL('**/equipe/triagem');
+  await p.waitForURL('**/equipe/hoje');
+  await p.goto(B + '/equipe/triagem');
 
   await p.getByRole('link', { name: 'Relatório mensal' }).click();
   await p.waitForURL('**/equipe/relatorio');
@@ -88,7 +89,8 @@ const daPlanilha = async (bytes) => (await JSZip.loadAsync(bytes)).file('xl/work
   await adm.getByLabel('E-mail').fill('admin@exemplo.org');
   await adm.getByLabel('Senha').fill('atestados2026');
   await adm.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await adm.waitForURL('**/equipe/triagem');
+  await adm.waitForURL('**/equipe/hoje');
+  await adm.goto(B + '/equipe/triagem');
   await adm.goto(B + '/equipe/cadastros/auditoria?entidade=download');
   const baixados = (await adm.locator('ol > li').allInnerTexts()).map((t) => t.replace(/\s+/g, ' '));
   const mensais = baixados.filter((t) => t.includes('Relatório mensal'));

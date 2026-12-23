@@ -52,7 +52,8 @@ async function auditar(p, nome) {
   await s.getByLabel('E-mail').fill('admin@exemplo.org');
   await s.getByLabel('Senha').fill('atestados2026');
   await s.getByRole('button', { name: 'Entrar' }).click();
-  await s.waitForURL('**/equipe/triagem');
+  await s.waitForURL('**/equipe/hoje');
+  await s.goto(B + '/equipe/triagem');
   total += await auditar(s, 'triagem');
   for (const v of ['retirada', 'arquivo', 'aprendiz']) { await s.goto(B + '/equipe/' + v); total += await auditar(s, v); }
   await s.goto(B + '/equipe/triagem');
@@ -71,6 +72,7 @@ async function auditar(p, nome) {
   for (const v of ['novos', 'andamento', 'concluidos']) {
     await s.goto(B + '/equipe/pedidos?ver=' + v); total += await auditar(s, 'pedidos ' + v);
   }
+  await s.goto(B + '/equipe/hoje'); total += await auditar(s, 'hoje');
   await s.goto(B + '/equipe/assinaturas'); total += await auditar(s, 'assinaturas');
   for (const c of ['aprendizes', 'aprendizes/novo', 'turmas', 'turmas/nova', 'empresas', 'cursos', 'tipos', 'importar', 'equipe', 'equipe/nova', 'auditoria', 'retencao']) {
     await s.goto(B + '/equipe/cadastros/' + c); total += await auditar(s, 'cadastros/' + c);

@@ -25,7 +25,7 @@ export async function GET(req: Request) {
   if (!u) return falhar("nao-cadastrado");
   await query("update usuarios_equipe set ultimo_acesso = now() where id = $1", [u.id]);
   await entrarComoEquipe(u.id);
-  const res = NextResponse.redirect(new URL("/equipe/triagem", url.origin), 303);
+  const res = NextResponse.redirect(new URL("/equipe/hoje", url.origin), 303);
   res.cookies.delete({ name: COOKIE_GOOGLE, path: "/api/auth/google" });
   return res;
 }

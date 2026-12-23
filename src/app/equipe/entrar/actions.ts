@@ -26,5 +26,5 @@ export async function entrarEquipe(_: { erro?: string }, form: FormData): Promis
   await limparTentativas(`equipe:${email}`);
   await query("update usuarios_equipe set ultimo_acesso = now() where id = $1", [u.id]);
   await entrarComoEquipe(u.id);
-  redirect("/equipe/triagem");
+  redirect("/equipe/hoje");
 }

@@ -13,7 +13,8 @@ const ok = (c, m) => { console.log((c ? 'OK    ' : 'FALHOU') + ' ' + m); if (!c)
   await a.goto(B + '/equipe/entrar');
   ok(!(await a.getByText('atestados2026').count()), 'sem credenciais de demonstração na tela');
   await a.getByRole('link', { name: 'Entrar com Google' }).click();
-  await a.waitForURL('**/equipe/triagem');
+  await a.waitForURL('**/equipe/hoje');
+  await a.goto(B + '/equipe/triagem');
   ok((await a.locator('aside[aria-label="Menu da secretaria"]').innerText()).includes('Coordenação'), 'admin cadastrada por SQL entra pelo Google');
   ok((await a.getByText(/Nenhum|nada/i).count()) > 0 || (await a.locator('tbody tr').count()) === 0, 'triagem vazia no primeiro dia');
 

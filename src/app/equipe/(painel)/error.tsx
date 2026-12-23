@@ -12,7 +12,7 @@ export default function ErroPainel({ error, reset }: { error: Error & { digest?:
       <p className="mt-3 text-suave">{texto}</p>
       <div className="mt-8 grid w-full gap-3">
         <button type="button" onClick={deNovo} disabled={tentando} className="botao-primario">{botao}</button>
-        <Link href="/equipe/triagem" className="botao-secundario">Ir para a Triagem</Link>
+        <Link href="/equipe/hoje" className="botao-secundario">Ir para o início</Link>
       </div>
       {error.digest && <p className="mt-6 text-xs text-suave">Código do erro: {error.digest}</p>}
     </main>

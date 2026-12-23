@@ -26,7 +26,8 @@ const lembretes = () => fs.readFileSync(emailsLog(), 'utf8').trim().split('\n').
   await s.getByLabel('E-mail').fill('secretaria@exemplo.org');
   await s.getByLabel('Senha').fill('atestados2026');
   await s.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await s.waitForURL('**/equipe/triagem');
+  await s.waitForURL('**/equipe/hoje');
+  await s.goto(B + '/equipe/triagem');
   await s.goto(B + '/equipe/aprendiz');
   const marcados = s.locator('tbody tr').filter({ has: s.locator('td:visible', { hasText: 'Lembrete enviado em' }) });
   ok(await marcados.count() === l.length, `a lista "Com o aprendiz" mostra os ${l.length} lembretes`);

@@ -9,6 +9,7 @@ import { ADMINISTRACAO, CADASTROS } from "./secoes";
 
 /** Ícones em traço (24 × 24), só decorativos: o texto do item sempre aparece. */
 const ICONES: Record<string, string> = {
+  hoje: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4",
   triagem: "M4 13h4l2 3h4l2-3h4M4 13l3-8h10l3 8v6H4z",
   retirada: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6",
   arquivo: "M21 3 3 10l7 3 3 7zM21 3 10 13",
@@ -84,6 +85,7 @@ export function MenuLateral({ contagens, nome, admin, assina }: { contagens: Rec
   }, [aberto]);
 
   const grupos = [
+    { titulo: "", itens: [{ chave: "hoje", rotulo: "Hoje", href: "/equipe/hoje" }] },
     { titulo: "Atestados", itens: ATESTADOS },
     { titulo: "Comunicação", itens: [{ chave: "pedidos", rotulo: "Pedidos", href: "/equipe/pedidos" }, ...(assina ? [{ chave: "assinaturas", rotulo: "Assinaturas", href: "/equipe/assinaturas" }] : []), { chave: "divulgacao", rotulo: "Divulgação", href: "/equipe/divulgacao" }] },
     { titulo: "Cadastros", itens: CADASTROS.map(cadastro) },
@@ -107,8 +109,8 @@ export function MenuLateral({ contagens, nome, admin, assina }: { contagens: Rec
       <aside id="menu-lateral" aria-label="Menu da secretaria"
         className={`${aberto ? "flex" : "hidden"} fixed inset-y-0 left-0 z-50 w-72 flex-col overflow-hidden cor-forte md:sticky md:top-3 md:bottom-auto md:z-auto md:my-3 md:ml-3 md:flex md:h-[calc(100dvh-1.5rem)] md:w-auto md:rounded-3xl md:shadow-folha print:hidden`}>
         <Coracao className="-bottom-6 -right-16 w-72 opacity-[.07]" />
-        <div className="relative flex flex-col items-center px-5 pb-1 pt-6 text-center baixa:pt-4">
-          <Logo largura={128} className="h-auto w-32 baixa:w-24" />
+        <div className="relative flex flex-col items-center px-5 pb-1 pt-6 text-center baixa:pt-4 baixinha:pt-3">
+          <Logo largura={128} className="h-auto w-32 baixa:w-24 baixinha:w-20" />
           <span aria-hidden className="mt-3 h-1 w-14 rounded-full baixa:mt-2 [background:var(--faixa-cor)]" />
           <p className="mt-2.5 text-sm text-lat-suave baixa:hidden">Atestados · Jovem Aprendiz</p>
           <button ref={botaoFechar} type="button" aria-label="Fechar menu" onClick={fechar}
@@ -117,10 +119,10 @@ export function MenuLateral({ contagens, nome, admin, assina }: { contagens: Rec
           </button>
         </div>
 
-        <nav aria-label="Principal" className="relative flex-1 overflow-y-auto px-3 pb-4 baixa:pb-2">
+        <nav aria-label="Principal" className="relative flex-1 overflow-y-auto px-3 pb-4 baixa:pb-2 baixinha:pb-1">
           {grupos.map((g) => (
             <div key={g.titulo}>
-              <p className="px-3 pb-1 pt-5 text-sm text-lat-suave baixa:pt-2">{g.titulo}</p>
+              {g.titulo ? <p className="px-3 pb-1 pt-5 text-sm text-lat-suave baixa:pt-2">{g.titulo}</p> : <div aria-hidden className="pt-4 baixa:pt-2" />}
               <ul className="space-y-0.5">
                 {g.itens.map((i, k) => {
                   const ativo = caminho === i.href || caminho.startsWith(`${i.href}/`);
@@ -130,9 +132,9 @@ export function MenuLateral({ contagens, nome, admin, assina }: { contagens: Rec
                       {/* Linha que liga as etapas: Triagem, Aceitos, Enviados */}
                       {g.itens === ATESTADOS && k < 2 && <span aria-hidden className="pointer-events-none absolute left-[21px] top-[calc(50%+13px)] z-10 h-[calc(100%-24px)] w-0.5 rounded-full bg-lat/50" />}
                       <Link href={i.href} aria-current={ativo ? "page" : undefined} onClick={() => setAberto(false)}
-                        className={`flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 transition-colors baixa:min-h-9 baixa:py-1.5 focus-visible:outline-lat ${ativo ? "bg-lat-ativo font-bold text-lat-ativo-texto shadow-[0_6px_16px_-10px_rgb(0_0_0/.5)]" : "text-lat hover:bg-lat-passar"}`}>
+                        className={`flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 transition-colors baixa:min-h-8 baixa:py-1 baixinha:min-h-7.5 baixinha:py-[3px] focus-visible:outline-lat ${ativo ? "bg-lat-ativo font-bold text-lat-ativo-texto shadow-[0_6px_16px_-10px_rgb(0_0_0/.5)]" : "text-lat hover:bg-lat-passar"}`}>
                         <Icone nome={i.chave} />
-                        <span className="flex-1">{i.rotulo}</span>
+                        <span className="flex-1 whitespace-nowrap">{i.rotulo}</span>
                         <Abrindo />
                         {n !== undefined && (
                           <span className={`rounded-full px-2 text-sm font-bold tabular-nums ${["triagem", "pedidos", "assinaturas"].includes(i.chave) && n && !ativo ? "bg-lat-selo text-lat-selo-texto" : ativo ? "ring-1 ring-current" : "bg-lat-passar text-lat"}`}>{n}</span>

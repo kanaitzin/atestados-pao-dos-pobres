@@ -21,7 +21,8 @@ async function textoDoPdf(bytes) {
     await p.getByLabel('E-mail').fill(email);
     await p.getByLabel('Senha').fill('atestados2026');
     await p.getByRole('button', { name: 'Entrar', exact: true }).click();
-    await p.waitForURL('**/triagem');
+    await p.waitForURL('**/equipe/hoje');
+    await p.goto(B + '/equipe/triagem');
     return p;
   };
   const a = vigiar(await (await b.newContext({ ...devices['iPhone 14'], locale: 'pt-BR' })).newPage());

@@ -23,8 +23,8 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
       <Link href="/" aria-label="Voltar para o início" className="na-cor-forte mx-auto rounded-lg focus-visible:outline-lat"><Logo largura={140} /></Link>
       <div className="mt-8 rounded-2xl border border-linha bg-superficie p-6 sm:p-8 shadow-folha">
         <p className="text-center text-sm font-bold uppercase tracking-widest text-azul">Entrar como aluno</p>
-        <h1 className="mt-2 text-center text-3xl font-extrabold">Quem está enviando?</h1>
-        <p className="mt-2 text-center text-suave">{corrigir ? "Entre para ver o que corrigir e mandar o documento de novo." : "Use os mesmos dados do seu cadastro no programa."}</p>
+        <h1 className="mt-2 text-center text-3xl font-extrabold">Entre com seus dados</h1>
+        <p className="mt-2 text-center text-suave">{corrigir ? "Entre para ver o que corrigir e mandar o documento de novo." : "Use os mesmos do seu cadastro no programa."}</p>
         <FormEntrar corrigir={corrigir} />
       </div>
       <p className="mt-6 text-center text-sm text-suave">

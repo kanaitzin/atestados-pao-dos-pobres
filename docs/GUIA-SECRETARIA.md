@@ -17,6 +17,9 @@ Aprendiz envia → Triagem → Aceitos → (Baixar com os documentos) → Enviad
                      ↘ Com o aprendiz (correção ou recusado)
 ```
 
+### Hoje: a primeira tela
+Depois de entrar, **Hoje** mostra o que espera a secretaria: documentos para conferir, aceitos que ainda não foram para a empresa, pedidos e correções paradas. Em cada quadro aparecem os três mais antigos e há quantos dias esperam; em amarelo, os de 3 dias ou mais. No fim, **Afastados hoje** lista quem tem documento aceito que cobre o dia de hoje.
+
 ### 1. Triagem: conferir o que chegou
 O número ao lado de **Triagem** mostra quantos documentos esperam conferência. A fila começa pelo mais antigo.
 

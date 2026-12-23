@@ -23,7 +23,8 @@ const NOME = 'Aluno Fictício de Teste', CPF = '111.444.777-35'; // CPF de exemp
   await s.getByLabel('E-mail').fill('secretaria@exemplo.org');
   await s.getByLabel('Senha').fill('atestados2026');
   await s.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await s.waitForURL('**/triagem');
+  await s.waitForURL('**/equipe/hoje');
+  await s.goto(B + '/equipe/triagem');
   const abrirFicha = async () => {
     await s.goto(B + '/equipe/cadastros/aprendizes?inativos=1&busca=' + CPF);
     const link = s.locator('tbody a[href*="/aprendizes/"]').first();

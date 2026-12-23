@@ -1,2 +1,2 @@
 import { redirect } from "next/navigation";
-export default function Painel() { redirect("/equipe/triagem"); }
+export default function Painel() { redirect("/equipe/hoje"); }

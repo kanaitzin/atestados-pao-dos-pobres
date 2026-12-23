@@ -24,7 +24,8 @@ async function entrarSenha(ctx, email, senha = 'atestados2026') {
   const cs = await b.newContext({ viewport: { width: 1280, height: 900 } });
   const s = await entrarSenha(cs, 'secretaria@exemplo.org');
   s.on('pageerror', (e) => erros.push(e.message));
-  await s.waitForURL('**/equipe/triagem');
+  await s.waitForURL('**/equipe/hoje');
+  await s.goto(B + '/equipe/triagem');
   await s.goto(B + '/equipe/cadastros/aprendizes');
   ok((await s.getByRole('link', { name: 'Equipe', exact: true }).count()) === 0, 'secretaria não vê a aba Equipe');
   await s.goto(B + '/equipe/cadastros/equipe');
@@ -36,7 +37,8 @@ async function entrarSenha(ctx, email, senha = 'atestados2026') {
   const ca = await b.newContext({ viewport: { width: 1280, height: 900 } });
   const a = await entrarSenha(ca, 'admin@exemplo.org');
   a.on('pageerror', (e) => erros.push(e.message));
-  await a.waitForURL('**/equipe/triagem');
+  await a.waitForURL('**/equipe/hoje');
+  await a.goto(B + '/equipe/triagem');
   await a.goto(B + '/equipe/cadastros/equipe');
   ok(await a.getByRole('link', { name: 'Auditoria' }).isVisible(), 'admin vê as abas Equipe, Auditoria e Retenção');
   await a.getByRole('link', { name: 'Adicionar pessoa' }).click();
@@ -63,7 +65,8 @@ async function entrarSenha(ctx, email, senha = 'atestados2026') {
   await proximoGoogle({ email: 'lidiane.teste@exemplo.org', hd: 'exemplo.org', verificado: true });
   await g.goto(B + '/equipe/entrar');
   await g.getByRole('link', { name: 'Entrar com Google' }).click();
-  await g.waitForURL('**/equipe/triagem');
+  await g.waitForURL('**/equipe/hoje');
+  await g.goto(B + '/equipe/triagem');
   ok((await g.locator('aside[aria-label="Menu da secretaria"]').innerText()).includes('Lidiane Teste'), 'entrou com Google como Lidiane');
   // só-Google tentando senha: mensagem genérica (não revela que o e-mail é da equipe)
   const gs = await entrarSenha(await b.newContext(), 'lidiane.teste@exemplo.org', 'qualquercoisa');

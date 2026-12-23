@@ -20,6 +20,12 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
+## Feito em 23/12/2026 (branch `tela-hoje`; **esperando o usuário autorizar a junção na `main`**)
+- **Tela Hoje** (`/equipe/hoje`), a primeira depois de entrar: conferir documentos, mandar às empresas, responder pedidos, assinar (só para quem assina), correções paradas há 3 dias ou mais e quem está afastado hoje. Mostra os três mais antigos de cada fila e há quantos dias esperam. Dados em `src/lib/hoje.ts`, testes em `hoje.test.ts` e `testes/e2e/hoje.js`. Sem mudança no banco.
+- A espera conta do último passo: do envio ou reenvio na Triagem, do aceite em Aceitos.
+- **Menu:** "Com o aprendiz" não quebra mais em duas linhas, e o menu da secretaria cabe inteiro em 1366 × 720.
+- **Entrada do aluno:** "Quem está enviando?" virou "Entre com seus dados", porque ele também entra para declarações e pedidos.
+
 ## Feito em 22/12/2026 (branch `lembrete-correcao`, na `main` desde 22/12/2026, com autorização do usuário)
 
 - **Lembrete da correção:** um e-mail, 2 dias depois do pedido (decisão do usuário), às 10h, pela rotina `/api/cron/lembretes` (`vercel.json`). Regra em `src/lib/lembretes.ts`, com testes num Postgres em memória. Fica no histórico do envio e na lista "Com o aprendiz". Sem mudança no banco (evento `lembrete`).

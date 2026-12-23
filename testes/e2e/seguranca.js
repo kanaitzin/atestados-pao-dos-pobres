@@ -39,7 +39,8 @@ async function tentar(ctx, c, nasc) {
   await eq.getByLabel('E-mail').fill('admin@exemplo.org');
   await eq.getByLabel('Senha').fill('atestados2026');
   await eq.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await eq.waitForURL('**/equipe/triagem');
+  await eq.waitForURL('**/equipe/hoje');
+  await eq.goto(B + '/equipe/triagem');
   const pedidos = new Map();
   eq.on('request', (r) => { const h = r.headers(); if (h.rsc && !h['next-router-prefetch'] && r.url().includes('/equipe/')) pedidos.set(new URL(r.url()).pathname, { url: r.url(), h }); });
   const menu = eq.locator('aside[aria-label="Menu da secretaria"] nav a');

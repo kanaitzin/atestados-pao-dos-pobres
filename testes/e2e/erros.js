@@ -10,7 +10,8 @@ const { B, ok, fim, quebrou } = require('./comum');
   await p0.getByLabel('E-mail').fill('secretaria@exemplo.org');
   await p0.getByLabel('Senha').fill('atestados2026');
   await p0.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await p0.waitForURL('**/equipe/triagem');
+  await p0.waitForURL('**/equipe/hoje');
+  await p0.goto(B + '/equipe/triagem');
   const estado = await c0.storageState();
   const abrir = async (caminho, comLogin = true) => {
     const c = await b.newContext({ viewport: { width: 1366, height: 768 }, storageState: comLogin ? estado : undefined });

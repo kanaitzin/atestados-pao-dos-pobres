@@ -3,6 +3,8 @@
 
 /* Computador com tela baixa (notebook de 768 px de altura): menu lateral mais compacto. */
 @custom-variant baixa (@media (min-width: 768px) and (max-height: 900px));
+/* Mais baixa ainda (1280 × 720): o menu da secretaria continua inteiro, sem rolar. */
+@custom-variant baixinha (@media (min-width: 768px) and (max-height: 760px));
 
 @theme inline {
   --color-marinho: var(--cor-marinho);

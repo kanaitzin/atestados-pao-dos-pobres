@@ -36,7 +36,8 @@ const CELULAR = { ...devices['Pixel 7'], deviceScaleFactor: 1 };
   await p.getByLabel('E-mail').fill('admin@exemplo.org');
   await p.getByLabel('Senha').fill('atestados2026');
   await p.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await p.waitForURL('**/equipe/triagem');
+  await p.waitForURL('**/equipe/hoje');
+  await p.goto(B + '/equipe/triagem');
   await p.reload();
   ok((await tema(p)) === 'rs' && (await fundo(p, '#menu-lateral')).includes('rgb(10, 66, 36)'), 'a cor vale no painel da equipe, inclusive no menu, e continua ao recarregar');
 
@@ -79,7 +80,7 @@ const CELULAR = { ...devices['Pixel 7'], deviceScaleFactor: 1 };
   const telas = [
     ...['/', '/entrar', '/equipe/entrar', '/privacidade', '/conferir', '/pagina-que-nao-existe'].map((r) => [cel, r]),
     ...['/aprendiz', '/aprendiz/enviar', '/aprendiz/declaracao', '/aprendiz/pedidos?tipo=outro', comprovante].map((r) => [cel, r]),
-    ...['triagem', 'retirada', 'arquivo', 'aprendiz', 'relatorio', 'divulgacao', 'cadastros/aprendizes', 'cadastros/aprendizes/novo', 'pedidos', 'pedidos?ver=concluidos', 'assinaturas', 'cadastros/turmas', 'cadastros/turmas/nova', 'cadastros/importar', 'cadastros/equipe', 'cadastros/auditoria', 'cadastros/retencao'].map((r) => [c, '/equipe/' + r]), [c, envio],
+    ...['hoje', 'triagem', 'retirada', 'arquivo', 'aprendiz', 'relatorio', 'divulgacao', 'cadastros/aprendizes', 'cadastros/aprendizes/novo', 'pedidos', 'pedidos?ver=concluidos', 'assinaturas', 'cadastros/turmas', 'cadastros/turmas/nova', 'cadastros/importar', 'cadastros/equipe', 'cadastros/auditoria', 'cadastros/retencao'].map((r) => [c, '/equipe/' + r]), [c, envio],
     ...['/equipe/triagem', '/equipe/relatorio', envio].map((r) => [celEquipe, r]),
   ];
   const achados = [];
