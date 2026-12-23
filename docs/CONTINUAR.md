@@ -20,20 +20,20 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
-## Feito em 23/12/2026 (branch `turma-em-grupo`, feita em cima da `anexo-pedidos`; **esperando o usuário autorizar a junção na `main`**)
+## Feito em 23/12/2026 (branch `turma-em-grupo`, na `main` desde 23/12/2026, com autorização do usuário)
 - **Vários aprendizes de uma vez**, na ficha da turma (Cadastros › Turmas): mudar de turma, desativar e reativar. Pensado para a virada do ano. Pede confirmação e avisa se há documento por conferir ou corrigir.
 - Ou muda todos, ou nenhum: se outra pessoa mexeu na turma antes, nada é gravado. Cada aprendiz fica na auditoria, e a turma anterior fica no histórico. Regras em `mudarEmGrupo` (`src/lib/cadastros.ts`), com testes em `cadastros.test.ts` e `testes/e2e/turma.js`. Sem mudança no banco.
 - Se a nova turma é de uma empresa só, a empresa muda junto, como já era no cadastro e na planilha.
 - **CPF e telefone** ganham os pontos sozinhos enquanto a secretaria digita no cadastro.
 
-## Feito em 23/12/2026 (branch `anexo-pedidos`, feita em cima da `tela-hoje`; **esperando o usuário autorizar a junção na `main`**)
+## Feito em 23/12/2026 (branch `anexo-pedidos`, na `main` desde 23/12/2026, com autorização do usuário)
 - **Documento na resposta dos pedidos:** a secretaria anexa um PDF ou foto (até 4 MB), e o aprendiz baixa em "Pedidos à secretaria". Com o documento, a mensagem é opcional.
 - O aprendiz só baixa com o pedido concluído. **Reabrir** já esconde o documento, e aí dá para trocar ou tirar. Só quem pediu e a equipe abrem; cada abertura fica em `log_acesso`.
 - **Limpeza:** o arquivo passa por `uploads`, então o que sobrar sai na limpeza diária. No expurgo, sai no mesmo prazo do texto do pedido.
 - **Onde fica:** `src/lib/anexo-pedido.ts`, `/api/pedidos/[id]/anexo` e a migration `0010`. No lançamento, rodar a `0010`.
 - **Defeito antigo corrigido:** importar planilha de mais de 1 MB falhava, pelo limite padrão do Next. Agora vai até 4 MB (`bodySizeLimit` em `next.config.ts`; a Vercel aceita 4,5 MB).
 
-## Feito em 23/12/2026 (branch `tela-hoje`; **esperando o usuário autorizar a junção na `main`**)
+## Feito em 23/12/2026 (branch `tela-hoje`, na `main` desde 23/12/2026, com autorização do usuário)
 - **Tela Hoje** (`/equipe/hoje`), a primeira depois de entrar: conferir documentos, mandar às empresas, responder pedidos, assinar (só para quem assina), correções paradas há 3 dias ou mais e quem está afastado hoje. Mostra os três mais antigos de cada fila e há quantos dias esperam. Dados em `src/lib/hoje.ts`, testes em `hoje.test.ts` e `testes/e2e/hoje.js`. Sem mudança no banco.
 - A espera conta do último passo: do envio ou reenvio na Triagem, do aceite em Aceitos.
 - **Menu:** "Com o aprendiz" não quebra mais em duas linhas, e o menu da secretaria cabe inteiro em 1366 × 720.
