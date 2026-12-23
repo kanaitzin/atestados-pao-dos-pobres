@@ -6,8 +6,8 @@ const doDocumento = () => document.documentElement.dataset.tema || TEMA_PADRAO;
 
 function pintar(id: string) {
   document.documentElement.dataset.tema = id;
-  // Barra do navegador no celular acompanha a cor
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--cor-noite").trim());
+  // Barra do navegador no celular: a mesma cor do alto da tela
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--lat-fundo").match(/#[0-9a-f]{6}/i)?.[0] ?? "");
 }
 
 /** Botão e janela das cores da tela. Cada amostra leva o próprio data-tema: mostra as cores de verdade. */

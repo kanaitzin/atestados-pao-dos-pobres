@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Atestados", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { themeColor: "#003262", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#005993", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
