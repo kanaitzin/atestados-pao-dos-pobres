@@ -1,7 +1,7 @@
 "use client";
 import { useAcao } from "@/components/useAcao";
 import { useState } from "react";
-import { formatarData } from "@/lib/regras";
+import { formatarData, mascaraCpf, mascaraTelefone } from "@/lib/regras";
 import { salvarAprendizAction, type EstadoAprendiz } from "../../actions";
 
 export type ValoresAprendiz = {
@@ -28,10 +28,10 @@ export function FormAprendiz({ valores: v, turmas, empresas }: {
       <input type="hidden" name="data_conferida" value={v?.data_nascimento ?? ""} />
       <div className="sm:col-span-2">{campo("nome_completo", "Nome completo", { required: true, autoComplete: "off" })}</div>
       {campo("nome_social", "Nome social (opcional)")}
-      {campo("cpf", "CPF", { required: true, inputMode: "numeric" })}
+      {campo("cpf", "CPF", { required: true, inputMode: "numeric", placeholder: "000.000.000-00", onChange: (e) => (e.currentTarget.value = mascaraCpf(e.currentTarget.value)) })}
       {campo("data_nascimento", "Data de nascimento", { type: "date", required: true })}
       {campo("email", "E-mail (para avisos)", { type: "email" })}
-      {campo("telefone", "Telefone (opcional)", { inputMode: "tel" })}
+      {campo("telefone", "Telefone (opcional)", { inputMode: "tel", placeholder: "(51) 99999-9999", onChange: (e) => (e.currentTarget.value = mascaraTelefone(e.currentTarget.value)) })}
       <div>
         <label htmlFor="turma_id" className="rotulo">Turma</label>
         <select id="turma_id" name="turma_id" defaultValue={v?.turma_id ?? ""} className="campo"

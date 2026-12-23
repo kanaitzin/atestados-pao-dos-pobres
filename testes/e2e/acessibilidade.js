@@ -77,6 +77,12 @@ async function auditar(p, nome) {
   for (const c of ['aprendizes', 'aprendizes/novo', 'turmas', 'turmas/nova', 'empresas', 'cursos', 'tipos', 'importar', 'equipe', 'equipe/nova', 'auditoria', 'retencao']) {
     await s.goto(B + '/equipe/cadastros/' + c); total += await auditar(s, 'cadastros/' + c);
   }
+  await s.goto(B + '/equipe/cadastros/turmas');
+  await s.locator('tbody tr', { has: s.locator('td:last-child', { hasText: /[1-9]/ }) }).locator('a').first().click();
+  await s.getByLabel(/^Marcar todos/).check();
+  await s.getByRole('button', { name: 'Desativar' }).click();
+  await s.getByRole('button', { name: 'Sim, desativar' }).waitFor();
+  total += await auditar(s, 'ficha da turma (confirmação aberta)');
   // Equipe no celular: filtros recolhidos atrás de "Mais filtros", busca sempre à vista
   const celEq = await (await b.newContext({ ...devices['Pixel 7'], deviceScaleFactor: 1, storageState: await pc.storageState() })).newPage();
   await celEq.goto(B + '/equipe/triagem?turno=tarde');

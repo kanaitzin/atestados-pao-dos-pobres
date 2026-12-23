@@ -153,6 +153,22 @@ export const STATUS: Record<string, { rotulo: string; tom: "neutro" | "ok" | "av
   aceito: { rotulo: "Aceito", tom: "ok" },
 };
 
+/** Enquanto a pessoa digita: 12345678909 vira 123.456.789-09. */
+export function mascaraCpf(v: string) {
+  const d = soDigitos(v).slice(0, 11);
+  return d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+}
+
+/** 51999998888 vira (51) 99999-8888. Se tiver letras (ramal, recado), fica como foi escrito. */
+export function mascaraTelefone(v: string) {
+  if (/[^\d\s()+.-]/.test(v)) return v;
+  let d = soDigitos(v);
+  if (d.length > 11) d = d.replace(/^55/, "");
+  if (d.length < 3 || d.length > 11) return v;
+  const meio = d.length === 11 ? 7 : 6;
+  return `(${d.slice(0, 2)}) ${d.slice(2, meio)}${d.length > meio ? `-${d.slice(meio)}` : ""}`;
+}
+
 /** Só números: 10052008 vira 10/05/2008. Aceita também "1/5/2008" e a data que o navegador preenche sozinho (2008-05-10). */
 export function mascaraData(v: string) {
   const iso = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);

@@ -20,6 +20,12 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
 
+## Feito em 23/12/2026 (branch `turma-em-grupo`, feita em cima da `anexo-pedidos`; **esperando o usuário autorizar a junção na `main`**)
+- **Vários aprendizes de uma vez**, na ficha da turma (Cadastros › Turmas): mudar de turma, desativar e reativar. Pensado para a virada do ano. Pede confirmação e avisa se há documento por conferir ou corrigir.
+- Ou muda todos, ou nenhum: se outra pessoa mexeu na turma antes, nada é gravado. Cada aprendiz fica na auditoria, e a turma anterior fica no histórico. Regras em `mudarEmGrupo` (`src/lib/cadastros.ts`), com testes em `cadastros.test.ts` e `testes/e2e/turma.js`. Sem mudança no banco.
+- Se a nova turma é de uma empresa só, a empresa muda junto, como já era no cadastro e na planilha.
+- **CPF e telefone** ganham os pontos sozinhos enquanto a secretaria digita no cadastro.
+
 ## Feito em 23/12/2026 (branch `anexo-pedidos`, feita em cima da `tela-hoje`; **esperando o usuário autorizar a junção na `main`**)
 - **Documento na resposta dos pedidos:** a secretaria anexa um PDF ou foto (até 4 MB), e o aprendiz baixa em "Pedidos à secretaria". Com o documento, a mensagem é opcional.
 - O aprendiz só baixa com o pedido concluído. **Reabrir** já esconde o documento, e aí dá para trocar ou tirar. Só quem pediu e a equipe abrem; cada abertura fica em `log_acesso`.

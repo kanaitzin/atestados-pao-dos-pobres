@@ -4,12 +4,12 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { transacao } from "@/lib/db";
 import { exigirAdmin, exigirEquipe } from "@/lib/sessao";
-import { aplicarImportacao, preverImportacao, salvarAprendiz, validarAprendiz, type DadosAprendiz, type PreviaLinha } from "@/lib/cadastros";
+import { aplicarImportacao, mudarEmGrupo, preverImportacao, salvarAprendiz, validarAprendiz, type DadosAprendiz, type PreviaLinha } from "@/lib/cadastros";
 import { interpretarAprendizes, lerPlanilha } from "@/lib/planilha";
 import { diferencas, foto, registrar, type Registro } from "@/lib/auditoria";
 import { TITULOS, foraDoPdf, normalizarDias, validarHorario, type TipoDeclaracao } from "@/lib/declaracao";
 import { pedirAssinatura } from "@/lib/declaracao-servidor";
-import { idadeParaConferir } from "@/lib/regras";
+import { idadeParaConferir, plural } from "@/lib/regras";
 import { googleConfigurado } from "@/lib/google";
 
 const txt = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -104,6 +104,22 @@ export async function salvarTurma(_: { erro?: string }, f: FormData): Promise<{ 
   }
   revalidatePath("/equipe", "layout");
   voltar("/equipe/cadastros/turmas", { ok: id ? "Turma atualizada." : "Turma criada." });
+  return {};
+}
+
+/** Vários aprendizes de uma turma de uma vez: a virada do ano, ou o fim do programa. */
+export async function mudarTurmaEmGrupo(_: { erro?: string }, f: FormData): Promise<{ erro?: string }> {
+  const u = await exigirEquipe();
+  const turma = uuidOuNulo(txt(f, "turma"));
+  const acao = txt(f, "acao");
+  const ids = f.getAll("aprendiz").map((v) => uuidOuNulo(String(v))).filter((v) => v !== null);
+  if (!turma || (acao !== "mover" && acao !== "desativar" && acao !== "reativar")) return { erro: "Ação inválida." };
+  const r = await mudarEmGrupo(u.id, turma, ids, acao, uuidOuNulo(txt(f, "destino")));
+  if ("erro" in r) return r;
+  revalidatePath("/equipe", "layout");
+  const quantos = plural(r.n, "aprendiz", "aprendizes");
+  const s = r.n === 1 ? "" : "s";
+  voltar(`/equipe/cadastros/turmas/${turma}`, { ok: acao === "mover" ? `${quantos} agora na turma ${r.destino}.` : `${quantos} ${acao === "desativar" ? "desativado" : "reativado"}${s}.` });
   return {};
 }
 

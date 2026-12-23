@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularPrazo, cpfValido, detectarMime, diasEntre, diasPorMes, slugArquivo, subtrairMeses, validarPeriodo, dataValida, idadeParaConferir, mascaraData, nascimentoPossivel, plural } from "./regras";
+import { calcularPrazo, cpfValido, detectarMime, diasEntre, diasPorMes, slugArquivo, subtrairMeses, validarPeriodo, dataValida, idadeParaConferir, mascaraCpf, mascaraData, mascaraTelefone, nascimentoPossivel, plural } from "./regras";
 
 describe("cpf", () => {
   it("aceita CPF válido com ou sem máscara", () => {
@@ -83,6 +83,14 @@ describe("datas digitadas", () => {
     expect(mascaraData("10-05-2008")).toBe("10/05/2008");
     expect(mascaraData("2008-05-10")).toBe("10/05/2008");
     expect(mascaraData("10/0")).toBe("10/0");
+  });
+  it("máscara do CPF", () => {
+    expect(["123", "1234", "12345678909", "123.456.789-09", "123456789091"].map(mascaraCpf)).toEqual(["123", "123.4", "123.456.789-09", "123.456.789-09", "123.456.789-09"]);
+  });
+  it("máscara do telefone: celular, fixo e com 55; recado e número estranho ficam como estão", () => {
+    expect(["51999998888", "5133334444", "+55 51 99999-8888", "51 9", "55999998888"].map(mascaraTelefone))
+      .toEqual(["(51) 99999-8888", "(51) 3333-4444", "(51) 99999-8888", "(51) 9", "(55) 99999-8888"]);
+    for (const v of ["3333-4444 ramal 2", "+1 202 555 0101 99", "51", ""]) expect(mascaraTelefone(v)).toBe(v);
   });
   it("plural", () => {
     expect(plural(1, "documento", "documentos")).toBe("1 documento");

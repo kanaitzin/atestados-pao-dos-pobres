@@ -19,34 +19,29 @@ export function validarAprendiz(d: DadosAprendiz): string | null {
   return null;
 }
 
-/** Troca o vínculo atual (matrícula ou contrato) só se mudou, preservando o histórico. */
-async function trocarVinculo(q: Q, tabela: "matriculas" | "contratos", coluna: "turma_id" | "empresa_id", aprendizId: string, novoId: string | null) {
-  const [atual] = await q<{ id: string; alvo: string; data_inicio: string }>(
-    `select id, ${coluna} as alvo, data_inicio from ${tabela}
-      where aprendiz_id = $1 and (data_fim is null or data_fim >= ${HOJE_SQL}) order by data_inicio desc limit 1`,
-    [aprendizId],
-  );
-  if ((atual?.alvo ?? null) === novoId) return false;
-  if (atual) {
-    // Começou hoje? Foi engano de cadastro: remove. Senão encerra ontem, guardando o histórico.
-    await q(`delete from ${tabela} where id = $1 and data_inicio >= ${HOJE_SQL}`, [atual.id]);
-    await q(`update ${tabela} set data_fim = ${HOJE_SQL} - 1 where id = $1`, [atual.id]);
-  }
-  if (novoId) await q(`insert into ${tabela} (aprendiz_id, ${coluna}, data_inicio) values ($1, $2, ${HOJE_SQL})`, [aprendizId, novoId]);
-  return true;
+/** Troca o vínculo atual (matrícula ou contrato) de quem ainda não está no novo, preservando o histórico. */
+async function trocarVinculo(q: Q, tabela: "matriculas" | "contratos", coluna: "turma_id" | "empresa_id", ids: string[], novoId: string | null) {
+  const mudam = (await q<{ id: string }>(
+    `select aprendiz_id as id from vinculos_atuais where aprendiz_id = any($1::uuid[]) and ${coluna} is distinct from $2::uuid`, [ids, novoId])).map((v) => v.id);
+  if (!mudam.length) return;
+  const atuais = `aprendiz_id = any($1::uuid[]) and (data_fim is null or data_fim >= ${HOJE_SQL})`;
+  // Começou hoje? Foi engano de cadastro: remove. Senão encerra ontem, guardando o histórico.
+  await q(`delete from ${tabela} where ${atuais} and data_inicio >= ${HOJE_SQL}`, [mudam]);
+  await q(`update ${tabela} set data_fim = ${HOJE_SQL} - 1 where ${atuais}`, [mudam]);
+  if (novoId) await q(`insert into ${tabela} (aprendiz_id, ${coluna}, data_inicio) select unnest($1::uuid[]), $2, ${HOJE_SQL}`, [mudam, novoId]);
 }
 
-/** Aprendiz + vínculos atuais, no formato guardado na auditoria. */
-async function fotoAprendiz(q: Q, id: string | undefined) {
-  if (!id) return null;
-  const [r] = await q<{ j: Record<string, unknown> }>(
-    `select to_jsonb(a) - 'criado_em'
+/** Aprendizes + vínculos atuais, no formato guardado na auditoria. */
+async function fotosAprendizes(q: Q, ids: string[]) {
+  const linhas = await q<{ id: string; j: Record<string, unknown> }>(
+    `select a.id, to_jsonb(a) - 'criado_em'
             || jsonb_build_object(
                  'turma', (select t.nome from turmas t where t.id = v.turma_id),
                  'empresa', (select e.nome from empresas e where e.id = v.empresa_id)) as j
-       from aprendizes a join vinculos_atuais v on v.aprendiz_id = a.id where a.id = $1`, [id]);
-  return r?.j ?? null;
+       from aprendizes a join vinculos_atuais v on v.aprendiz_id = a.id where a.id = any($1::uuid[])`, [ids]);
+  return new Map(linhas.map((l) => [l.id, l.j]));
 }
+const fotoAprendiz = async (q: Q, id: string | undefined) => (id && (await fotosAprendizes(q, [id])).get(id)) || null;
 
 export async function salvarAprendiz(
   d: DadosAprendiz,
@@ -67,8 +62,8 @@ export async function salvarAprendiz(
     } else {
       [{ id }] = await qq<{ id: string }>("insert into aprendizes (nome_completo, nome_social, cpf, data_nascimento, email, telefone, ativo) values ($1, $2, $3, $4, $5, $6, $7) returning id", valores);
     }
-    await trocarVinculo(qq, "matriculas", "turma_id", id!, d.turma_id);
-    await trocarVinculo(qq, "contratos", "empresa_id", id!, d.empresa_id);
+    await trocarVinculo(qq, "matriculas", "turma_id", [id!], d.turma_id);
+    await trocarVinculo(qq, "contratos", "empresa_id", [id!], d.empresa_id);
     const depois = await fotoAprendiz(qq, id);
     if (!antes || diferencas(antes, depois).length) {
       await registrar({ usuarioId: quem.usuarioId, entidade: "aprendiz", entidadeId: id, acao: quem.origem === "importar" ? "importar" : antes ? "alterar" : "criar", antes, depois }, qq);
@@ -76,6 +71,34 @@ export async function salvarAprendiz(
     return { id: id! };
   };
   return q ? exec(q) : transacao(exec);
+}
+
+// ---------------- Turma inteira de uma vez ----------------
+export type AcaoGrupo = "mover" | "desativar" | "reativar";
+
+/**
+ * Muda de turma, desativa ou reativa vários aprendizes de uma turma. Ou muda todos, ou nenhum: se alguém da lista
+ * já saiu da turma ou mudou de situação (outra pessoa mexeu), nada é gravado e a tela pede para atualizar.
+ */
+export async function mudarEmGrupo(usuarioId: string, turmaId: string, ids: string[], acao: AcaoGrupo, destinoId: string | null): Promise<{ n: number; destino?: string } | { erro: string }> {
+  const unicos = [...new Set(ids)];
+  if (!unicos.length) return { erro: "Marque pelo menos um aprendiz." };
+  return transacao(async (q) => {
+    const [destino] = acao === "mover" ? await q<{ id: string; nome: string; empresa_id: string | null }>("select id, nome, empresa_id from turmas where id = $1 and ativa and id <> $2", [destinoId, turmaId]) : [];
+    if (acao === "mover" && !destino) return { erro: "Escolha a nova turma." };
+    await q("select id from aprendizes where id = any($1::uuid[]) order by id for update", [unicos]);
+    const [{ n }] = await q<{ n: number }>(
+      "select count(*)::int as n from aprendizes a join vinculos_atuais v on v.aprendiz_id = a.id where a.id = any($1::uuid[]) and v.turma_id = $2 and a.ativo = $3", [unicos, turmaId, acao !== "reativar"]);
+    if (n !== unicos.length) return { erro: "A lista mudou: outra pessoa mexeu nesta turma. Atualize a página e marque de novo." };
+    const antes = await fotosAprendizes(q, unicos);
+    if (destino) {
+      await trocarVinculo(q, "matriculas", "turma_id", unicos, destino.id);
+      // Turma de uma empresa só: a empresa acompanha, como no cadastro e na planilha. Turma de várias: cada um fica com a sua.
+      if (destino.empresa_id) await trocarVinculo(q, "contratos", "empresa_id", unicos, destino.empresa_id);
+    } else await q("update aprendizes set ativo = $2 where id = any($1::uuid[])", [unicos, acao === "reativar"]);
+    for (const [id, depois] of await fotosAprendizes(q, unicos)) await registrar({ usuarioId, entidade: "aprendiz", entidadeId: id, acao: "alterar", antes: antes.get(id), depois }, q);
+    return { n, destino: destino?.nome };
+  });
 }
 
 // ---------------- Importação ----------------

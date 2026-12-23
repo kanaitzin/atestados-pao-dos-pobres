@@ -1,13 +1,8 @@
 "use client";
 import { useAcao } from "@/components/useAcao";
 
-import { mascaraData } from "@/lib/regras";
+import { mascaraCpf, mascaraData } from "@/lib/regras";
 import { entrar, type EstadoEntrar } from "./actions";
-
-function mascaraCpf(v: string) {
-  const d = v.replace(/\D/g, "").slice(0, 11);
-  return d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
-}
 
 export function FormEntrar({ corrigir }: { corrigir?: string }) {
   const [estado, aoEnviar, enviando] = useAcao(entrar, {} as EstadoEntrar);
