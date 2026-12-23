@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/aprendiz",
     scope: "/",
     display: "standalone",
-    background_color: "#f5f8fc",
-    theme_color: "#003262",
+    background_color: "#f3f8fb",
+    theme_color: "#005993",
     lang: "pt-BR",
     icons: [
       { src: "/brand/icone-192.png", sizes: "192x192", type: "image/png" },

@@ -17,13 +17,13 @@
  */
 :root, [data-tema="institucional"] {
   color-scheme: light;
-  --cor-marinho: #003262; --cor-azul: #005993; --cor-azul-claro: #e3f0fe; --cor-principal: #005993; --cor-principal2: #00659f; --cor-principal-forte: #003262; --cor-sobre: #ffffff; --cor-sobre-ok: #ffffff; --cor-noite: #003262;
-  --cor-fundo: #f1f8ff; --cor-superficie: #ffffff; --cor-superficie2: #f0f7fe; --cor-tinta: #1e2731; --cor-suave: #4e5c6b; --cor-linha: #d6e1ed; --cor-linha-forte: #798898;
+  --cor-marinho: #003262; --cor-azul: #005993; --cor-azul-claro: #e4eef6; --cor-principal: #005993; --cor-principal2: #00659f; --cor-principal-forte: #003262; --cor-sobre: #ffffff; --cor-sobre-ok: #ffffff; --cor-noite: #003262;
+  --cor-fundo: #f3f8fb; --cor-superficie: #ffffff; --cor-superficie2: #f7fbfd; --cor-tinta: #1b2430; --cor-suave: #4e5c6b; --cor-linha: #d9e6ee; --cor-linha-forte: #72828f;
   --cor-neutro: #28415f; --cor-neutro-fundo: #dfe8f2; --cor-ok: #1b6a42; --cor-ok-fundo: #dff2e7; --cor-aviso: #7a4a00; --cor-aviso-fundo: #fff0cf; --cor-erro: #a8231b; --cor-erro-fundo: #fbe4e1;
-  --tela: linear-gradient(160deg, #f1f8ff, #e8f6ff); --banner: linear-gradient(100deg, #d4e9fe, #e1f3ff);
+  --tela: linear-gradient(#f3f8fb, #f3f8fb); --banner: linear-gradient(100deg, #d9e9f4, #e6f1f8);
   --faixa-cor: linear-gradient(90deg, #7fc4f0, #ffffff); --fita: none; --fita-espaco: 1.5rem;
-  --lat-fundo: linear-gradient(170deg, #003262, #00508a); --lat-texto: #ffffff; --lat-suave: #ffffff; --lat-passar: rgb(0 0 0 / 18%);
-  --lat-ativo: #ffffff; --lat-ativo-texto: #003262; --lat-selo: #ffffff; --lat-selo-texto: #003262; --sombra-cor: 0 50 98;
+  --lat-fundo: linear-gradient(#005993, #005993); --lat-texto: #ffffff; --lat-suave: #cfe5f4; --lat-passar: rgb(0 0 0 / 18%);
+  --lat-ativo: #003262; --lat-ativo-texto: #ffffff; --lat-selo: #f4b740; --lat-selo-texto: #2b1c00; --sombra-cor: 0 50 98;
 }
 
 @media screen {

@@ -1,6 +1,6 @@
 # Para continuar daqui
 
-Anotado em 22/12/2026. O trabalho é dividido entre duas contas do Claude: **esta anotação é a passagem de bastão**.
+Anotado em 23/12/2026. O trabalho é dividido entre duas contas do Claude: **esta anotação é a passagem de bastão**.
 Quem continuar deve ler esta página primeiro. A branch `documentos-nos-relatorios` foi juntada na `main` em 21/12/2026, com
 autorização do usuário, e está no ar.
 
@@ -19,6 +19,13 @@ O site fica no Session pooler (5432), que é o que está configurado na Vercel.
 - **Branches antigas** (`menu-lateral-e-nomes`, `melhorias-privacidade`, `menu-compacto`, `documentos-nos-relatorios`, `conexao-transaction-pooler`, `conexoes-fecham-sozinhas`, `relatorios-resistentes`, `pooler-automatico`, `diagnostico-banco`, `diagnostico-conexoes`, `relatorio-mensal`, `nomes-das-etapas`, `prazo-da-correcao`, `telas-de-erro`, `aparencia`): já estão na `main`; podem ser apagadas.
 - **Dependências novas** (desde 20/12/2026): `sharp` (fotos e miniaturas) e `@hyzyla/pdfium` (transforma páginas de PDF em imagem; WASM, precisa de **Node 22+**). O `next.config.ts` inclui o arquivo `pdfium.wasm` nas funções da Vercel.
 - **Jeito de trabalhar combinado:** cada mudança numa branch nova → testes → push da branch → perguntar ao usuário antes de juntar na `main` (a `main` vai para o ar).
+
+## Feito em 22/12/2026 (branch `azul-da-logo`, na `main` desde 23/12/2026, com autorização do usuário)
+Pedido do usuário: usar aqui a mesma cor padrão que ele escolheu no sistema da Aprendizagem (`kanaitzin/aprendizagem-pao-dos-pobres`), para um dia juntar os dois.
+- **"Pão dos Pobres" (padrão):** o menu, o topo e a entrada passam do degradê azul-marinho para o azul vivo da logo (`#005993`), com fundo quase branco. O item aberto do menu fica azul-marinho e o que espera a secretaria, em amarelo.
+- As outras 12 cores não mudaram: já são as mesmas nos dois sistemas. **Mudou uma cor aqui, mude lá também** (`src/app/temas.css` nos dois).
+- Relatórios, e-mails, cartaz e impressão continuam como estavam.
+- A barra do navegador no celular usa a cor do alto da tela, em todas as cores (antes era um tom mais escuro).
 
 ## Feito em 23/12/2026 (branch `turma-em-grupo`, na `main` desde 23/12/2026, com autorização do usuário)
 - **Vários aprendizes de uma vez**, na ficha da turma (Cadastros › Turmas): mudar de turma, desativar e reativar. Pensado para a virada do ano. Pede confirmação e avisa se há documento por conferir ou corrigir.
@@ -284,7 +291,7 @@ As fotos fictícias novas já estão no site de demonstração desde 21/12/2026 
 **Próxima fase (código, precisa de decisões do usuário):**
 - [x] Lembrete por e-mail para quem não reenviou a correção (2 dias, 22/12/2026, branch `lembrete-correcao`). Só sai de verdade com o Resend configurado.
 - [x] Relatório por mês e por empresa com totais (22/12/2026, branch `relatorio-mensal`).
-- [ ] Visão do educador (só as faltas da própria turma, sem ver os atestados).
+- **Visão do educador: não fazer.** O usuário decidiu em 23/12/2026 que o educador não precisa de acesso.
 - [ ] Migrar o histórico de atestados antigos.
 
 ## Como continuar (outra conta ou outro computador)

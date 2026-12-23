@@ -79,6 +79,12 @@ describe("temas de Aparência", () => {
     expect(fixas.filter((x) => !x.includes("MenuLateral.tsx"))).toEqual([]);
   });
 
+  it("a cor padrão é o azul vivo da logo, também na barra do navegador e no aplicativo instalado", () => {
+    expect(new Set(degrade(cores[TEMA_PADRAO]["lat-fundo"]))).toEqual(new Set(["#005993"]));
+    expect(fs.readFileSync("src/app/layout.tsx", "utf8")).toContain('themeColor: "#005993"');
+    expect(fs.readFileSync("src/app/manifest.ts", "utf8")).toContain('theme_color: "#005993"');
+  });
+
   it("o script do <head> só aceita tema da lista", () => {
     const rodar = (guardado: string | null) => {
       const documento = { documentElement: { dataset: {} as Record<string, string> } };
